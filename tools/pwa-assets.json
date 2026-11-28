@@ -91,6 +91,7 @@
     "content/data/usageFactsData.js.gz",
     "content/data/confusableGroups.js.gz",
     "content/data/contextQuizBank.js.gz",
+    "content/data/senseExamples.json.gz",
     "src/modules/translation/translator.js",
     "src/modules/translation/ocr.js",
     "translation-config.json",

@@ -308,6 +308,7 @@ function relatedCompoundsFor(match,allMatches,limit=8){
 let handwritingSearchCharacter='',searchIntentFilter='all',lastSearchQueryKey='';
 function runSearch() {
  clearTimeout(searchTimer); const q=fold($('searchInput').value); visibleResults=40;
+ if(!senseExamplesPack&&!senseExamplesPromise)loadSenseExamplesPack().then(ok=>{if(ok&&mode==='search'&&searchMatches.length)renderSearch();});
  if(q!==lastSearchQueryKey){searchIntentFilter='all';lastSearchQueryKey=q;}
  if(handwritingSearchCharacter){searchMatches=(searchScope==='general'?words:levelWords()).filter(w=>w.han.includes(handwritingSearchCharacter)).map((w,i)=>({w,score:110,tier:1,kind:'han',exact:false,hasVi:false,hasPinyin:false,rank:110+(window.HSKSearchRanking?.commonality(w)||0),i})).sort((a,b)=>Number(a.w.hsk)-Number(b.w.hsk)||b.rank-a.rank||a.i-b.i);renderSearch();return;}
  if(!q){searchMatches=[];renderSearch();return;}
@@ -353,7 +354,29 @@ function runSearch() {
  renderSearch();
 }
 const SENSE_EX_CACHE_KEY='hsk-dict-sense-examples-v1';
-let senseExCache=null,corpusSentenceBank=null,senseExAbort=null;
+let senseExCache=null,corpusSentenceBank=null,senseExAbort=null,senseExamplesPack=null,senseExamplesPromise=null;
+async function loadSenseExamplesPack(){
+ if(senseExamplesPack)return true;
+ if(senseExamplesPromise)return senseExamplesPromise;
+ if(typeof DecompressionStream!=='function'||typeof fetch!=='function'||typeof location!=='undefined'&&location.protocol==='file:')return false;
+ const url='./content/data/senseExamples.json.gz';
+ senseExamplesPromise=(async()=>{
+  try{
+   let cache=null,hit=null;
+   try{cache=await caches.open('hsk-sense-examples-v1');hit=await cache.match(url);}catch(_){}
+   const r=hit||await fetch(url);
+   if(!r||!r.ok)return false;
+   const copy=r.clone();
+   const data=JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text());
+   if(!data||typeof data!=='object'||Array.isArray(data))return false;
+   senseExamplesPack=data;
+   if(!hit&&cache)try{await cache.put(url,copy);}catch(_){}
+   window.dispatchEvent(new Event('hsk-sense-examples-ready'));
+   return true;
+  }catch(_){return false;}
+ })();
+ return senseExamplesPromise;
+}
 function readSenseExCache(){
  if(senseExCache)return senseExCache;
  senseExCache=Object.create(null);
@@ -412,6 +435,8 @@ function collectWordExamples(w){
  const cacheKey=`${w.han}|${window.HSKOpenDictionaryCore?.reading?window.HSKOpenDictionaryCore.reading(w.pin||''):(w.pin||'')}`;
  const cached=readSenseExCache()[cacheKey];
  if(cached?.examples)for(const e of cached.examples)add(e);
+ const packed=senseExamplesPack?.[w.han];
+ if(Array.isArray(packed))for(const row of packed)if(Array.isArray(row)&&row.length>=4)add({id:row[0],cn:row[1],pin:row[2],vi:row[3]});
  if(out.length<12){
   const candidates=[];
   for(const s of getCorpusSentenceBank()){
