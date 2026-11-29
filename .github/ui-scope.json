@@ -1,10 +1,11 @@
 {
-  "request": "Merge the Practice and HSK exam menus on PC and mobile, and rename the Practice hub. Apply brief, reduced-motion-aware route and button transitions across the shell. Settled layout stays protected outside the Practice hub and the requested menus.",
+  "request": "On desktop and mobile, add distinct section colors to Home and Practice, and increase Chinese text size and improve accents in Search. Keep existing arrangement, navigation and controls. Larger Chinese text can change wrapping and row heights.",
   "excludedRoutes": [
-    "practice"
+    "home",
+    "practice",
+    "search"
   ],
   "dataStableRoutes": [
-    "home",
     "learn",
     "quiz",
     "srs",
@@ -53,6 +54,5 @@
   },
   "sharedContentOverrides": {
     "SMALL.studio-filter-count": "textContent"
-  },
-  "sharedPracticeNavigation": true
+  }
 }

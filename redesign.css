@@ -6759,3 +6759,74 @@ html body:not(#_rd).studio-enabled #searchPanel #openDictionary .open-dict-tools
     font-size:16px !important;
   }
 }
+
+/* Section colors for the existing home and practice controls. */
+html body:not(#_rd).studio-enabled #studioHome :is(.feature-hero,.mobile-today-hero){
+  background-color:var(--home-hero-blue) !important;
+  background-image:linear-gradient(120deg,var(--home-hero-blue),var(--home-hero-teal)) !important;
+  background-size:100% 100% !important;
+}
+#studioHome .shortcut[data-studio-go="learn"],
+#studioPractice #practiceModePicker{
+  --section-color:var(--section-blue);
+}
+#studioHome .shortcut[data-studio-go="srs"],
+#studioPractice #reviewModePicker{
+  --section-color:var(--section-green);
+}
+#studioHome .shortcut[data-studio-go="quiz"],
+#studioPractice #practiceStudy4Entry{
+  --section-color:var(--section-amber);
+}
+#studioHome .shortcut[data-studio-go="notebook"]{
+  --section-color:var(--section-coral);
+}
+html body:not(#_rd).studio-enabled #studioHome.overview-v216 .shortcut:is([data-studio-go="learn"],[data-studio-go="srs"],[data-studio-go="quiz"],[data-studio-go="notebook"]):not(:is(:active,:focus-visible)),
+html body:not(#_rd).studio-enabled #studioPractice :is(.ps-disclosure,#practiceStudy4Entry):not(:is(:active,:focus-visible)){
+  background:color-mix(in srgb,var(--section-color) 12%,var(--rd-surface)) !important;
+  border-color:color-mix(in srgb,var(--section-color) 33%,var(--rd-surface)) !important;
+}
+html body:not(#_rd).studio-enabled #studioHome.overview-v216 .shortcut:is([data-studio-go="learn"],[data-studio-go="srs"],[data-studio-go="quiz"],[data-studio-go="notebook"]):not(:is(:active,:focus-visible)) .shortcut-icon,
+html body:not(#_rd).studio-enabled #studioPractice :is(.ps-disclosure-summary,#practiceStudy4Entry):not(:is(:active,:focus-visible)) :is(.ps-summary-icon,.ps-icon){
+  background:var(--section-color) !important;
+  color:var(--rd-surface) !important;
+}
+html body:not(#_rd).studio-enabled #studioHome.overview-v216 .shortcut:is([data-studio-go="learn"],[data-studio-go="srs"],[data-studio-go="quiz"],[data-studio-go="notebook"]):not(:is(:active,:focus-visible)) .shortcut-icon svg{
+  color:inherit !important;
+}
+html body:not(#_rd).studio-enabled #studioHome #homeDailyWord{
+  background:color-mix(in srgb,var(--section-amber) 6%,var(--rd-surface)) !important;
+  border-color:color-mix(in srgb,var(--section-amber) 24%,var(--rd-surface)) !important;
+}
+html body:not(#_rd).studio-enabled #studioHome #homeDailyWord .overview-word-row summary strong,
+html body:not(#_rd).studio-enabled #studioHome #homeDailyWord .overview-word-head h3,
+html[data-theme="dark"] body:not(#_rd).studio-enabled.mobile-ux #studioHome #homeDailyWord .overview-word-head h3{
+  color:var(--section-amber) !important;
+}
+
+/* Give Chinese text its own readable scale and make the two reading levels distinct. */
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) :is(.search-hero-head .dictionary-row-han,.search-example-cn,.search-candidate-strip .search-master-han){
+  font-family:"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif !important;
+}
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-hero-head .dictionary-row-han,
+html[data-theme="dark"] body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-hero-head .dictionary-row-han{
+  font-size:clamp(34px,calc(30px + 1vw),40px) !important;
+  color:var(--section-blue) !important;
+  overflow-wrap:anywhere;
+}
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-example-cn{
+  font-size:clamp(19px,calc(18px + .3vw),21px) !important;
+  font-weight:650;
+}
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-candidate-strip .search-master-han{
+  font-size:18px !important;
+}
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-candidate-strip,
+html[data-theme="dark"] body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-candidate-strip{
+  --search-tab-accent:var(--section-blue);
+  scrollbar-color:color-mix(in srgb,var(--section-blue) 44%,var(--rd-surface)) var(--palette-clear);
+}
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-acc-arrow,
+html[data-theme="dark"] body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-acc-arrow{
+  border-left-color:var(--section-green);
+}
