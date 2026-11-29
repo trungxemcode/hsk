@@ -101,20 +101,23 @@ function stats() {
  $('srsStats').textContent=`Đến hạn: ${due} · Chưa ôn: ${unseen} · Đã có lịch: ${pool.length-unseen}`+(future.length ? ` · Lần ôn kế tiếp: ${new Date(Math.min(...future)).toLocaleString('vi-VN')}`:'');
  updateQuizScopeInfo();
 }
-function makeMasteryTools(w) {
+function makeMasteryTools(w,refreshSearch=true) {
  const wrap=document.createElement('div'); wrap.className='mastery-tools';
  for(const [status,label,symbol] of [['known','Đã thuộc','✓'],['unknown','Chưa thuộc','×']]) {
   const b=document.createElement('button'); b.type='button'; b.className=`mastery-btn ${status}`; b.textContent=`${symbol} ${label}`; b.title=label; b.setAttribute('aria-label',`${label}: ${w.han}`); b.setAttribute('aria-pressed',String(recordOf(w)?.status===status));
-  b.onclick=e=>{e.stopPropagation();markWord(w,status);}; wrap.append(b);
+  b.onclick=e=>{
+   e.stopPropagation();markWord(w,status,refreshSearch);
+   for(const control of wrap.children)control.setAttribute('aria-pressed',String(control===b));
+  }; wrap.append(b);
  }
  return wrap;
 }
-function markWord(w,status) {
+function markWord(w,status,refreshSearch=true) {
  const old=recordOf(w);
  records[wordKey(w)]={...(old || {ease:2.5,reps:0,interval:0,lapses:0}),status,due:status==='known' ? (old?.status==='known' ? old.due : Date.now()+DAY) : Date.now(),interval:status==='known'?Math.max(old?.interval||0,1):0,lastMarked:Date.now()};
  saveRecords(); const before=currentWords[index], wasFlipped=$('flashcard').classList.contains('flipped'); rebuildDeck(before);
  if(wasFlipped && currentWords[index]===before)$('flashcard').classList.add('flipped');
- if(mode==='search')renderSearch(); stats();
+ if(mode==='search'&&refreshSearch)renderSearch(); stats();
 }
 function rebuildDeck(preserve) {
  const oldIndex=index;
@@ -160,7 +163,7 @@ function switchMode(next) {
  if(mode==='lessons')window.HSKLessonNav?.open();
  if(mode==='mistakes')renderMistakes();if(mode==='compare')renderComparisons(); stats();
 }
-let searchMatches=[], visibleResults=40, searchTimer, searchPinyinAllowed=true, searchScope='hsk',searchExplicit=false,searchComposing=false,searchCharTimer=null;
+let searchMatches=[], visibleResults=40, searchTimer, searchPinyinAllowed=true, searchScope='general',searchExplicit=false,searchComposing=false,searchCharTimer=null;
 let extendedSearchPoolCache=null,extendedByHanCache=null,searchIdxWarmed=false,searchWarmupScheduled=false;
 const wordsByHan=new Map();
 for(const w of words){let arr=wordsByHan.get(w.han);if(!arr){arr=[];wordsByHan.set(w.han,arr);}arr.push(w);}
@@ -1102,17 +1105,20 @@ function renderSearch() {
   const body=document.createElement('div');body.className='dictionary-row-body search-detail-body';
   const heroMeta=document.createElement('div');heroMeta.className='search-detail-toolbar search-hero-meta';
   const leftMeta=document.createElement('div');leftMeta.className='search-detail-left';
-  const lvlLabel=document.createElement('span');lvlLabel.className='search-level-label';lvlLabel.textContent='Cấp độ:';
-  const badge=document.createElement('span');badge.className=w.hsk?`hsk-tag hsk${w.hsk}-tag search-row-badge`:'hsk-tag search-row-badge is-extended';badge.textContent=w.hsk?`HSK ${w.hsk}`:'Mở rộng';
-  leftMeta.append(lvlLabel,badge);
-  if(!w.isExtended)leftMeta.append(makeMasteryTools(w));
-
   const actions=document.createElement('div');actions.className='search-detail-actions';
+  if(!w.isExtended){
+   actions.classList.add('is-hsk-entry-actions');
+   actions.append(makeMasteryTools(w));
+  }else{
+   const lvlLabel=document.createElement('span');lvlLabel.className='search-level-label';lvlLabel.textContent='Cấp độ:';
+   const badge=document.createElement('span');badge.className='hsk-tag search-row-badge is-extended';badge.textContent='Mở rộng';
+   leftMeta.append(lvlLabel,badge);
+  }
   body.append(searchHeroControls(w,()=>w));
   if(!w.isExtended){
    const open=document.createElement('button');open.type='button';open.textContent='Mở thẻ HSK';open.onclick=()=>{if(rawQuery)R?.record(rawQuery,w);if(activeLevel!=='all'&&String(w.hsk)!==activeLevel)document.querySelector('[data-filter="'+w.hsk+'"]').click();$('masteryFilter').value='all';rebuildDeck(w);switchMode('learn');$('flashcard').focus();};actions.append(open);
   }
-  heroMeta.append(leftMeta);
+  if(leftMeta.childElementCount)heroMeta.append(leftMeta);
   if(actions.childElementCount)heroMeta.append(actions);
   body.append(heroMeta);
 
@@ -1195,9 +1201,9 @@ function renderSearch() {
   const heroHead=document.createElement('div');heroHead.className='search-hero-head';
   const han=document.createElement('span');han.className='result-open dictionary-row-han';han.textContent=w.han;
   heroHead.append(han);
-  if(!w.isExtended){
-   const verified=document.createElement('span');verified.className='search-hero-verified';verified.title='Từ vựng chuẩn HSK';verified.textContent='✓';
-   heroHead.append(verified);
+  if(!w.isExtended&&w.hsk){
+   const badge=document.createElement('span');badge.className='hsk-tag hsk'+w.hsk+'-tag search-row-badge';badge.textContent='HSK '+w.hsk;
+   heroHead.append(badge);
   }
   const phonetic=document.createElement('div');phonetic.className='search-hero-phonetic';
   const pin=document.createElement('span');pin.className='dictionary-row-pinyin';pin.textContent=formattedPin?`[${formattedPin}]`:'';
@@ -1812,8 +1818,7 @@ window.HSKLessons={
  quiz(ws,label,id){let state={};try{state=JSON.parse(localStorage.getItem('hsk-course-lessons-v1')||'{}').lessons?.[id]||{};}catch{};const pool=shuffled(ws).sort((a,b)=>(state.evidence?.[wordKey(a)]?.quizStreak||0)-(state.evidence?.[wordKey(b)]?.quizStreak||0));const qs=pool.slice(0,20).map((w,i)=>createQuestion(w,i%2?'mean':'han',words)).filter(Boolean);startSavedQuestions(qs,label);if(qs.length){quizSession.lessonId=id;$('lessonPracticeBack').hidden=!id;}},
  srs(ws,id){switchMode('srs');const due=ws.filter(w=>!recordOf(w)||recordOf(w).due<=Date.now()).sort((a,b)=>(recordOf(a)?.due||0)-(recordOf(b)?.due||0));srsSession={queue:due,total:due.length,done:0,lessonId:id};$('lessonPracticeBack').hidden=!id;$('srsMessage').textContent=due.length?'Ôn từ đến hạn và từ mới của bài học.':'Tất cả từ trong bài đã có lịch ôn và chưa đến hạn.';window.HSKLoading?.flash('Phiên ôn tập SRS đang load...','Ôn từ đến hạn và từ mới của bài học...',undefined,$('srsPanel'));renderSrs();}
 };
-window.HSKDictionaryBridge={query:()=>handwritingSearchCharacter||$('searchInput').value,exact:q=>wordsByHan.has(q),lookupExact(han){const matches=wordsByHan.get(han)||[];const entries=new Map(matches.filter(word=>word.mean).map(word=>[word.pin+'|'+word.mean,word]));if(entries.size!==1)return null;const word=entries.values().next().value;return {han:word.han,pin:word.pin,mean:word.mean};},hsk:(han,trad)=>(wordsByHan.get(han)?.[0]||wordsByHan.get(trad)?.[0])?.hsk||null,details(han,pin){const C=window.HSKOpenDictionaryCore;if(!extendedByHanCache)getExtendedSearchPool();const list=[...(wordsByHan.get(han)||[]),...(extendedByHanCache?.get(han)||[])];if(!list.length)return null;const w=list.find(x=>!pin||!C?.sameReading||C.sameReading(x.pin,pin))||list[0];return {hv:w.hv||'',posSenses:groupedSearchSenses(w),examples:collectWordExamples(w)};},examplesFor:(w)=>collectWordExamples(w),makeExampleCard:(ex,han)=>makeExampleCardNode(ex,han),renderPosAccordions:(accStack,w,detailsObj,opts)=>renderPosAccordions(accStack,w,detailsObj,opts),ensureSenseExamples:(w,root)=>ensureWordSenseExamples(w,root),relations(han,pin){const C=window.HSKOpenDictionaryCore,list=wordsByHan.get(han)||[];if(!list.length)return null;const w=list.find(x=>!pin||!C?.sameReading||C.sameReading(x.pin,pin))||list[0];const rel=typeof wordRelationsData!=='undefined'?wordRelationsData?.entries?.[wordKey(w)]:null;return rel&&(rel.synonyms?.length||rel.antonyms?.length)?{word:w,synonyms:rel.synonyms||[],antonyms:rel.antonyms||[]}:null;},relationAccordion:(w,title,list,cls)=>buildRelationAccordion(w,title,list,cls),compounds:(han,limit=12)=>compoundsContainingHan(han,limit),renderCharPanel:(panel,w)=>renderSearchCharPanel(panel,w),open(han,pin){const list=wordsByHan.get(han)||[],w=list.find(x=>x.pin===pin)||list[0];if(!w)return;if(activeLevel!=='all'&&String(w.hsk)!==activeLevel)document.querySelector('[data-filter="'+w.hsk+'"]').click();$('masteryFilter').value='all';rebuildDeck(w);switchMode('learn');},scope:()=>searchScope,results:()=>searchMatches.slice(),setScope(value){if(!['hsk','general'].includes(value))return;searchScope=value;document.querySelectorAll('[data-search-scope]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.searchScope===value)));$('dictionaryModeHint').textContent=value==='hsk'?'Ưu tiên từ vựng HSK.':'Tìm cả từ ngoài HSK.';runSearch();}};
-document.querySelectorAll('[data-search-scope]').forEach(b=>b.onclick=()=>window.HSKDictionaryBridge.setScope(b.dataset.searchScope));
+window.HSKDictionaryBridge={query:()=>handwritingSearchCharacter||$('searchInput').value,exact:q=>wordsByHan.has(q),lookupExact(han){const matches=wordsByHan.get(han)||[];const entries=new Map(matches.filter(word=>word.mean).map(word=>[word.pin+'|'+word.mean,word]));if(entries.size!==1)return null;const word=entries.values().next().value;return {han:word.han,pin:word.pin,mean:word.mean};},hsk(han,trad,pin){for(const form of new Set([han,trad])){const found=wordsByHan.get(form)?.find(w=>!pin||window.HSKOpenDictionaryCore.sameReading(w.pin,pin));if(found)return found.hsk||null;}return null;},mastery(han,pin){const word=wordsByHan.get(han)?.find(w=>window.HSKOpenDictionaryCore.sameReading(w.pin,pin));return word?makeMasteryTools(word,false):null;},details(han,pin){const C=window.HSKOpenDictionaryCore;if(!extendedByHanCache)getExtendedSearchPool();const list=[...(wordsByHan.get(han)||[]),...(extendedByHanCache?.get(han)||[])];if(!list.length)return null;const w=list.find(x=>!pin||!C?.sameReading||C.sameReading(x.pin,pin))||list[0];return {hv:w.hv||'',posSenses:groupedSearchSenses(w),examples:collectWordExamples(w)};},examplesFor:(w)=>collectWordExamples(w),makeExampleCard:(ex,han)=>makeExampleCardNode(ex,han),renderPosAccordions:(accStack,w,detailsObj,opts)=>renderPosAccordions(accStack,w,detailsObj,opts),ensureSenseExamples:(w,root)=>ensureWordSenseExamples(w,root),relations(han,pin){const C=window.HSKOpenDictionaryCore,list=wordsByHan.get(han)||[];if(!list.length)return null;const w=list.find(x=>!pin||!C?.sameReading||C.sameReading(x.pin,pin))||list[0];const rel=typeof wordRelationsData!=='undefined'?wordRelationsData?.entries?.[wordKey(w)]:null;return rel&&(rel.synonyms?.length||rel.antonyms?.length)?{word:w,synonyms:rel.synonyms||[],antonyms:rel.antonyms||[]}:null;},relationAccordion:(w,title,list,cls)=>buildRelationAccordion(w,title,list,cls),compounds:(han,limit=12)=>compoundsContainingHan(han,limit),renderCharPanel:(panel,w)=>renderSearchCharPanel(panel,w),open(han,pin){const list=wordsByHan.get(han)||[],w=list.find(x=>x.pin===pin)||list[0];if(!w)return;if(activeLevel!=='all'&&String(w.hsk)!==activeLevel)document.querySelector('[data-filter="'+w.hsk+'"]').click();$('masteryFilter').value='all';rebuildDeck(w);switchMode('learn');},scope:()=>searchScope,results:()=>searchMatches.slice(),setScope(value){if(!['hsk','general'].includes(value))return;searchScope=value;runSearch();}};
 window.HSKFlashcardBridge={snapshot(){return {index,words:currentWords.map(w=>window.HSKPassiveCore?.word(w)).filter(Boolean)};},show(key){if(mode!=='learn')return false;const n=currentWords.findIndex(w=>wordKey(w)===key);if(n<0)return false;index=n;updateCard();return true;},reveal(){$('flashcard').classList.add('flipped');}};
 // Shared read-only data bridge for zero-token client modules.  Keep this
 // projection small so the sentence checker can rebuild its index whenever a

@@ -109,7 +109,11 @@ function update(){frame=0;const mobile=media.matches;body.classList.toggle('mobi
  if(window.HSKPassive){const s=HSKPassive.state;passiveToggle.disabled=!window.HSKFlashcardBridge;attr(passiveToggle,'aria-pressed',String(s.running));attr(passiveToggle,'aria-label',s.running?'Tạm dừng học rảnh tay':s.total&&!s.finished?'Tiếp tục học rảnh tay':'Phát học rảnh tay');text(passiveToggle,s.running?'Ⅱ':'▶');if(s.running&&s.card)text($('passiveStatus'),`Đang phát: Từ ${s.position+1}/${s.total} (HSK ${s.card.level}) — Lặp lại ×${s.options.repeats}`);}
  // Center active lesson pill; completion dots refer only to actual overall evidence.
  if(mobile){document.querySelectorAll('.hub-group').forEach(d=>{if(d.open&&!d.dataset.mobileOpen){document.querySelectorAll('.hub-group').forEach(other=>{if(other!==d)other.open=false;delete other.dataset.mobileOpen;});d.dataset.mobileOpen='true';}else if(!d.open)delete d.dataset.mobileOpen;});}
- const chat=$('lessonChatButton');if(chat&&mobile&&chat.textContent!=='✨ Hỏi AI bài này')chat.textContent='✨ Hỏi AI bài này';else if(chat&&!mobile&&chat.textContent!=='💬')chat.textContent='💬';
+ const chat=$('lessonChatButton');
+ if(chat&&!chat.hasAttribute('data-chat-icon-only')){
+  const chatLabel=mobile?'✨ Hỏi AI bài này':'💬';
+  if(chat.textContent!==chatLabel)chat.textContent=chatLabel;
+ }
  imageSearch.disabled=$('ocrChoose').disabled;refineMobile(mobile);feedbackControls();refreshFeedback();
 }
 function schedule(){if(!frame)frame=requestAnimationFrame(update);}

@@ -8,10 +8,10 @@ Các commit 3.3.4–3.3.6 trước đó chỉ cập nhật Cloudflare Worker. iP
 
 1. Code và kiểm thử trên một nhánh tính năng. Với các tệp chạy trong trình duyệt (HTML, JS, CSS, ảnh, nội dung HSK), chạy **một lệnh** để tự lấy số patch tiếp theo và tạo hash:
    `python tools/prepare-pwa-release.py --note "Mô tả ngắn"`
-   Lệnh `--bump minor` tăng bản thứ hai (ví dụ 3.3.6 → 3.4.1).
+   Từ bản 5.5.1, số patch của bản công khai mới chỉ dùng .1 đến .9. Hết .9, công cụ tự tăng minor và bắt đầu lại ở .1, ví dụ 5.5.9 → 5.6.1. Chọn `--bump minor` khi phát hành tính năng lớn, `--keep-release` cho chỉnh sửa rất nhỏ, hoặc `--release X.Y.Z` khi chủ dự án chỉ định số phát hành.
 2. Đưa cả thay đổi giao diện, `app-version.json`, `offline.js`, `offline-worker.js`, `OneSignalSDKWorker.js` vào PR. Không đưa secret/mật khẩu lên repo.
 3. CI tự chạy `.github/workflows/pwa-release-guard.yml` trên **mọi PR**:
-   - So sánh thay đổi giữa PR và `main`; nếu tài nguyên client thay đổi mà không tăng cả phiên bản PWA lẫn semantic release → **FAIL**.
+   - So sánh thay đổi giữa PR và `main`; nếu tài nguyên client thay đổi mà số phát hành hoặc revision nội bộ của cùng bản không tăng → **FAIL**. Bản công khai mới có patch ngoài .1–.9 cũng bị chặn.
    - Kiểm tra 159+ tệp với SHA-256, tệp tài nguyên mới có trong offline manifest, và revision khớp giữa SW/OneSignal/client → **FAIL** nếu thiếu hoặc sai.
    - Riêng backend-only, docs-only không buộc tăng phiên bản PWA vì đó không phải bản app để tải xuống.
 4. Sau merge vào `main`, CI đối chiếu phiên bản và nội dung tệp PWA công khai trên cả Cloudflare Pages và GitHub Pages. Mỗi lần kiểm tra thử lại trong lúc chờ máy chủ triển khai và báo lỗi nếu phiên bản hoặc mã kiểm tra còn sai khi hết lượt thử.

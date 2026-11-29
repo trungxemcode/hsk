@@ -251,6 +251,7 @@ const server=http.createServer((req,res)=>{
     await page.evaluate(()=>window.__resolveGrammar({aiSource:{provider:'fosta',model:'gpt-6-astra:xhigh'},answer:'[[REWRITE]]我每天一早就去图书馆学汉语，因为我特别喜欢中国文化。[[/REWRITE]]\nĐã điều chỉnh từ ngữ tự nhiên hơn.'}));
     await editor.locator('.sentence-rewrite-text').filter({hasText:'我每天一早就去图书馆学汉语'}).waitFor();
 
+    assert.equal(await editor.locator('[data-sentence-tool="ask"] .sentence-rail-icon').textContent(),'💬');
     await editor.locator('[data-sentence-tool="ask"]').click();
     assert.equal(await input.inputValue(),persistentText,'chuyển sang tab Hỏi nhanh AI không được làm mất văn bản đang dán');
     await editor.locator('#sentenceQaInput').fill('Đoạn này có tự nhiên không?');

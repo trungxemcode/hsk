@@ -1,8 +1,11 @@
 {
-  "request": "Compact the padded, draggable candidate strip, entry header, definition/example blocks, and the notebook/SRS action icons inside #searchPanel on desktop and mobile. Both HSK and general lookup results are in scope.",
+  "request": "Unify vocabulary search and remove the separate entry usage card. Compact vocabulary controls on mobile, keep the AI lookup tools on one row, and add contextual chat in the vocabulary search route. Use the 💬 symbol on existing AI chat launchers outside Lessons, including reading, lyrics and the sentence editor.",
   "excludedRoutes": [
-    "lessons",
-    "search"
+    "search",
+    "real-reading",
+    "music",
+    "music-play",
+    "sentence-editor"
   ],
   "dataStableRoutes": [
     "home",

@@ -25,6 +25,8 @@ class PwaReleaseGuardTests(unittest.TestCase):
     def test_next_patch_release_helper(self):
         self.assertEqual(prepare.next_release('3.3.6', 'patch'), '3.3.7')
         self.assertEqual(prepare.next_release('3.3.6', 'minor'), '3.4.1')
+        self.assertEqual(prepare.next_release('5.5.9', 'patch'), '5.6.1')
+        self.assertEqual(prepare.next_release('5.3.57', 'patch'), '5.4.1')
         with self.assertRaises(ValueError):
             prepare.next_release('3.3', 'patch')
 
@@ -76,6 +78,20 @@ class PwaReleaseGuardTests(unittest.TestCase):
                     'assets': current['assets']}
         with patch.object(guard, '_run', side_effect=[json.dumps(previous), 'index.html']):
             self.assertEqual(guard.compare_with_base('old-head', current), ['index.html'])
+
+    def test_new_public_patch_outside_range_is_rejected(self):
+        assets = {}
+        previous = {'release': '5.5.9', 'version': 'hsk-offline-5-5-9', 'assets': assets}
+        invalid = {'release': '5.5.10', 'version': 'hsk-offline-5-5-10', 'assets': assets}
+        with patch.object(guard, '_run', side_effect=[json.dumps(previous), 'index.html']):
+            with self.assertRaisesRegex(ValueError, 'patch number from 1 to 9'):
+                guard.compare_with_base('old-head', invalid)
+
+    def test_legacy_public_patch_can_keep_advancing_internal_revision(self):
+        previous = {'release': '5.3.57', 'version': 'hsk-offline-5-3-57', 'assets': {}}
+        updated = {**previous, 'version': 'hsk-offline-5-3-57-r1'}
+        with patch.object(guard, '_run', side_effect=[json.dumps(previous), 'index.html']):
+            self.assertEqual(guard.compare_with_base('old-head', updated), ['index.html'])
 
     def test_version_without_new_semantic_release_is_rejected(self):
         current = guard.ensure_release_integrity()

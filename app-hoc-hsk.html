@@ -138,8 +138,6 @@
   </div><div id="jumpStatus"></div><div id="learningStats" aria-live="polite"></div></div><div class="tool-card"><h3>Từ liên quan</h3><div id="wordRelations" class="card-relations"></div></div></div></div></section>
   <section id="searchPanel" class="panel-box activity-panel" hidden=""><nav class="studio-search-tabs" aria-label="Các công cụ tra cứu"><button type="button" data-studio-go="search" data-search-tool="vocabulary">Từ vựng</button><button id="handwritingOpen" data-search-tool="handwriting" type="button" aria-controls="handwritingPanel" aria-expanded="false" disabled="">Vẽ chữ</button><button type="button" data-studio-go="translator" data-search-tool="translate">Dịch câu</button><button type="button" data-search-tool="image">Đọc ảnh</button></nav>
     <h2>Tìm kiếm từ vựng</h2>
-    <div class="dictionary-modes" role="group" aria-label="Chế độ tra cứu"><button type="button" data-search-scope="hsk" aria-pressed="true">Tra cứu HSK</button><button type="button" data-search-scope="general" aria-pressed="false">Tra cứu thường</button></div>
-    <p id="dictionaryModeHint" class="hint">Ưu tiên từ vựng HSK.</p>
     <form id="searchForm" class="field-row"><input id="searchInput" aria-label="Từ hoặc nghĩa cần tra" placeholder="Ví dụ: 你好, ni hao, vui vẻ…" autocomplete="off"><button type="submit">Tìm kiếm</button></form>
     <section id="handwritingPanel" class="handwriting-panel" aria-label="Vẽ chữ để tra cứu" hidden="">
       <div class="handwriting-head"><strong>Vẽ một chữ Hán · Thử nghiệm</strong><button id="handwritingClose" type="button" aria-label="Đóng khung vẽ">×</button></div>
@@ -317,9 +315,7 @@
             </button>
             <button type="button" class="sentence-rail-item" data-sentence-tool="ask" role="tab" aria-selected="false" aria-pressed="false" aria-label="Hỏi nhanh AI về bài viết">
               <span class="sentence-rail-label">Hỏi nhanh AI</span>
-              <span class="sentence-rail-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 18 0Z"/><path d="M12 8.5l.9 2.1L15 11.5l-2.1.9L12 14.5l-.9-2.1L9 11.5l2.1-.9Z"/></svg>
-              </span>
+              <span class="sentence-rail-icon" aria-hidden="true">💬</span>
               <span class="sentence-rail-badge" data-tool-badge="ask" hidden></span>
             </button>
             <button type="button" class="sentence-rail-item" data-sentence-tool="stats" role="tab" aria-selected="false" aria-pressed="false" aria-label="Thống kê chữ &amp; Nhịp câu">

@@ -24,7 +24,7 @@ assert.ok(expectedWordCount>=5600,'Full HSK 1–6 vocabulary corpus must be load
   assert.equal(scripts.includes('/hsk/content/data/words.js'),mode!=='gzip','Plain JS fallback must run only when gzip is unavailable/broken');
   const app=scripts.indexOf('/hsk/app.js');for(const name of ['src/utils/text.js','src/utils/format.js','src/modules/dictionary/search-core.js','src/ui/dictionary-relations.js'])assert.ok(scripts.indexOf('/hsk/'+name)>=0&&scripts.indexOf('/hsk/'+name)<app,'Helper must load before app: '+name);
   await page.evaluate(()=>window.HSKStudio.navigate('search'));await page.locator('#searchInput').fill('喜欢');await page.locator('#searchInput').press('Enter');
-  await page.waitForFunction(()=>document.querySelector('#searchResults').textContent.includes('喜欢'));
+  await page.waitForFunction(()=>document.querySelector('#openDictionary .open-hanzii-active .dictionary-row-han')?.textContent==='喜欢');
   const storage=await page.evaluate(()=>localStorage.getItem('hsk-flashcards-progress-v1'));
   await page.evaluate(()=>window.HSKStudio.navigate('compare'));await page.evaluate(()=>window.HSKStudio.navigate('home'));
   assert.equal(await page.evaluate(()=>localStorage.getItem('hsk-flashcards-progress-v1')),storage,'Navigation/search must not change learning progress');

@@ -5394,6 +5394,13 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   gap:10px;
   flex-wrap:wrap;
 }
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-hero-head .search-row-badge{
+  flex:0 0 auto;
+  min-width:0;
+  height:22px !important;
+  padding:0 7px !important;
+  white-space:nowrap;
+}
 html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-hero-head .dictionary-row-han{
   font-size:28px !important;
   font-weight:750 !important;
@@ -5933,16 +5940,41 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
 }
 html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-detail-actions{
   display:flex;
-  flex-wrap:wrap;
+  flex-wrap:nowrap;
   align-items:center;
-  gap:6px;
+  gap:10px;
+}
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-detail-actions.is-hsk-entry-actions{
+  flex:1 1 100%;
+  min-width:0;
+  justify-content:space-between;
 }
 html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-detail-actions > button{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
   min-height:36px !important;
   height:36px;
-  padding:0 12px !important;
+  padding:0 8px !important;
   font-size:13px !important;
+  font-weight:650;
+  white-space:nowrap;
   box-sizing:border-box;
+  border-color:var(--palette-clear) !important;
+  background:var(--palette-clear) !important;
+  color:var(--rd-brand) !important;
+  box-shadow:none !important;
+}
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-detail-actions > button::after{
+  content:"→" / "";
+  font-size:14px;
+  line-height:1;
+}
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-detail-actions > button:hover{
+  background:var(--rd-brand-tint) !important;
+}
+html[data-theme="dark"] body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-detail-actions > button{
+  color:var(--palette-dark-violet) !important;
 }
 html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-hero-controls > button,
 html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-example-head > .speech-button{
@@ -5991,18 +6023,23 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   color:var(--rd-brand) !important;
   border-color:color-mix(in srgb,var(--rd-brand) 36%,var(--rd-line)) !important;
 }
-html body:not(#_rd).studio-enabled #searchPanel #searchResults .search-detail-body .mastery-tools{
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-detail-body .mastery-tools{
   position:static !important;
   inset:auto !important;
   display:inline-flex !important;
-  flex-wrap:wrap;
+  flex:0 0 auto;
+  flex-wrap:nowrap;
   align-items:center;
-  gap:8px !important;
+  gap:0 !important;
   padding:0 !important;
   margin:0 !important;
   width:auto !important;
+  background:var(--rd-surface-soft);
+  border-radius:var(--radius-btn);
+  outline:1px solid var(--rd-line);
+  outline-offset:-1px;
 }
-html body:not(#_rd).studio-enabled #searchPanel #searchResults .search-detail-body .mastery-btn{
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-detail-body .mastery-btn{
   flex:0 0 auto !important;
   width:auto !important;
   height:36px !important;
@@ -6015,6 +6052,38 @@ html body:not(#_rd).studio-enabled #searchPanel #searchResults .search-detail-bo
   align-items:center !important;
   justify-content:center !important;
   box-sizing:border-box;
+}
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-detail-body .mastery-tools .mastery-btn:first-child{
+  border-start-end-radius:0 !important;
+  border-end-end-radius:0 !important;
+}
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-detail-body .mastery-tools .mastery-btn:last-child{
+  border-start-start-radius:0 !important;
+  border-end-start-radius:0 !important;
+}
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-detail-body .mastery-tools .mastery-btn[aria-pressed="false"]{
+  background:var(--palette-clear) !important;
+  border-color:var(--palette-clear) !important;
+  color:var(--rd-ink-2) !important;
+  box-shadow:none !important;
+}
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-detail-body .mastery-tools .mastery-btn[aria-pressed="false"]:hover{
+  background:var(--rd-brand-tint) !important;
+}
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-detail-body .mastery-tools .mastery-btn + .mastery-btn{
+  position:relative;
+}
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-detail-body .mastery-tools:not(:has([aria-pressed="true"])) .mastery-btn + .mastery-btn::before{
+  content:"";
+  position:absolute;
+  inset:25% auto 25% 0;
+  width:1px;
+  background:var(--rd-line);
+  pointer-events:none;
+}
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-detail-actions button:focus-visible{
+  outline:2px solid var(--rd-brand);
+  outline-offset:-3px;
 }
 html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-sense-list{
   display:flex;
@@ -6281,7 +6350,7 @@ html body:not(#_rd).studio-enabled #searchPanel #searchResults .search-detail-bo
     align-items:flex-start;
   }
   html body:not(#_rd).studio-enabled #searchPanel #searchResults .search-detail-actions > button,
-  html body:not(#_rd).studio-enabled #searchPanel #searchResults .search-detail-body .mastery-btn{
+  html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-detail-body .mastery-btn{
     min-height:44px !important;
     height:44px !important;
   }
@@ -6556,8 +6625,26 @@ html[data-theme="dark"] body:not(#_rd).studio-enabled #searchPanel :is(#searchRe
   html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-candidate-strip .search-master-pin{
     display:none;
   }
-  html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-hero-meta .search-detail-actions > button{
+  html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-hero-meta .search-detail-actions{
+    gap:8px !important;
+  }
+  html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-hero-meta .search-detail-actions button{
     min-height:44px !important;
+    height:44px !important;
+    padding:0 7px !important;
+    font-size:12px !important;
+    white-space:nowrap;
+  }
+}
+@media(max-width:360px){
+  html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-hero-meta .search-detail-actions.is-hsk-entry-actions{
+    gap:4px !important;
+  }
+  html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-hero-meta .search-detail-actions.is-hsk-entry-actions > button{
+    padding-inline:4px !important;
+  }
+  html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-detail-actions.is-hsk-entry-actions > button::after{
+    display:none;
   }
 }
 html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .dictionary-refinement-chips{
@@ -6636,4 +6723,39 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   background:var(--rd-brand-tint) !important;
   color:var(--rd-brand) !important;
   border-color:var(--rd-brand) !important;
+}
+
+/* Compact vocabulary controls while keeping the adjacent tools and shared header in place. */
+html body:not(#_rd).studio-enabled #searchPanel #openDictionary .open-dict-tools.is-unified{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:6px;
+}
+html body:not(#_rd).studio-enabled #searchPanel #openDictionary .open-dict-tools.is-unified .dictionary-context{
+  width:100%;
+}
+@media(max-width:720px){
+  html body:not(#_rd).studio-enabled:not([data-search-tool="handwriting"]) main.workspace:has(#searchPanel:not([hidden])){
+    padding-top:12px !important;
+  }
+  html body:not(#_rd).studio-enabled:not([data-search-tool="handwriting"]) #searchPanel{
+    padding-top:8px !important;
+  }
+  html body:not(#_rd).studio-enabled:not([data-search-tool="handwriting"]) #searchPanel > .studio-search-tabs{
+    display:grid !important;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+  html body:not(#_rd).studio-enabled:not([data-search-tool="handwriting"]) #searchPanel > .studio-search-tabs button{
+    min-width:0;
+    padding-inline:4px !important;
+    white-space:nowrap;
+  }
+  html body:not(#_rd).studio-enabled #searchPanel #openDictionary .open-dict-tools.is-unified :is(.dictionary-context,.dictionary-actions button){
+    min-height:44px !important;
+    height:44px;
+  }
+  html body:not(#_rd).studio-enabled #searchPanel #openDictionary .open-dict-tools.is-unified .dictionary-context{
+    font-size:16px !important;
+  }
 }

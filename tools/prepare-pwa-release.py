@@ -16,7 +16,7 @@ def next_release(current, part):
     if not re.fullmatch(r'\d+\.\d+\.\d+', current):
         raise ValueError('Cannot bump invalid current release')
     major, minor, patch = map(int, current.split('.'))
-    if part == 'minor':
+    if part == 'minor' or patch >= 9:
         return f'{major}.{minor + 1}.1'
     return f'{major}.{minor}.{patch + 1}'
 
@@ -41,6 +41,8 @@ def main():
     release = args.release or (manifest['release'] if args.keep_release else next_release(manifest['release'], args.bump))
     if not re.fullmatch(r'\d+\.\d+\.\d+', release):
         parser.error('Invalid semantic release')
+    if not args.keep_release and not 1 <= int(release.rsplit('.', 1)[1]) <= 9:
+        parser.error('New public releases must use a patch number from 1 to 9.')
     version = 'hsk-offline-' + release.replace('.', '-')
     if args.keep_release:
         match = re.fullmatch(re.escape(version) + r'-r(\d+)', manifest['version'])

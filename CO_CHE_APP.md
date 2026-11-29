@@ -169,7 +169,7 @@ python tools/prepare-pwa-release.py --note "Mô tả ngắn bằng tiếng Việ
 git add app-version.json offline.js offline-worker.js OneSignalSDKWorker.js
 ```
 
-Giữ major3 đến khi chủ dự án đổi quy tắc. Nhãn `Bản X.Y.Z (Nội dung cập nhật)`. Sau commit chạy release guard với base; kiểm tra trên diff đã commit, vì chỉ nhìn working tree/staged có thể bỏ sót việc cần tăng bản. Tài liệu thuần không tăng bản; backend-only không tải lại PWA.
+Giữ major hiện tại trừ khi chủ dự án chỉ định. Số patch của bản công khai mới chỉ dùng .1–.9; sau .9 tăng minor và quay về .1. Chỉnh rất nhỏ dùng `--keep-release`. Nếu chủ dự án chỉ định phiên bản, dùng `--release X.Y.Z`. Nhãn `Bản X.Y.Z (Nội dung cập nhật)`. Sau commit chạy release guard với base; kiểm tra trên diff đã commit, vì chỉ nhìn working tree/staged có thể bỏ sót việc cần tăng bản. Tài liệu thuần không tăng bản; backend-only không tải lại PWA.
 
 Không làm mới toàn cache, không activate/reload cưỡng bức giữa bài làm hoặc lúc phát nhạc. Test cập nhật có cache cũ, offline reload, reuse asset/hash và giữ tiến độ. Post-merge phải xác nhận GitHub Pages đã có manifest/version và asset đúng; “merged”, “deployed”, “verified trên iPhone” là ba trạng thái khác nhau.
 

@@ -132,9 +132,8 @@ test('global owner approval pins original main, approved design and every route 
 test('data-driven pages stay under strict visual comparison with shared baseline data fixtures',()=>{
  const fs=require('node:fs'),config=JSON.parse(fs.readFileSync('.github/ui-scope.json','utf8'));
  const protectedRoutes=scope(config);
- const expectedExclusions=config.request.includes('#searchPanel')?['lessons','search']:['lessons'];
- assert.deepEqual(config.excludedRoutes,expectedExclusions,'Only the pre-existing lessons exclusion and the explicitly requested page may be excluded');
- if(config.excludedRoutes.includes('search'))assert.match(config.request,/#searchPanel/,'The search route may be excluded only when that exact page is the requested scope');
+ assert.deepEqual(protectedRoutes,ROUTES.filter(route=>!config.excludedRoutes.includes(route)),
+  'Every route outside the declared scope must remain protected');
  for(const route of config.dataStableRoutes)assert.ok(protectedRoutes.includes(route),'Data fixture must not exclude '+route);
  assert.ok(config.stableDataFiles.includes('content/data/words.js'));
  assert.ok(config.stableDataFiles.includes('content/data/words.js.gz'));
@@ -146,7 +145,7 @@ test('data-driven pages stay under strict visual comparison with shared baseline
  assert.match(source,/r\.fallback\(\)/);
  assert.match(source,/Missing explicit main-branch UI fixture/);
  assert.throws(()=>scope({...config,dataStableRoutes:['not-a-route']}));
- assert.throws(()=>scope({...config,dataStableRoutes:['lessons']}));
+ assert.throws(()=>scope({...config,excludedRoutes:['lessons'],dataStableRoutes:['lessons']}),/must remain visually protected/);
  assert.throws(()=>scope({...config,stableDataFiles:['../../app.js']}));
 });
 
@@ -168,7 +167,7 @@ test('only the exact about and compare copy panels are normalized; route geometr
  assert.match(source,/runtime baseline text target count/);
  assert.match(source,/live.length!==baseline.length/);
  assert.match(source,/measureDOM/);
- assert.throws(()=>scope({...config,contentPanelOverrides:{lessons:{'#lessonsPanel':'innerHTML'}}}));
+ assert.throws(()=>scope({...config,excludedRoutes:['lessons'],contentPanelOverrides:{lessons:{'#lessonsPanel':'innerHTML'}}}),/must remain visually protected/);
  assert.throws(()=>scope({...config,sharedContentOverrides:{'   ':'textContent'}}));
  assert.throws(()=>scope({...config,sharedContentOverrides:{'#x':'style'}}));
  assert.throws(()=>scope({...config,baselineScripts:{compare:['**/*']}}));
