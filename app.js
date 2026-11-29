@@ -1201,13 +1201,9 @@ function renderSearch() {
   const heroHead=document.createElement('div');heroHead.className='search-hero-head';
   const han=document.createElement('span');han.className='result-open dictionary-row-han';han.textContent=w.han;
   heroHead.append(han);
-  if(!w.isExtended){
-   const verified=document.createElement('span');verified.className='search-hero-verified';verified.title='Từ vựng chuẩn HSK';verified.textContent='✓';
-   heroHead.append(verified);
-   if(w.hsk){
-    const badge=document.createElement('span');badge.className='hsk-tag hsk'+w.hsk+'-tag search-row-badge';badge.textContent='HSK '+w.hsk;
-    heroHead.append(badge);
-   }
+  if(!w.isExtended&&w.hsk){
+   const badge=document.createElement('span');badge.className='hsk-tag hsk'+w.hsk+'-tag search-row-badge';badge.textContent='HSK '+w.hsk;
+   heroHead.append(badge);
   }
   const phonetic=document.createElement('div');phonetic.className='search-hero-phonetic';
   const pin=document.createElement('span');pin.className='dictionary-row-pinyin';pin.textContent=formattedPin?`[${formattedPin}]`:'';

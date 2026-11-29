@@ -201,10 +201,11 @@
   const hero=node('div','','search-hero-summary');
   const head=node('div','','search-hero-head');
   head.append(node('h3',w.han,'dictionary-row-han'));
-  if(level||w.verification_status==='verified'||w.verification_status==='pinyin_corrected'){
-   const badge=node('span','✓','search-hero-verified');badge.setAttribute('aria-hidden','true');badge.title=level?'Từ chuẩn HSK':'Đã đối chiếu từ điển';head.append(badge);
+  if(level){
+   head.append(node('span','HSK '+level,'hsk-tag search-row-badge'));
+  }else if(w.verification_status==='verified'||w.verification_status==='pinyin_corrected'){
+   const badge=node('span','✓','search-hero-verified');badge.setAttribute('aria-hidden','true');badge.title='Đã đối chiếu từ điển';head.append(badge);
   }
-  if(level)head.append(node('span','HSK '+level,'hsk-tag search-row-badge'));
   const phonetic=node('div','','search-hero-phonetic');
   const pinText=fmtPin(w.pinDisplay||w.pin||'');
   if(pinText)phonetic.append(node('span',`[${pinText}]`,'dictionary-row-pinyin'));

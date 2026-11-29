@@ -5394,6 +5394,13 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   gap:10px;
   flex-wrap:wrap;
 }
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-hero-head .search-row-badge{
+  flex:0 0 auto;
+  min-width:0;
+  height:22px !important;
+  padding:0 7px !important;
+  white-space:nowrap;
+}
 html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-hero-head .dictionary-row-han{
   font-size:28px !important;
   font-weight:750 !important;

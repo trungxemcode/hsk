@@ -3,7 +3,7 @@
 - Ô tìm kiếm tra cả kho HSK và từ điển mở. Ưu tiên từ HSK, từ phổ biến theo tần suất kho ngữ liệu hoặc danh sách giao tiếp, rồi các từ khác. Mục khớp chính xác chữ Hán được ưu tiên để tra trực tiếp. Chế độ nội bộ và đường vào từ Vẽ chữ vẫn có thể gọi qua cầu nối.
 - Bỏ khối “Cách dùng và ví dụ” riêng trên thẻ từ, giữ ví dụ theo từng nghĩa và thao tác tra nghĩa bằng AI ở mức truy vấn.
 - Dời cụm tra cứu lên nhẹ ở mobile; giữ các nút công cụ và hàng tra nghĩa AI nằm ngang. Nút chat nổi dùng lại hộp hỏi đáp và endpoint hiện có với mục từ đang chọn. Đổi mục từ, rời màn hoặc đổi tài khoản xóa ngữ cảnh hội thoại cũ.
-- Hai trạng thái Đã thuộc và Chưa thuộc dùng chung một nhóm, chỉ trạng thái đã chọn có màu. Nhãn HSK nằm cạnh chữ Hán. Hàng thao tác có nhóm trạng thái bên trái và Mở thẻ HSK căn mép phải.
+- Hai trạng thái Đã thuộc và Chưa thuộc dùng chung một nhóm, chỉ trạng thái đã chọn có màu. Nhãn HSK nằm cạnh chữ Hán và thay dấu xác minh bị trùng thông tin. Hàng thao tác có nhóm trạng thái bên trái và Mở thẻ HSK căn mép phải.
 
 ## 2026-11-29 — Bố cục kết quả tra cứu
 
