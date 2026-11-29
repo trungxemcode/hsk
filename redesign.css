@@ -6036,7 +6036,8 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   width:auto !important;
   background:var(--rd-surface-soft);
   border-radius:var(--radius-btn);
-  box-shadow:inset 0 0 0 1px var(--rd-line);
+  outline:1px solid var(--rd-line);
+  outline-offset:-1px;
 }
 html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-detail-body .mastery-btn{
   flex:0 0 auto !important;
