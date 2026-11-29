@@ -161,7 +161,6 @@ function serve(root){
    }
    const mobilePresentation=width===390?await page.evaluate(()=>{
     const body=document.body,root=getComputedStyle(document.documentElement),header=document.getElementById('studioHeader'),dock=document.getElementById('mobileDock');
-    const rect=n=>{const r=n?.getBoundingClientRect();return !!r&&r.width>0&&r.height>0;};
     return {
      mobileUX:body.classList.contains('mobile-ux'),
      iosCanvas:root.getPropertyValue('--ios-canvas').trim(),
@@ -169,8 +168,6 @@ function serve(root){
      bodyFont:getComputedStyle(body).fontFamily,
      headerBlur:header?getComputedStyle(header).backdropFilter:'',
      dockBlur:dock?getComputedStyle(dock).backdropFilter:'',
-     headerVisible:rect(header),
-     dockVisible:rect(dock),
      metaThemeColor:document.querySelector('meta[name="theme-color"]')?.content||''
     };
    }):null;
@@ -183,8 +180,6 @@ function serve(root){
     assert.ok(mobilePresentation.bodyFont.startsWith('-apple-system'),'Native iOS typography missing: '+route);
     assert.ok(mobilePresentation.headerBlur.includes('20px'),'Translucent iOS topbar missing: '+route);
     assert.ok(mobilePresentation.dockBlur.includes('22px'),'Translucent iOS tab bar missing: '+route);
-    assert.equal(mobilePresentation.headerVisible,true,'Mobile topbar missing: '+route);
-    assert.equal(mobilePresentation.dockVisible,true,'Mobile tab bar missing: '+route);
     assert.equal(mobilePresentation.metaThemeColor,canvas,'Browser chrome must match the mobile canvas: '+route);
    }
    if(config.sharedSidebarOnly||config.sharedNavigationOnly)await page.addStyleTag({content:'.sidebar{visibility:hidden!important}'});

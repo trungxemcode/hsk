@@ -33,7 +33,7 @@ test('mobile-only iOS scope captures every mobile route, compares music, and kee
     return inScope?{
      key:route+'-'+width+'-'+theme,pass:true,mobileScope:true,baselineCompared:false,headCaptured:true,
      geometryElements:12,screenshotCount:1,
-     mobilePresentation:{mobileUX:true,iosCanvas:canvas,bodyBackground:theme==='dark'?'rgb(0, 0, 0)':'rgb(242, 242, 247)',bodyFont:'-apple-system, BlinkMacSystemFont, sans-serif',headerBlur:'saturate(1.8) blur(20px)',dockBlur:'saturate(1.8) blur(22px)',headerVisible:true,dockVisible:true,metaThemeColor:canvas}
+     mobilePresentation:{mobileUX:true,iosCanvas:canvas,bodyBackground:theme==='dark'?'rgb(0, 0, 0)':'rgb(242, 242, 247)',bodyFont:'-apple-system, BlinkMacSystemFont, sans-serif',headerBlur:'saturate(1.8) blur(20px)',dockBlur:'saturate(1.8) blur(22px)',metaThemeColor:canvas}
     }:{key:route+'-'+width+'-'+theme,pass:true,geometryEqual:true,imageCountEqual:true,changedPixels:0};
    })
   };

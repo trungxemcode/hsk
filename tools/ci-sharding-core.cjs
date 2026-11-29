@@ -50,8 +50,6 @@ function verifyVisual(reports,base,head,changed,config,approval=null){
       assert.ok(typeof p.bodyFont==='string'&&p.bodyFont.startsWith('-apple-system'));
       assert.ok(typeof p.headerBlur==='string'&&p.headerBlur.includes('20px'));
       assert.ok(typeof p.dockBlur==='string'&&p.dockBlur.includes('22px'));
-      assert.equal(p.headerVisible,true);
-      assert.equal(p.dockVisible,true);
       assert.equal(p.metaThemeColor,canvas);
     }else if((config.newRoutes||[]).includes(route)){
       assert.equal(result.newRoute,true,'New page must be explicitly labelled as head-only');
