@@ -5933,7 +5933,7 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
 }
 html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-detail-actions{
   display:flex;
-  flex-wrap:wrap;
+  flex-wrap:nowrap;
   align-items:center;
   gap:6px;
 }
@@ -5995,9 +5995,9 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   position:static !important;
   inset:auto !important;
   display:inline-flex !important;
-  flex-wrap:wrap;
+  flex-wrap:nowrap;
   align-items:center;
-  gap:8px !important;
+  gap:6px !important;
   padding:0 !important;
   margin:0 !important;
   width:auto !important;
@@ -6556,8 +6556,16 @@ html[data-theme="dark"] body:not(#_rd).studio-enabled #searchPanel :is(#searchRe
   html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-candidate-strip .search-master-pin{
     display:none;
   }
-  html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-hero-meta .search-detail-actions > button{
+  html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-hero-meta .search-detail-actions,
+  html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-hero-meta .search-detail-actions .mastery-tools{
+    gap:4px !important;
+  }
+  html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-hero-meta .search-detail-actions button{
     min-height:44px !important;
+    height:44px !important;
+    padding:0 7px !important;
+    font-size:12px !important;
+    white-space:nowrap;
   }
 }
 html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .dictionary-refinement-chips{

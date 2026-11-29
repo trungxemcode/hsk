@@ -214,7 +214,7 @@
   const toolbar=node('div','','search-detail-toolbar search-hero-meta'),leftMeta=node('div','','search-detail-left'),actions=node('div','','search-detail-actions');
   leftMeta.append(node('span','Cấp độ:','search-level-label'),node('span',level?'HSK '+level:'Từ mở rộng','hsk-tag search-row-badge'+(level?'':' is-extended')));
   const mastery=level?B.mastery(w.han,w.pin):null;
-  if(mastery)leftMeta.append(mastery);
+  if(mastery)actions.append(mastery);
   const controls=searchHeroControls(w,()=>({...w,mean:vi(w),pin:pinText}));
   body.append(controls);
   if(w.native||level){actions.append(button('Mở thẻ HSK',()=>{recordHit(query,w);B.open(w.han,w.pin);}));}

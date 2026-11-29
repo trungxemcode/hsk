@@ -1108,9 +1108,8 @@ function renderSearch() {
   const lvlLabel=document.createElement('span');lvlLabel.className='search-level-label';lvlLabel.textContent='Cấp độ:';
   const badge=document.createElement('span');badge.className=w.hsk?`hsk-tag hsk${w.hsk}-tag search-row-badge`:'hsk-tag search-row-badge is-extended';badge.textContent=w.hsk?`HSK ${w.hsk}`:'Mở rộng';
   leftMeta.append(lvlLabel,badge);
-  if(!w.isExtended)leftMeta.append(makeMasteryTools(w));
-
   const actions=document.createElement('div');actions.className='search-detail-actions';
+  if(!w.isExtended)actions.append(makeMasteryTools(w));
   body.append(searchHeroControls(w,()=>w));
   if(!w.isExtended){
    const open=document.createElement('button');open.type='button';open.textContent='Mở thẻ HSK';open.onclick=()=>{if(rawQuery)R?.record(rawQuery,w);if(activeLevel!=='all'&&String(w.hsk)!==activeLevel)document.querySelector('[data-filter="'+w.hsk+'"]').click();$('masteryFilter').value='all';rebuildDeck(w);switchMode('learn');$('flashcard').focus();};actions.append(open);

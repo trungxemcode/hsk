@@ -128,6 +128,14 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
    await query.press('Enter');
    const launcher=page.locator('#lessonChatButton');
    await launcher.waitFor({state:'visible'});
+   const entryActions=page.locator('#openDictionary .open-hanzii-active .search-detail-actions button');
+   assert.deepEqual(await entryActions.allTextContents(),['✓ Đã thuộc','× Chưa thuộc','Mở thẻ HSK']);
+   const row=await entryActions.evaluateAll(buttons=>buttons.map(button=>{
+    const {top,right,height}=button.getBoundingClientRect();
+    return {top,right,height,overflows:button.scrollWidth>button.clientWidth+1};
+   }));
+   assert(row.every(button=>Math.abs(button.top-row[0].top)<1&&button.right<=width&&!button.overflows),'HSK actions fit on one row');
+   if(width<721)assert(row.every(button=>button.height>=44),'HSK actions retain mobile touch height');
    const [contextBox,meaningBox]=await Promise.all([
     page.locator('#openDictionary .dictionary-context').boundingBox(),
     page.getByRole('button',{name:'Tra nghĩa / Giải thích bằng AI',exact:true}).boundingBox(),
