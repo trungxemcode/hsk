@@ -22,7 +22,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:
   await practiceDisclosure.locator('summary').click();
   assert.equal(await practiceDisclosure.evaluate(el=>el.open),false);
   await page.waitForTimeout(150);
-  assert.equal(await page.locator('#activeTitle').innerText(),'Luyện & Ôn');
+  assert.equal(await page.locator('#activeTitle').innerText(),'Ôn luyện & Thi HSK');
   await practiceDisclosure.locator('summary').click();await page.locator('#practiceStartModes').click();
   await page.locator('#flashcard').waitFor({state:'visible'});
   await page.locator('#flashcard .front .speech-button').click();assert.ok(await page.evaluate(()=>!!window.__spoken));assert.equal(await page.locator('#flashcard').evaluate(el=>el.classList.contains('flipped')),false);

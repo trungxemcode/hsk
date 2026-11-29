@@ -47,6 +47,11 @@ function scope(config) {
     assert.ok(config.excludedRoutes.length===0||(config.excludedRoutes.length===1&&config.excludedRoutes.includes('account'))||(config.excludedRoutes.length===2&&config.excludedRoutes.includes('account')&&config.excludedRoutes.includes('profile')),'Navigation edit may only accompany Account settings or the explicit Profile/Account split');
     assert.ok(!config.sharedHeaderOnly&&!config.sharedQuickNavOnly&&!config.sharedSidebarOnly&&!config.sharedMobileDrawerOnly,'Scope only the sidebar and closed drawer');
   }
+  assert.ok(config.sharedPracticeNavigation===undefined||typeof config.sharedPracticeNavigation==='boolean','Practice navigation scope must be boolean');
+  if(config.sharedPracticeNavigation){
+    assert.deepEqual(config.excludedRoutes,['practice'],'Practice navigation only permits the Practice hub as a changed page');
+    assert.ok(!config.sharedHeaderOnly&&!config.sharedSidebarOnly&&!config.sharedQuickNavOnly&&!config.sharedMobileDrawerOnly&&!config.sharedNavigationOnly,'Do not combine Practice navigation scope with other shared scopes');
+  }
   return ROUTES.filter(route=>!config.excludedRoutes.includes(route));
 }
 function addedRoutesFromNavigation(beforeHTML,afterHTML,config) {
@@ -107,7 +112,7 @@ function visualPixels(a,b){
 }
 // Serializable into page.evaluate; shared with the sabotage browser regression.
 function measureDOM(options={}){
-  return [...document.querySelectorAll('body *')].filter(n=>(!options.skipHeader||!n.closest('#studioHeader'))&&(!options.skipSidebar||!n.closest('.sidebar'))&&(!options.skipClosedMobileDrawerBody||!n.closest('#drawer[aria-hidden="true"] .drawer-body'))&&n.checkVisibility()&&!['SCRIPT','STYLE','LINK'].includes(n.tagName)).map(n=>{
+  return [...document.querySelectorAll('body *')].filter(n=>(!options.skipHeader||!n.closest('#studioHeader'))&&(!options.skipSidebar||!n.closest('.sidebar'))&&(!options.skipPracticeNavigation||!n.closest('.side-nav,.topbar-nav,#drawer[aria-hidden="true"] .drawer-route-nav'))&&(!options.skipClosedMobileDrawerBody||!n.closest('#drawer[aria-hidden="true"] .drawer-body'))&&n.checkVisibility()&&!['SCRIPT','STYLE','LINK'].includes(n.tagName)).map(n=>{
     const r=n.getBoundingClientRect(),s=getComputedStyle(n);
     const rawText=[...n.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('');
     // New hidden panels can change only indentation in main's direct text nodes.
