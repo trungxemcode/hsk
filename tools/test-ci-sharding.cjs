@@ -19,6 +19,35 @@ test('visual gate requires all four scenarios and every protected route',()=>{
  assert.equal(verifyVisual(make(),'b','h',changed,scope),(ROUTES.length-scope.excludedRoutes.length)*4);
  for(const change of [r=>r.pop(),r=>r[0].results.pop(),r=>r[1]=r[0],r=>r[0].headSHA='old',r=>r[0].results[0].changedPixels=1]){const r=make();change(r);assert.throws(()=>verifyVisual(r,'b','h',changed,scope));}
 });
+test('mobile-only iOS scope captures every mobile route, compares music, and keeps every desktop route pixel-strict',()=>{
+ const {ROUTES}=require('./ui-outside-scope-core.cjs');
+ const config={request:'iOS mobile refresh through 720px',excludedRoutes:[],mobileOnly:true,mobileUnchangedRoutes:['music','music-play']};
+ const changed=['style.css','redesign.css','.github/ui-scope.json','tools/ui-outside-scope-core.cjs'];
+ const make=()=>[390,1440].flatMap(width=>['light','dark'].map(theme=>{
+  const canvas=theme==='dark'?'#000000':'#f2f2f7';
+  return {
+   baseSHA:'b',headSHA:'h',changed,scope:config,selectedScenarios:[{width,theme}],
+   result:width===390?'PASS: declared mobile-only iOS refresh captured; unchanged mobile routes compared':'PASS: protected entry-page states unchanged',
+   results:ROUTES.map(route=>{
+    const inScope=width===390&&!config.mobileUnchangedRoutes.includes(route);
+    return inScope?{
+     key:route+'-'+width+'-'+theme,pass:true,mobileScope:true,baselineCompared:false,headCaptured:true,
+     geometryElements:12,screenshotCount:1,
+     mobilePresentation:{mobileUX:true,iosCanvas:canvas,bodyBackground:theme==='dark'?'rgb(0, 0, 0)':'rgb(242, 242, 247)',bodyFont:'-apple-system, BlinkMacSystemFont, sans-serif',headerBlur:'saturate(1.8) blur(20px)',dockBlur:'saturate(1.8) blur(22px)',headerVisible:true,dockVisible:true,metaThemeColor:canvas}
+    }:{key:route+'-'+width+'-'+theme,pass:true,geometryEqual:true,imageCountEqual:true,changedPixels:0};
+   })
+  };
+ }));
+ assert.equal(verifyVisual(make(),'b','h',changed,config),ROUTES.length*4);
+ for(const change of [
+  reports=>reports[0].results[0].mobileScope=false,
+  reports=>reports[0].results.find(x=>x.key==='music-390-light').mobileScope=true,
+  reports=>reports[2].results[0].mobileScope=true,
+  reports=>reports[0].results.pop(),
+  reports=>reports[3].results[0].changedPixels=1,
+  reports=>reports[0].results[0].mobilePresentation.dockBlur='none'
+ ]){const reports=make();change(reports);assert.throws(()=>verifyVisual(reports,'b','h',changed,config));}
+});
 test('scenario selection rejects incomplete and unknown matrix inputs',()=>{
  const {scenarios}=require('./ui-outside-scope-core.cjs');assert.equal(scenarios().length,4);
  assert.deepEqual(scenarios('390','dark'),[{width:390,theme:'dark'}]);

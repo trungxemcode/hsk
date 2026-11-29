@@ -8,6 +8,16 @@ test('only explicitly requested page is excluded; unknown/all-page bypass reject
   assert.throws(()=>scope({request:'test',excludedRoutes:['*']}));
   assert.throws(()=>scope({request:'test',excludedRoutes:ROUTES}));
 });
+test('mobile-only visual scope keeps every desktop route protected and names mobile routes that must remain unchanged',()=>{
+  const config={request:'iOS mobile refresh through 720px',excludedRoutes:[],mobileOnly:true,mobileUnchangedRoutes:['music','music-play']};
+  assert.deepEqual(scope(config),ROUTES);
+  assert.throws(()=>scope({...config,excludedRoutes:['about']}),/keep every route protected on desktop/);
+  assert.throws(()=>scope({...config,mobileOnly:'true'}),/must be boolean/);
+  assert.throws(()=>scope({...config,mobileUnchangedRoutes:['music','music']}),/Duplicate mobile-unchanged route/);
+  assert.throws(()=>scope({...config,mobileUnchangedRoutes:['unknown']}),/Unknown mobile-unchanged route/);
+  assert.throws(()=>scope({request:'Bad mobile scope',excludedRoutes:[],mobileUnchangedRoutes:['music']}),/requires mobileOnly:true/);
+  assert.throws(()=>scope({...config,sharedHeaderOnly:true}),/cannot be combined/);
+});
 test('new AI Q&A navigation is declared and its real page is captured, never silently excluded',()=>{
   const {addedRoutesFromNavigation}=require('./ui-outside-scope-core.cjs');
   const base='<button data-studio-go="search"></button>';

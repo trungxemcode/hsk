@@ -10,6 +10,18 @@ function scope(config) {
   for(const route of newRoutes){assert.ok(ROUTES.includes(route),'Unknown new route: '+route);assert.ok(!config.excludedRoutes.includes(route),'New routes cannot be excluded');}
   for (const route of config.excludedRoutes) assert.ok(ROUTES.includes(route), 'Unknown excluded route: '+route);
   assert.ok(config.excludedRoutes.length < ROUTES.length, 'Cannot exclude every page');
+  assert.ok(config.mobileOnly===undefined||typeof config.mobileOnly==='boolean','Mobile-only visual scope must be boolean');
+  const mobileUnchangedRoutes=config.mobileUnchangedRoutes||[];
+  assert.ok(Array.isArray(mobileUnchangedRoutes),'mobileUnchangedRoutes must be an array');
+  assert.equal(new Set(mobileUnchangedRoutes).size,mobileUnchangedRoutes.length,'Duplicate mobile-unchanged route');
+  for(const route of mobileUnchangedRoutes){
+    assert.ok(ROUTES.includes(route),'Unknown mobile-unchanged route: '+route);
+    assert.ok(!config.excludedRoutes.includes(route),'Mobile-unchanged routes must remain protected');
+  }
+  if(config.mobileOnly===true){
+    assert.equal(config.excludedRoutes.length,0,'Mobile-only visual scope must keep every route protected on desktop');
+    assert.ok(!config.sharedHeaderOnly&&!config.sharedSidebarOnly&&!config.sharedQuickNavOnly&&!config.sharedMobileDrawerOnly&&!config.sharedNavigationOnly&&!config.sharedPracticeNavigation,'Mobile-only visual scope cannot be combined with narrower shared scopes');
+  }else assert.equal(mobileUnchangedRoutes.length,0,'mobileUnchangedRoutes requires mobileOnly:true');
   const dataStableRoutes=config.dataStableRoutes||[];
   assert.ok(Array.isArray(dataStableRoutes),'dataStableRoutes must be an array');
   assert.equal(new Set(dataStableRoutes).size,dataStableRoutes.length,'Duplicate data-stable route');
