@@ -86,10 +86,11 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
     await check('translator');
    }
    if(width===1440){
-    await page.evaluate(()=>{window.HSKStudio.navigate('search');window.HSKDictionaryBridge.setScope('general');});
+    await page.evaluate(()=>{window.HSKStudio.navigate('search');});
     await page.locator('#searchInput').fill('学');
     await page.locator('#searchInput').press('Enter');
     const strip=page.locator('#openDictionary .result-grid[data-complete="true"] .search-candidate-strip');
+    assert.equal(await page.locator('[data-search-scope]').count(),0,'search uses a single public mode');
     const chosen=strip.locator('[aria-selected="true"]');
     const initial=await chosen.getAttribute('aria-label');
     await strip.scrollIntoViewIfNeeded();
@@ -103,6 +104,13 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
     const next=strip.locator('.search-master-item').nth(1);
     await next.click();
     assert.equal(await next.getAttribute('aria-selected'),'true','click still selects a word after dragging');
+    await page.locator('#searchInput').fill('xin chào');
+    await page.locator('#searchInput').press('Enter');
+    await page.waitForFunction(()=>document.querySelector('#openDictionary .search-master-han')?.textContent==='嗨');
+    const greetings=await page.locator('#openDictionary .search-master-han').allTextContents();
+    assert(greetings.indexOf('你好')>0&&greetings.indexOf('致敬')>greetings.indexOf('你好'),'HSK, common greetings, and other matches are ranked in order');
+    assert.equal(await page.locator('#openDictionary .open-hanzii-active .dictionary-ai').count(),0,'usage card removed from the entry');
+    assert.equal(await page.locator('#openDictionary .open-dict-filters').getByText(/^(HSK|Hay tra) \(/).count(),0,'ranking stays out of the UI');
    }
    assert.deepEqual(errors,[], 'no page script errors');
    console.log('PASS search subtabs '+width+'px both themes and navigation');

@@ -1,3 +1,8 @@
+## 2026-11-29 — Tra cứu từ vựng hợp nhất
+
+- Ô tìm kiếm tra cả kho HSK và từ điển mở. Ưu tiên từ HSK, từ phổ biến theo tần suất kho ngữ liệu hoặc danh sách giao tiếp, rồi các từ khác. Mục khớp chính xác chữ Hán được ưu tiên để tra trực tiếp. Chế độ nội bộ và đường vào từ Vẽ chữ vẫn có thể gọi qua cầu nối.
+- Bỏ khối “Cách dùng và ví dụ” riêng trên thẻ từ, giữ ví dụ theo từng nghĩa và thao tác tra nghĩa bằng AI ở mức truy vấn.
+
 ## 2026-11-29 — Bố cục kết quả tra cứu
 
 - Phạm vi PC và điện thoại: dải chọn kết quả, đầu mục từ và khối nghĩa–ví dụ trên Tra cứu từ vựng, ở cả chế độ HSK và từ điển tổng quát.

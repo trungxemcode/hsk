@@ -5991,7 +5991,7 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   color:var(--rd-brand) !important;
   border-color:color-mix(in srgb,var(--rd-brand) 36%,var(--rd-line)) !important;
 }
-html body:not(#_rd).studio-enabled #searchPanel #searchResults .search-detail-body .mastery-tools{
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-detail-body .mastery-tools{
   position:static !important;
   inset:auto !important;
   display:inline-flex !important;
@@ -6002,7 +6002,7 @@ html body:not(#_rd).studio-enabled #searchPanel #searchResults .search-detail-bo
   margin:0 !important;
   width:auto !important;
 }
-html body:not(#_rd).studio-enabled #searchPanel #searchResults .search-detail-body .mastery-btn{
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-detail-body .mastery-btn{
   flex:0 0 auto !important;
   width:auto !important;
   height:36px !important;
@@ -6281,7 +6281,7 @@ html body:not(#_rd).studio-enabled #searchPanel #searchResults .search-detail-bo
     align-items:flex-start;
   }
   html body:not(#_rd).studio-enabled #searchPanel #searchResults .search-detail-actions > button,
-  html body:not(#_rd).studio-enabled #searchPanel #searchResults .search-detail-body .mastery-btn{
+  html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-detail-body .mastery-btn{
     min-height:44px !important;
     height:44px !important;
   }
