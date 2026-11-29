@@ -110,7 +110,7 @@ function update(){frame=0;const mobile=media.matches;body.classList.toggle('mobi
  // Center active lesson pill; completion dots refer only to actual overall evidence.
  if(mobile){document.querySelectorAll('.hub-group').forEach(d=>{if(d.open&&!d.dataset.mobileOpen){document.querySelectorAll('.hub-group').forEach(other=>{if(other!==d)other.open=false;delete other.dataset.mobileOpen;});d.dataset.mobileOpen='true';}else if(!d.open)delete d.dataset.mobileOpen;});}
  const chat=$('lessonChatButton');
- if(chat&&!chat.hasAttribute('data-dictionary-chat')){
+ if(chat&&!chat.hasAttribute('data-chat-icon-only')){
   const chatLabel=mobile?'✨ Hỏi AI bài này':'💬';
   if(chat.textContent!==chatLabel)chat.textContent=chatLabel;
  }

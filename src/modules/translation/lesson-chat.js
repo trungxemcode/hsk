@@ -15,14 +15,13 @@ function transportContext(context){
 function syncLauncher(){
  launcher.hidden=!lesson||!panel.hidden;
  const dictionary=lesson?.scope==='dictionary';
- if(dictionary&&!launcher.hasAttribute('data-dictionary-chat')){
-  launcher.setAttribute('data-dictionary-chat','');
-  launcher.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.5-3.2a7.5 7.5 0 1 1 13.5-4.3Z"/><path d="M9 11.5h.01m3.5 0h.01m3.5 0h.01"/></svg>';
- }else if(!dictionary&&launcher.hasAttribute('data-dictionary-chat')){
-  launcher.removeAttribute('data-dictionary-chat');
-  launcher.textContent=document.body.classList.contains('mobile-ux')?'✨ Hỏi AI bài này':'💬';
- }
- const label=dictionary?'Hỏi AI về từ '+lesson.title:originalChatLabel;
+ const reading=lesson?.id.startsWith('reading-');
+ const music=lesson?.id.startsWith('music-');
+ const iconOnly=Boolean(dictionary||reading||music);
+ launcher.toggleAttribute('data-chat-icon-only',iconOnly);
+ const caption=!iconOnly&&document.body.classList.contains('mobile-ux')?'✨ Hỏi AI bài này':'💬';
+ if(launcher.textContent!==caption)launcher.textContent=caption;
+ const label=dictionary?'Hỏi AI về từ '+lesson.title:reading?'Hỏi AI về bài đọc':music?'Hỏi AI về lời bài hát':originalChatLabel;
  launcher.setAttribute('aria-label',label);
  launcher.title=label;
  panel.setAttribute('aria-label',dictionary?'Hỏi đáp AI về từ đang tra':'Hỏi đáp AI về bài đang mở');

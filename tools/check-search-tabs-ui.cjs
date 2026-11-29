@@ -128,6 +128,7 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
    await query.press('Enter');
    const launcher=page.locator('#lessonChatButton');
    await launcher.waitFor({state:'visible'});
+   assert.equal(await launcher.textContent(),'💬');
    const entry=page.locator('#openDictionary .open-hanzii-active');
    const actions=entry.locator('.search-detail-actions');
    const entryActions=actions.locator('button');

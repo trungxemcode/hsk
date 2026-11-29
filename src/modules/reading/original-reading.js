@@ -7,7 +7,7 @@
  const label=document.createElement('label');label.append('Nội dung',mode);settings.prepend(label);
  const host=document.createElement('section');host.id='rrOriginalReading';host.setAttribute('aria-label','Bài đọc nguyên văn');$('rrArticle').before(host);
  const randomButton=document.createElement('button');randomButton.id='rrRandom';randomButton.type='button';randomButton.className='rr-secondary';randomButton.textContent='Đọc ngẫu nhiên';newButton.after(randomButton);
- const lookup=document.createElement('button');lookup.id='rrSelectionAsk';lookup.type='button';lookup.className='rr-secondary';lookup.textContent='Tra cứu AI';lookup.hidden=true;document.body.append(lookup);
+ const lookup=document.createElement('button');lookup.id='rrSelectionAsk';lookup.type='button';lookup.className='rr-secondary';lookup.innerHTML='<span aria-hidden="true">💬</span> Tra cứu AI';lookup.hidden=true;document.body.append(lookup);
  let controller=null,revision=0,configPromise=null,items=[],currentURL='',pinPromise=null,openedArticle=null,selected=null;
  function clearLookup(){selected=null;lookup.hidden=true;window.dispatchEvent(new Event('hsk-reading-context-end'));}
  function selection(){

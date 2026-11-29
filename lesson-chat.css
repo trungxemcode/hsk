@@ -20,7 +20,7 @@ body.studio-enabled #lessonChatInput,body.studio-enabled #lessonSelectionInput{f
 }
 @media(prefers-reduced-motion:reduce){.lesson-chat-panel[aria-busy=true] .lesson-chat-status::before{animation-duration:2s}}
 
-html body.studio-enabled #lessonChatButton[data-dictionary-chat]{
+html body.studio-enabled #lessonChatButton[data-chat-icon-only]{
  width:48px;
  height:48px;
  min-height:48px;
@@ -28,13 +28,6 @@ html body.studio-enabled #lessonChatButton[data-dictionary-chat]{
  border-radius:var(--radius-round);
  background:var(--rd-brand);
  color:var(--palette-white);
-}
-#lessonChatButton[data-dictionary-chat] svg{
- width:23px;
- height:23px;
- fill:none;
- stroke:currentColor;
- stroke-width:1.8;
- stroke-linecap:round;
- stroke-linejoin:round;
+ font-size:22px;
+ line-height:1;
 }
