@@ -954,6 +954,28 @@ function buildRelationAccordion(w,title,list,cls){
  body.append(grid,detail);acc.append(body);
  return acc;
 }
+const searchActionIcons={
+ notebook:'M6 4h12v16l-6-4-6 4z',
+ srs:'M20 7h-9a5 5 0 0 0-5 5m10-9 4 4-4 4M4 17h9a5 5 0 0 0 5-5m-10 9-4-4 4-4'
+};
+function setSearchActionIcon(button,icon,label){
+ button.classList.add('search-hero-icon');
+ button.setAttribute('aria-label',label);
+ button.title=label;
+ button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="'+searchActionIcons[icon]+'"/></svg>';
+}
+function searchHeroControls(w,getNotebookWord){
+ const controls=document.createElement('div');
+ controls.className='search-hero-controls';
+ const speech=window.HSKSpeech?.button(w.han,'Nghe phát âm '+w.han);
+ if(speech)controls.append(speech);
+ const notebook=window.HSKNotebook?.button(getNotebookWord);
+ if(notebook){
+  setSearchActionIcon(notebook,'notebook',notebook.textContent);
+  controls.append(notebook);
+ }
+ return controls;
+}
 function revealSearchCandidate(item){
  const strip=item.parentElement;
  const bounds=strip.getBoundingClientRect();
@@ -1042,13 +1064,12 @@ function renderSearch() {
   if(!w.isExtended)leftMeta.append(makeMasteryTools(w));
 
   const actions=document.createElement('div');actions.className='search-detail-actions';
-  const speech=window.HSKSpeech?.button(w.han,'Nghe phát âm '+w.han);
-  if(speech){speech.classList.add('search-hero-speech');body.append(speech);}
+  body.append(searchHeroControls(w,()=>w));
   if(!w.isExtended){
    const open=document.createElement('button');open.type='button';open.textContent='Mở thẻ HSK';open.onclick=()=>{if(rawQuery)R?.record(rawQuery,w);if(activeLevel!=='all'&&String(w.hsk)!==activeLevel)document.querySelector('[data-filter="'+w.hsk+'"]').click();$('masteryFilter').value='all';rebuildDeck(w);switchMode('learn');$('flashcard').focus();};actions.append(open);
   }
-  const notebook=window.HSKNotebook?.button(()=>w);if(notebook)actions.append(notebook);
-  heroMeta.append(leftMeta,actions);
+  heroMeta.append(leftMeta);
+  if(actions.childElementCount)heroMeta.append(actions);
   body.append(heroMeta);
 
   const accStack=document.createElement('div');accStack.className='search-acc-stack';

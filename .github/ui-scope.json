@@ -1,5 +1,5 @@
 {
-  "request": "Compact the candidate strip, entry header, and definition/example blocks inside #searchPanel on desktop and mobile. Both HSK and general lookup results are in scope.",
+  "request": "Compact the candidate strip, entry header, definition/example blocks, and the notebook/SRS action icons inside #searchPanel on desktop and mobile. Both HSK and general lookup results are in scope.",
   "excludedRoutes": [
     "search"
   ],
