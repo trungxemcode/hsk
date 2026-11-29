@@ -1,6 +1,27 @@
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),assert=require('node:assert/strict');
 (async()=>{const root=process.cwd(),server=http.createServer((req,res)=>{const f=path.resolve(root,'.'+new URL(req.url,'http://local').pathname);if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile()){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',({'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json'})[path.extname(f)]||'application/octet-stream');res.end(fs.readFileSync(f));});await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_EXECUTABLE});
-try{const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('https://**/*',r=>r.abort());await page.route('**/account-config.json',r=>r.fulfill({contentType:'application/json',body:'{"enabled":false}'}));await page.goto('http://127.0.0.1:'+server.address().port+'/app-hoc-hsk.html');await page.waitForFunction(()=>window.HSKStudio&&window.HSKLessonNav&&document.body.dataset.studioHub==='home');const cdp=await context.newCDPSession(page);
+try{const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('https://**/*',r=>r.abort());await page.route('**/account-config.json',r=>r.fulfill({contentType:'application/json',body:'{"enabled":false}'}));await page.goto('http://127.0.0.1:'+server.address().port+'/app-hoc-hsk.html');await page.waitForFunction(()=>window.HSKStudio&&window.HSKLessons&&window.HSKLessonNav&&document.body.dataset.studioHub==='home');const cdp=await context.newCDPSession(page);
+// Rapid switches should select each destination during the click and paint without a full-page fade.
+const routeSwitch=await page.evaluate(async()=>{
+ const dock=document.getElementById('mobileDock'),workspace=document.querySelector('.workspace');
+ const week=document.getElementById('studioWeek');
+ let deferredUpdates=0;
+ const deferredStats=new MutationObserver(records=>{deferredUpdates+=records.length;});
+ deferredStats.observe(week,{childList:true});
+ const steps=[];
+ for(const [route,panel] of [['lessons','lessonsPanel'],['practice','studioPractice'],['notebook','notebookPanel'],['search','searchPanel'],['home','studioHome']]){
+  const button=dock.querySelector('[data-studio-go="'+route+'"]');
+  button.click();
+  steps.push({selected:button.getAttribute('aria-current')==='page',visible:document.getElementById(panel).getClientRects().length>0,fading:workspace.getAnimations().some(a=>a.id==='studio-route-transition')});
+ }
+ const immediateUpdates=deferredStats.takeRecords().length;
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ deferredStats.disconnect();
+ return {steps,immediateUpdates,deferredUpdates};
+});
+assert.ok(routeSwitch.steps.every(step=>step.selected&&step.visible&&!step.fading),JSON.stringify(routeSwitch.steps));
+assert.equal(routeSwitch.immediateUpdates,0,'dock clicks avoid synchronous stats rendering');
+assert.ok(routeSwitch.deferredUpdates>0,'stats refresh after navigation');
 const swipe=async(x,y,dy)=>{await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});for(let i=1;i<=8;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y+dy*i/8}]});await page.waitForTimeout(25);}await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(350);};
 const metrics=()=>page.evaluate(()=>{const main=document.querySelector('.workspace'),dock=document.querySelector('#mobileDock'),r=dock.getBoundingClientRect();return {top:main.scrollTop,height:main.clientHeight,full:main.scrollHeight,dockTop:r.top,dockBottom:r.bottom,viewport:innerHeight,windowY:scrollY,mainDisplay:getComputedStyle(main.parentElement).display};});
 for(const size of [{width:390,height:844},{width:320,height:640},{width:844,height:390}]){await page.setViewportSize(size);await page.waitForFunction(rail=>document.body.classList.contains('mobile-mini-rail')===rail,size.width>720);if(size.width>720){assert.equal(await page.locator('#mobileDock').isVisible(),true);const rail=await page.locator('#mobileDock').boundingBox();assert.ok(rail.width<=64&&rail.height>=size.height-1);continue;}

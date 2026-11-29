@@ -304,7 +304,21 @@ renderIcons();
   title(tool==='translate'||tool==='image'?'translator':'search',true);
   if(alreadyOnRoute&&previousTool!==tool)animateWorkspace();
  }
- let pageMotion=null;
+ let pageMotion=null,dockRefreshFrame=0,activatingDockCore=false;
+ function activateCoreTab(trigger,fromMobileDock){
+  if(!fromMobileDock){trigger.click();return;}
+  activatingDockCore=true;
+  try{trigger.click();}finally{activatingDockCore=false;}
+ }
+ function refreshAfterNavigation(fromMobileDock){
+  cancelAnimationFrame(dockRefreshFrame);
+  dockRefreshFrame=0;
+  if(!fromMobileDock){refresh();return;}
+  // Let the browser paint the selected tab and panel before rebuilding study stats.
+  dockRefreshFrame=requestAnimationFrame(()=>{
+   dockRefreshFrame=requestAnimationFrame(()=>{dockRefreshFrame=0;refresh();});
+  });
+ }
  function animateWorkspace(){
   pageMotion?.cancel();
   if(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches||typeof main.animate!=='function')return;
@@ -344,7 +358,7 @@ renderIcons();
   if(musicRoute&&!window.HSKMusic){clearMusicWait();pendingMusic=name;document.querySelectorAll('[data-studio-go="'+name+'"]').forEach(node=>{const small=node.querySelector('small');musicWaitControls.push([node,small,small?.textContent||'']);node.setAttribute('aria-busy','true');node.classList.add('music-entry-pending');if(small)small.textContent='Đang mở trình phát…';});musicWaitTimer=setTimeout(()=>clearMusicWait(true),20000);window.HSKMusicLoad?.start();return;}
   clearMusicWait();
   if(name==='review')name='practice';
-  const routeChanged=route!==name;
+  const routeChanged=route!==name,fromMobileDock=options.fromMobileDock===true;
   const featureGate=window.HSKResourceSync?.checkFeature?.(name);
   if(featureGate&&!featureGate.allowed){window.HSKResourceSync.notifyBlocked(featureGate,labels[name]||'Tính năng này');return;}
   if(!ready&&!['writing','placement','profile','account','translator','about','admin','music','music-play','podcast'].includes(name))return;
@@ -356,13 +370,14 @@ renderIcons();
   clearHub();
   if(['writing','placement','home','practice','review','exam','notebook','match-game','sentence-game','study4','real-reading','ai-qa','sentence-editor','music','music-play','podcast'].includes(name)){
    const hub=name==='music-play'?'music':name;
-   document.querySelector('.app-tabs [data-mode="learn"]').click();document.body.classList.remove('show-lessons','lesson-focus');document.body.dataset.studioHub=hub;document.querySelector(`[data-studio-hub-panel="${hub}"]`).hidden=false;title(name,true);
-  }else{const special={profile:'accountBtn',account:'accountBtn',translator:'translatorBtn',admin:'adminBtn',about:'aboutBtn'};const trigger=special[name]?$(special[name]):document.querySelector(`.app-tabs [data-mode="${name}"]`);if(!trigger||trigger.hidden)return;trigger.click();if(name==='profile'||name==='account')setAccountPage(name);title(name,true);}
+   activateCoreTab(document.querySelector('.app-tabs [data-mode="learn"]'),fromMobileDock);document.body.classList.remove('show-lessons','lesson-focus');document.body.dataset.studioHub=hub;document.querySelector(`[data-studio-hub-panel="${hub}"]`).hidden=false;title(name,true);
+  }else{const special={profile:'accountBtn',account:'accountBtn',translator:'translatorBtn',admin:'adminBtn',about:'aboutBtn'};const trigger=special[name]?$(special[name]):document.querySelector(`.app-tabs [data-mode="${name}"]`);if(!trigger||trigger.hidden)return;activateCoreTab(trigger,fromMobileDock);if(name==='profile'||name==='account')setAccountPage(name);title(name,true);}
   closeDrawer();
   main.scrollTop=0;
   window.scrollTo({top:0,behavior:'instant'});
-  if(routeChanged)animateWorkspace();
-  refresh();if(name==='ai-qa')window.dispatchEvent(new Event('hsk-ai-qa-open'));if(name==='exam')window.dispatchEvent(new Event('hsk-exam-open'));if(name==='match-game'||name==='sentence-game')window.HSKPracticeGames?.start(name);if(name==='study4')window.HSKStudy4?.open(options?.level?{level:options.level}:undefined);if(name==='real-reading')window.HSKRealReading?.enter();if(name==='music'||name==='music-play'){window.HSKMusic?.enter(name==='music-play'?'chill':'study');$('musicPanel')?.querySelector('.music-stage')?.scrollTo({top:0,behavior:'instant'});}if(name==='podcast')window.HSKPodcast?.enter?.();window.HSKPracticeSelection?.onNavigate?.(name);
+  if(fromMobileDock)pageMotion?.cancel();
+  else if(routeChanged)animateWorkspace();
+  refreshAfterNavigation(fromMobileDock);if(name==='ai-qa')window.dispatchEvent(new Event('hsk-ai-qa-open'));if(name==='exam')window.dispatchEvent(new Event('hsk-exam-open'));if(name==='match-game'||name==='sentence-game')window.HSKPracticeGames?.start(name);if(name==='study4')window.HSKStudy4?.open(options?.level?{level:options.level}:undefined);if(name==='real-reading')window.HSKRealReading?.enter();if(name==='music'||name==='music-play'){window.HSKMusic?.enter(name==='music-play'?'chill':'study');$('musicPanel')?.querySelector('.music-stage')?.scrollTo({top:0,behavior:'instant'});}if(name==='podcast')window.HSKPodcast?.enter?.();window.HSKPracticeSelection?.onNavigate?.(name);
  }
  window.addEventListener('hsk-lesson-context',()=>refresh());
  function snapshot(){return ['hsk-flashcards-progress-v1','hsk-flashcards-mistakes-v1','hsk-course-lessons-v1','hsk-adaptive-learning-v1','hsk-exam-practice-v1'].map(k=>localStorage.getItem(k)||'').join('|');}
@@ -384,6 +399,7 @@ renderIcons();
   try{window.HSKStudyStore.recordActivity(now);}catch{}refresh();
  }
  function refresh(){
+  if(activatingDockCore||dockRefreshFrame)return;
   document.querySelectorAll('.filter-btn[data-filter]').forEach(b=>{
    const match=b.textContent.match(/\((\d+)\)$/);
    if(match&&!b.querySelector('.studio-filter-label')){const label=document.createElement('span'),count=document.createElement('small');label.className='studio-filter-label';label.textContent=b.dataset.filter==='all'?'Tất cả HSK':'HSK '+b.dataset.filter;count.className='studio-filter-count';count.textContent=Number(match[1]).toLocaleString('vi-VN')+' từ';b.replaceChildren(label,count);}
@@ -405,7 +421,7 @@ renderIcons();
   const admin=$('adminBtn');$('studioAdminLink').hidden=admin.hidden;
   const filter=document.body.classList.contains('show-lessons')?$('lessonsPanel').dataset.lessonLevel||'1':document.querySelector('[data-filter].active')?.dataset.filter||'all';$('studioLevelText').textContent=filter==='all'?'Tất cả HSK':'HSK '+filter;
  }
- document.querySelectorAll('[data-studio-go]').forEach(b=>b.addEventListener('click',()=>{const action=b.dataset.navAction;if(!action&&b.closest('.side-nav,.drawer-route-nav,#studioHeader,#mobileDock,.nav-flyout')&&repeatedDestination(b.dataset.studioGo,b.dataset.searchTool)){navigate('home');return;}if(action==='handwriting'||action==='image'){chooseSearchTool(action);return;}if(action){if(action==='writing'){const wg=window.HSKResourceSync?.checkFeature?.('writing');if(wg&&!wg.allowed){window.HSKResourceSync.notifyBlocked(wg,'Luyện viết');return;}}navigate('practice');if(action==='writing'&&window.HSKWritingPractice?.open){window.HSKWritingPractice.open();return;}const text={writing:'Học viết',passive:'Học rảnh tay',placement:'Đánh giá trình độ'}[action];[...document.querySelectorAll('#studioPractice .hub-card')].find(c=>c.textContent.includes(text))?.click();return;}if(b.dataset.studioGo==='real-reading')window.HSKRealReading?.leaveLesson?.();b.dataset.searchTool?chooseSearchTool(b.dataset.searchTool):navigate(b.dataset.studioGo);}));
+ document.querySelectorAll('[data-studio-go]').forEach(b=>b.addEventListener('click',()=>{const action=b.dataset.navAction,fromMobileDock=Boolean(b.closest('#mobileDock'));if(!action&&b.closest('.side-nav,.drawer-route-nav,#studioHeader,#mobileDock,.nav-flyout')&&repeatedDestination(b.dataset.studioGo,b.dataset.searchTool)){navigate('home',{fromMobileDock});return;}if(action==='handwriting'||action==='image'){chooseSearchTool(action);return;}if(action){if(action==='writing'){const wg=window.HSKResourceSync?.checkFeature?.('writing');if(wg&&!wg.allowed){window.HSKResourceSync.notifyBlocked(wg,'Luyện viết');return;}}navigate('practice');if(action==='writing'&&window.HSKWritingPractice?.open){window.HSKWritingPractice.open();return;}const text={writing:'Học viết',passive:'Học rảnh tay',placement:'Đánh giá trình độ'}[action];[...document.querySelectorAll('#studioPractice .hub-card')].find(c=>c.textContent.includes(text))?.click();return;}if(b.dataset.studioGo==='real-reading')window.HSKRealReading?.leaveLesson?.();b.dataset.searchTool?chooseSearchTool(b.dataset.searchTool):navigate(b.dataset.studioGo,{fromMobileDock});}));
  // Auth status remains visible on Account while the original learning status stays on Profile.
  const accountFeedback=document.createElement('p');accountFeedback.id='accountSettingsStatus';accountFeedback.className='hint';accountFeedback.setAttribute('role','status');$('accountSettingsTitle').after(accountFeedback);
  const syncAccountFeedback=()=>{accountFeedback.textContent=$('accountStatus').textContent;accountFeedback.hidden=!accountFeedback.textContent.trim();};
@@ -436,7 +452,7 @@ renderIcons();
   if(!repeatedDestination(destination))return;
   event.preventDefault();event.stopImmediatePropagation();navigate('home');
  },true);
- document.querySelectorAll('.app-tabs button,#accountBtn,#translatorBtn,#adminBtn,#aboutBtn,[data-filter]').forEach(b=>b.addEventListener('click',()=>{clearHub();queueMicrotask(()=>{if(!document.body.dataset.studioHub)title(coreView());refresh();});},true));
+ document.querySelectorAll('.app-tabs button,#accountBtn,#translatorBtn,#adminBtn,#aboutBtn,[data-filter]').forEach(b=>b.addEventListener('click',()=>{if(activatingDockCore)return;clearHub();queueMicrotask(()=>{if(!document.body.dataset.studioHub)title(coreView());refresh();});},true));
  new MutationObserver(()=>{if(!document.body.dataset.studioHub)title(coreView());}).observe(document.body,{attributes:true,attributeFilter:['class']});
  new MutationObserver(()=>{if(!document.body.dataset.studioHub)title(coreView());}).observe(document.querySelector('.app-tabs'),{subtree:true,attributes:true,attributeFilter:['class']});
  new MutationObserver(refresh).observe(document.querySelector('.filter-buttons'),{subtree:true,attributes:true,attributeFilter:['class']});

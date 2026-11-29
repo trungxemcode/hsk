@@ -113,6 +113,12 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
     await page.locator('#searchInput').fill('xin chào');
     await page.locator('#searchInput').press('Enter');
     await page.waitForFunction(()=>document.querySelector('#openDictionary .search-master-han')?.textContent==='嗨');
+    const hanziSizes=await page.evaluate(()=>[
+     '#openDictionary .open-hanzii-active .dictionary-row-han',
+     '#openDictionary .search-master-han',
+     '#openDictionary .open-hanzii-active .search-example-cn'
+    ].map(selector=>parseFloat(getComputedStyle(document.querySelector(selector)).fontSize)));
+    assert(hanziSizes[0]>=34&&hanziSizes[1]>=18&&hanziSizes[2]>=19,'Chinese text remains readable across screen sizes and themes '+hanziSizes);
     const greetings=await page.locator('#openDictionary .search-master-han').allTextContents();
     assert(greetings.indexOf('你好')>0&&greetings.indexOf('致敬')>greetings.indexOf('你好'),'HSK, common greetings, and other matches are ranked in order');
     assert.equal(await page.locator('#openDictionary .open-hanzii-active .dictionary-ai').count(),0,'usage card removed from the entry');
