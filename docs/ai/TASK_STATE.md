@@ -3,7 +3,7 @@
 - Phạm vi PC và điện thoại: dải chọn kết quả, đầu mục từ và khối nghĩa–ví dụ trên Tra cứu từ vựng, ở cả chế độ HSK và từ điển tổng quát.
 - Cập nhật trình bày trong `redesign.css` và DOM kết quả trong `app.js` / `open-dictionary.js`. Tái dùng các nút phát âm và giữ mục đã chọn trong vùng cuộn ngang.
 - Đưa Lưu vào sổ và Ôn với SRS vào cụm icon cạnh nút nghe. Nút SRS phản ánh trạng thái đã thêm và vẫn hỗ trợ gỡ.
-- Dải chọn kết quả có đệm quanh vùng cuộn. Kéo bằng chuột trên laptop/PC hoặc vuốt trên điện thoại; thao tác kéo không chọn từ.
+- Dải kết quả dùng mục phẳng với gạch chỉ báo mục đang chọn. Trên điện thoại chỉ hiển thị chữ Hán trong dải; pinyin còn ở đầu mục từ và nhãn trợ năng. Kéo bằng chuột hoặc vuốt ngang.
 
 ## 2026-11-24 — Trang chủ SEO và URL app học HSK
 
