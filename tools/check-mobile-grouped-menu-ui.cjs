@@ -5,7 +5,25 @@ const {chromium}=require('playwright'),fs=require('node:fs'),http=require('node:
  try{for(const width of [320,390,1440]){
  const page=await browser.newPage({viewport:{width,height:900},serviceWorkers:'block'});await page.route('https://**/*',r=>r.abort());await page.goto('http://127.0.0.1:'+server.address().port+'/app-hoc-hsk.html',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.HSKStudio&&window.HSKMobileUX&&window.HSKPracticeSelection&&window.HSKLessons);
  const read=await page.evaluate(()=>{const mapping=root=>[...root.querySelectorAll('.nav-group')].map(g=>({name:g.querySelector('summary').textContent.trim(),routes:[...g.querySelectorAll('[data-studio-go]')].map(b=>b.dataset.studioGo)}));return {pc:mapping(document.querySelector('.side-nav')),phone:mapping(document.querySelector('.drawer-route-nav'))};});
- assert.deepEqual(read.phone,read.pc);assert.deepEqual(read.pc.map(x=>x.routes),[['lessons','learn'],['practice','notebook'],['real-reading','music-play','podcast'],['search','ai-qa','sentence-editor'],['exam','study4']]);
+ assert.deepEqual(read.phone,read.pc);assert.deepEqual(read.pc.map(x=>x.routes),[['lessons','learn'],['practice','notebook','exam','study4'],['real-reading','music-play','podcast'],['search','ai-qa','sentence-editor']]);
+ assert.equal(read.phone[1].name,'Ôn luyện & Thi HSK');
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ const navMotion=await page.evaluate(()=>{
+  HSKStudio.navigate('home');
+  HSKStudio.navigate('practice');
+  const animation=document.querySelector('.workspace').getAnimations().find(a=>a.id==='studio-route-transition');
+  const first=animation?.effect.getKeyframes()[0];
+  return {title:document.getElementById('activeTitle').textContent,duration:animation?.effect.getTiming().duration,firstOpacity:first?.opacity,transform:first?.transform};
+ });
+ assert.equal(navMotion.title,'Ôn luyện & Thi HSK');
+ assert.equal(navMotion.duration,180);
+ assert(navMotion.firstOpacity>0.8&&navMotion.firstOpacity<1&&!navMotion.transform,'page motion uses a short fade without moving content');
+ await page.emulateMedia({reducedMotion:'reduce'});
+ const reduced=await page.evaluate(()=>{
+  HSKStudio.navigate('home');
+  return !document.querySelector('.workspace').getAnimations().some(a=>a.id==='studio-route-transition'&&a.playState==='running');
+ });
+ assert.equal(reduced,true,'reduced motion skips the page fade');
  const root=width<721?'#drawer .drawer-route-nav':'.side-nav';
  async function enter(route){
   await page.evaluate(()=>HSKStudio.navigate('home'));if(width<721)await page.locator('#menuBtn').click();
@@ -22,7 +40,16 @@ const {chromium}=require('playwright'),fs=require('node:fs'),http=require('node:
  }
  await enter('search');assert.equal(await page.locator('#searchPanel .studio-search-tabs button').count(),4);await page.locator('#searchPanel [data-search-tool=image]').click();assert.equal(await page.locator('#ocrChoose').isVisible(),true);assert.equal(await page.locator(root+' [data-studio-go=search]').getAttribute('aria-current'),'page');
  await enter('practice');assert.equal(await page.locator('#practiceModeOptions input').count(),10);assert.equal(await page.locator('#reviewModeOptions input').count(),2);
- if(width<721){await page.locator('#menuBtn').click();assert.equal(await page.locator('#drawer [data-lesson-level]').count(),6);}
+ if(width<721){
+  await page.locator('#menuBtn').click();
+  assert.equal(await page.locator('#drawer [data-lesson-level]').count(),6);
+  const combined=page.locator('#drawer .drawer-route-nav .nav-group').filter({hasText:'Ôn luyện & Thi HSK'});
+  if(await combined.getAttribute('open')===null)await combined.locator('summary').click();
+  if(process.env.HSK_SCREENSHOT_DIR){
+   fs.mkdirSync(process.env.HSK_SCREENSHOT_DIR,{recursive:true});
+   await page.screenshot({animations:'disabled',path:path.join(process.env.HSK_SCREENSHOT_DIR,'practice-drawer-'+width+'.png')});
+  }
+ }
  console.log('PASS major navigation, chooser modes and tools '+width);await page.close();
  }}finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

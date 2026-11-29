@@ -47,6 +47,11 @@ function scope(config) {
     assert.ok(config.excludedRoutes.length===0||(config.excludedRoutes.length===1&&config.excludedRoutes.includes('account'))||(config.excludedRoutes.length===2&&config.excludedRoutes.includes('account')&&config.excludedRoutes.includes('profile')),'Navigation edit may only accompany Account settings or the explicit Profile/Account split');
     assert.ok(!config.sharedHeaderOnly&&!config.sharedQuickNavOnly&&!config.sharedSidebarOnly&&!config.sharedMobileDrawerOnly,'Scope only the sidebar and closed drawer');
   }
+  assert.ok(config.sharedPracticeNavigation===undefined||typeof config.sharedPracticeNavigation==='boolean','Practice navigation scope must be boolean');
+  if(config.sharedPracticeNavigation){
+    assert.deepEqual(config.excludedRoutes,['practice'],'Practice navigation only permits the Practice hub as a changed page');
+    assert.ok(!config.sharedHeaderOnly&&!config.sharedSidebarOnly&&!config.sharedQuickNavOnly&&!config.sharedMobileDrawerOnly&&!config.sharedNavigationOnly,'Do not combine Practice navigation scope with other shared scopes');
+  }
   return ROUTES.filter(route=>!config.excludedRoutes.includes(route));
 }
 function addedRoutesFromNavigation(beforeHTML,afterHTML,config) {
@@ -107,14 +112,16 @@ function visualPixels(a,b){
 }
 // Serializable into page.evaluate; shared with the sabotage browser regression.
 function measureDOM(options={}){
-  return [...document.querySelectorAll('body *')].filter(n=>(!options.skipHeader||!n.closest('#studioHeader'))&&(!options.skipSidebar||!n.closest('.sidebar'))&&(!options.skipClosedMobileDrawerBody||!n.closest('#drawer[aria-hidden="true"] .drawer-body'))&&n.checkVisibility()&&!['SCRIPT','STYLE','LINK'].includes(n.tagName)).map(n=>{
+  return [...document.querySelectorAll('body *')].filter(n=>(!options.skipHeader||!n.closest('#studioHeader'))&&(!options.skipSidebar||!n.closest('.sidebar'))&&(!options.skipPracticeNavigation||!n.closest('.side-nav,.topbar-nav'))&&(!options.skipClosedMobileDrawerBody||!n.closest('#drawer[aria-hidden="true"] .drawer-body'))&&n.checkVisibility()&&!['SCRIPT','STYLE','LINK'].includes(n.tagName)).map(n=>{
     const r=n.getBoundingClientRect(),s=getComputedStyle(n);
     const rawText=[...n.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('');
     // New hidden panels can change only indentation in main's direct text nodes.
     // Normalize that invisible whitespace, never readable text or element geometry.
     const text=n.matches('main.workspace')&&!rawText.trim()?'':rawText;
+    // The menu's height changes only the resolved auto margin of this empty flex spacer.
+    const margin=options.skipPracticeNavigation&&n.matches('.sidebar > .sidebar-bottom:empty')?'auto 0px 0px':s.margin;
     const paintAttributes=Object.fromEntries(['d','points','fill','stroke','src','href'].map(k=>[k,(n.getAttribute(k)||'').replace(/http:\/\/127\.0\.0\.1:\d+/g,'LOCAL')]));
-    return {key:n.id||n.tagName+'.'+n.getAttribute('class'),text,paintAttributes,x:Math.round(r.x*100)/100,y:Math.round(r.y*100)/100,w:Math.round(r.width*100)/100,h:Math.round(r.height*100)/100,font:s.fontSize,fontFamily:s.fontFamily,weight:s.fontWeight,align:s.textAlign,color:s.color,background:s.backgroundColor,backgroundImage:s.backgroundImage,shadow:s.boxShadow,border:s.border,borderRadius:s.borderRadius,padding:s.padding,margin:s.margin,transform:s.transform,opacity:s.opacity};
+    return {key:n.id||n.tagName+'.'+n.getAttribute('class'),text,paintAttributes,x:Math.round(r.x*100)/100,y:Math.round(r.y*100)/100,w:Math.round(r.width*100)/100,h:Math.round(r.height*100)/100,font:s.fontSize,fontFamily:s.fontFamily,weight:s.fontWeight,align:s.textAlign,color:s.color,background:s.backgroundColor,backgroundImage:s.backgroundImage,shadow:s.boxShadow,border:s.border,borderRadius:s.borderRadius,padding:s.padding,margin,transform:s.transform,opacity:s.opacity};
   });
 }
 function scenarios(width,theme){

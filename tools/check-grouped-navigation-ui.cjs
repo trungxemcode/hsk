@@ -18,8 +18,8 @@ const {chromium}=require('playwright'),fs=require('node:fs'),http=require('node:
  for(const sample of navAlignment)assert.ok(sample.difference<1.25,
    'navigation '+sample.route+' icon/label misaligned by '+sample.difference+'px');
  const groups=page.locator('.side-nav .nav-group');
- assert.deepEqual(await groups.nth(3).locator('[data-studio-go]').evaluateAll(ns=>ns.map(n=>n.dataset.studioGo)),['search','ai-qa','sentence-editor'],'tools group contains dictionary and AI tutor');assert.equal(await groups.nth(1).locator('[data-studio-go]').count(),2,'mode choices belong inside Luyện & Ôn');
- assert.deepEqual(await groups.locator(':scope>summary').allTextContents(),['Học tập HSK','Ôn luyện','Giải trí','Công cụ','Luyện thi HSK']);
+ assert.deepEqual(await groups.nth(3).locator('[data-studio-go]').evaluateAll(ns=>ns.map(n=>n.dataset.studioGo)),['search','ai-qa','sentence-editor'],'tools group contains dictionary and AI tutor');assert.deepEqual(await groups.nth(1).locator('[data-studio-go]').evaluateAll(ns=>ns.map(n=>n.dataset.studioGo)),['practice','notebook','exam','study4'],'practice and exam routes share one group');
+ assert.deepEqual(await groups.locator(':scope>summary').allTextContents(),['Học tập HSK','Ôn luyện & Thi HSK','Giải trí','Công cụ']);
  await groups.evaluateAll(ns=>ns.forEach(n=>n.open=false));await groups.nth(0).locator('summary').click();
  assert.equal(await groups.nth(0).getAttribute('open'),null,'expanded sidebar summary opens side flyout without inline toggle');
  await page.locator('.nav-flyout-side').first().waitFor({state:'visible'});
@@ -41,9 +41,18 @@ const {chromium}=require('playwright'),fs=require('node:fs'),http=require('node:
  await page.locator('.nav-flyout-top').first().waitFor({state:'visible'});
  await page.locator('.nav-flyout-top').first().locator('[data-studio-go]').first().click();
  assert.equal(await page.locator('.nav-flyout-top').first().isVisible(),false);
+ const combinedTrigger=page.locator('.topbar-nav-trigger').filter({hasText:'Ôn luyện & Thi HSK'});
+ await combinedTrigger.click();
+ const combinedFlyout=page.locator('.nav-flyout-top:not([hidden])');
+ assert.deepEqual(await combinedFlyout.locator('[data-studio-go]').evaluateAll(ns=>ns.map(n=>n.dataset.studioGo)),['practice','notebook','exam','study4']);
+ if(process.env.HSK_SCREENSHOT_DIR){
+  fs.mkdirSync(process.env.HSK_SCREENSHOT_DIR,{recursive:true});
+  await page.screenshot({animations:'disabled',path:path.join(process.env.HSK_SCREENSHOT_DIR,'practice-quick-menu-'+width+'.png')});
+ }
+ await page.keyboard.press('Escape');
  await sidebarToggle.click();
  assert.equal(await sidebarToggle.getAttribute('aria-expanded'),'true');
  await page.waitForFunction(()=>Math.round(document.querySelector('aside.sidebar').getBoundingClientRect().width)>=220);
  }else assert(await page.locator('#menuBtn').isVisible());
- await require('./profile-account-fixture.cjs')(page,width);await page.close();}console.log('PASS grouped navigation: five disclosures, direct routes, flashcards, keyboard, mobile unchanged');}finally{await browser.close();server.close();}
+ await require('./profile-account-fixture.cjs')(page,width);await page.close();}console.log('PASS grouped navigation: four groups, combined practice and exam, direct routes, keyboard');}finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

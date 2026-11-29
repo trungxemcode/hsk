@@ -195,11 +195,11 @@ body.studio-enabled #aboutPanel .mobile-home-stats{display:block;margin-top:16px
 .hsk-loading-sub{font-size:13px;line-height:1.45;color:var(--sub);overflow-wrap:anywhere}
 .hsk-loading-bar{width:100%;height:4px;margin-top:4px;background:var(--accent-light);border-radius:var(--radius-pill);overflow:hidden}
 .hsk-loading-bar-fill{display:block;width:100%;height:100%;background:var(--accent);border-radius:var(--radius-pill);opacity:.4;animation:hsk-loader-fade 1.6s ease-in-out infinite}
-.hsk-stage-enter{animation:hsk-stage-fade 220ms ease-out}
+.hsk-stage-enter{animation:hsk-stage-fade 180ms ease-out}
 @keyframes hsk-loader-spin{to{transform:rotate(360deg)}}
 @keyframes hsk-loader-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 @keyframes hsk-loader-fade{0%,100%{opacity:.28}50%{opacity:.78}}
-@keyframes hsk-stage-fade{from{opacity:.38}to{opacity:1}}
+@keyframes hsk-stage-fade{from{opacity:.82}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.hsk-loading-screen,.hsk-loading-card,.hsk-loading-spinner,.hsk-loading-glyph,.hsk-loading-bar-fill,.hsk-stage-enter{animation:none!important;transition:none!important}}
 
 /* Mobile reading and focus layout. Existing controls keep their handlers and IDs. */
@@ -292,6 +292,9 @@ body.studio-enabled #aboutPanel .mobile-home-stats{display:block;margin-top:16px
 #drawer .drawer-route-nav{display:grid;gap:10px;margin-bottom:16px}
 #drawer .drawer-route-nav .nav-group-items{display:grid;gap:4px;padding:4px 8px 12px}
 #drawer .drawer-route-nav details:not([open])>.nav-group-items{display:none}
+@media(prefers-reduced-motion:no-preference){
+ #drawer .drawer-route-nav details[open]>.nav-group-items{animation:hsk-stage-fade 180ms ease-out}
+}
 #drawer .drawer-route-nav .drawer-item{width:100%;box-sizing:border-box;min-height:44px;text-align:left}
 #drawer .drawer-route-nav :is(summary,button){display:flex;align-items:center;gap:12px}
 #drawer .drawer-route-nav :is(summary,button)>i{width:22px;height:22px;flex:none}

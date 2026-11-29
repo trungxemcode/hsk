@@ -160,10 +160,13 @@ function serve(root){
     if((config.newRoutes||[]).includes(route))assert.equal(await page.locator('[data-studio-hub-panel="'+route+'"]').isVisible(),true,'New route panel must be visible: '+route);
    }
    if(config.sharedSidebarOnly||config.sharedNavigationOnly)await page.addStyleTag({content:'.sidebar{visibility:hidden!important}'});
+   // The shortened quick menu shares available header width with the route title.
+   // Keep the title's text, styles and box in the comparison at the existing minimum width.
+   if(config.sharedPracticeNavigation)await page.addStyleTag({content:'.side-nav,.topbar-nav{visibility:hidden!important}@media(min-width:1080px){#studioHeader .topbar-title{flex:0 0 96px!important;min-width:96px!important;max-width:96px!important}}'});
    // Only the explicitly requested drawer body is outside scope on phones.
    // Keep the shell, all screenshots and every page/desktop geometry strict.
-   if(config.sharedMobileDrawerOnly||config.sharedNavigationOnly)assert.equal(await page.locator('#drawer').getAttribute('aria-hidden'),'true','Compare pages only with the drawer closed');
-   const measure=()=>page.evaluate(measureDOM,{skipHeader:config.sharedHeaderOnly===true,skipSidebar:config.sharedSidebarOnly===true||config.sharedNavigationOnly===true,skipClosedMobileDrawerBody:config.sharedMobileDrawerOnly===true||config.sharedNavigationOnly===true});
+   if(config.sharedMobileDrawerOnly||config.sharedNavigationOnly||config.sharedPracticeNavigation)assert.equal(await page.locator('#drawer').getAttribute('aria-hidden'),'true','Compare pages only with the drawer closed');
+   const measure=()=>page.evaluate(measureDOM,{skipHeader:config.sharedHeaderOnly===true,skipSidebar:config.sharedSidebarOnly===true||config.sharedNavigationOnly===true,skipClosedMobileDrawerBody:config.sharedMobileDrawerOnly===true||config.sharedNavigationOnly===true||config.sharedPracticeNavigation===true,skipPracticeNavigation:config.sharedPracticeNavigation===true});
    let geometry=await measure(),settled=false;
    for(let attempt=0;attempt<12;attempt++){
     await page.waitForTimeout(250);const next=await measure();

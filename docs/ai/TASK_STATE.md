@@ -1,3 +1,8 @@
+## 2026-11-29 — Ôn luyện & Thi HSK và chuyển động giao diện
+
+- Thanh bên, menu nhanh, drawer và tiêu đề hub dùng cùng tên. Các mục Luyện & Ôn, Sổ từ vựng, Bài tập HSK, Đề thi thử HSK đi qua những route hiện có.
+- Điều hướng đổi nội dung ngay, đặt lại cuộn một lần rồi dùng fade ngắn. Mở nhóm trên điện thoại và phản hồi nhấn nút nhẹ hơn. Chế độ giảm chuyển động bỏ qua fade khi chuyển trang.
+
 ## 2026-11-29 — Phát hành PWA 5.5.1
 
 - Dùng 5.5.1 theo số chủ dự án chỉ định. Patch công khai giới hạn .1–.9; hết .9 tự tăng minor và quay lại .1. Chỉnh sửa rất nhỏ giữ số công khai và tăng revision nội bộ.

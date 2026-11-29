@@ -22,7 +22,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:
   await practiceDisclosure.locator('summary').click();
   assert.equal(await practiceDisclosure.evaluate(el=>el.open),false);
   await page.waitForTimeout(150);
-  assert.equal(await page.locator('#activeTitle').innerText(),'Luyện & Ôn');
+  assert.equal(await page.locator('#activeTitle').innerText(),'Ôn luyện & Thi HSK');
   await practiceDisclosure.locator('summary').click();await page.locator('#practiceStartModes').click();
   await page.locator('#flashcard').waitFor({state:'visible'});
   await page.locator('#flashcard .front .speech-button').click();assert.ok(await page.evaluate(()=>!!window.__spoken));assert.equal(await page.locator('#flashcard').evaluate(el=>el.classList.contains('flipped')),false);
@@ -101,8 +101,10 @@ const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:
    assert.ok(await page.locator('#studioTargetLevel').evaluate(el=>el.clientWidth>200));
    await page.screenshot({path:'/tmp/studio-account-'+width+'.png',fullPage:true});
    await page.locator('#menuBtn').click();
-   assert.equal(await page.locator('#drawer .drawer-route-nav > .drawer-group').count(),5);
-   const summaries=page.locator('#drawer .drawer-route-nav > details > summary:visible, #drawer .drawer-body > details > summary:visible');assert.equal(await summaries.count(),5);
+   const drawerGroups=page.locator('#drawer .drawer-route-nav > .drawer-group');
+   assert.equal(await drawerGroups.count(),4,'mobile route drawer mirrors the four PC navigation groups');
+   assert.deepEqual(await drawerGroups.locator(':scope > summary').allTextContents(),['Học tập HSK','Ôn luyện & Thi HSK','Giải trí','Công cụ'],'mobile route groups preserve the PC navigation structure');
+   const summaries=page.locator('#drawer .drawer-route-nav > .drawer-group > summary:visible');assert.equal(await summaries.count(),4,'keyboard coverage includes all four mobile route groups');
    for(const summary of await summaries.all()){
     if(await summary.locator('..').getAttribute('open')!==null)await summary.click();
     assert.equal(await summary.locator('..').getAttribute('open'),null);await summary.press('Enter');assert.notEqual(await summary.locator('..').getAttribute('open'),null);await summary.press('Enter');assert.equal(await summary.locator('..').getAttribute('open'),null);

@@ -78,7 +78,7 @@ test('shared header requests preserve ALL route visual comparisons',()=>{
 
 test('shared header normalization leaves the route content geometry strict',()=>{
  const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'check-ui-outside-scope.cjs'),'utf8');
- assert.ok(src.includes('page.evaluate(measureDOM,{skipHeader:config.sharedHeaderOnly===true,skipSidebar:config.sharedSidebarOnly===true||config.sharedNavigationOnly===true,skipClosedMobileDrawerBody:config.sharedMobileDrawerOnly===true||config.sharedNavigationOnly===true})'));
+ assert.ok(src.includes('page.evaluate(measureDOM,{skipHeader:config.sharedHeaderOnly===true,skipSidebar:config.sharedSidebarOnly===true||config.sharedNavigationOnly===true,skipClosedMobileDrawerBody:config.sharedMobileDrawerOnly===true||config.sharedNavigationOnly===true||config.sharedPracticeNavigation===true,skipPracticeNavigation:config.sharedPracticeNavigation===true})'));
  const fn=require('./ui-outside-scope-core.cjs').measureDOM;
  assert.match(fn.toString(),/options.skipHeader/);
 });
@@ -127,6 +127,13 @@ test('global owner approval pins original main, approved design and every route 
  assert.match(workflow,/hsk-ui-before/);assert.match(src,/worktree','add','--detach'/);
  assert.ok(!workflow.includes('ui-global-approval.json'),'Do not alter workflows or require workflow write scope');
  assert.throws(()=>verifyVisual([],approval.baseSHA,'new-head',['.github/ui-global-approval.json'],{request:'global design',excludedRoutes:[]},approval),'missing scenarios always fail');
+});
+
+test('Practice navigation permits only its own hub alongside the combined menus',()=>{
+ const config={request:'Combine practice and exam navigation',excludedRoutes:['practice'],sharedPracticeNavigation:true};
+ assert.deepEqual(scope(config),ROUTES.filter(route=>route!=='practice'));
+ assert.throws(()=>scope({...config,excludedRoutes:['practice','exam']}),/only permits the Practice hub/);
+ assert.throws(()=>scope({...config,sharedHeaderOnly:true}));
 });
 
 test('data-driven pages stay under strict visual comparison with shared baseline data fixtures',()=>{

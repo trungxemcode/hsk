@@ -2298,7 +2298,7 @@ body.studio-enabled :is(button,summary,a){
     border-color .18s var(--rd-ease),
     color .16s var(--rd-ease),
     box-shadow .24s var(--rd-ease),
-    transform .18s var(--rd-ease),
+    transform .14s var(--rd-ease),
     opacity .18s var(--rd-ease) !important;
   will-change:auto;
 }

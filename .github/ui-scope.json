@@ -1,11 +1,7 @@
 {
-  "request": "Unify vocabulary search and remove the separate entry usage card. Compact vocabulary controls on mobile, keep the AI lookup tools on one row, and add contextual chat in the vocabulary search route. Use the 💬 symbol on existing AI chat launchers outside Lessons, including reading, lyrics and the sentence editor.",
+  "request": "Merge the Practice and HSK exam menus on PC and mobile, and rename the Practice hub. Apply brief, reduced-motion-aware route and button transitions across the shell. Settled layout stays protected outside the Practice hub and the requested menus.",
   "excludedRoutes": [
-    "search",
-    "real-reading",
-    "music",
-    "music-play",
-    "sentence-editor"
+    "practice"
   ],
   "dataStableRoutes": [
     "home",
@@ -57,5 +53,6 @@
   },
   "sharedContentOverrides": {
     "SMALL.studio-filter-count": "textContent"
-  }
+  },
+  "sharedPracticeNavigation": true
 }
