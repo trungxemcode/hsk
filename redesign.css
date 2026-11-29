@@ -4826,7 +4826,7 @@ html[data-theme="dark"] body:not(#_rd).studio-enabled .shortcut:hover .shortcut-
 
   /* 4. Mobile Home: Hero card single-line goal action & Light/Dark parity */
   html body:not(#_rd).studio-enabled.mobile-ux #studioHome.overview-v216 #mobileTodayHero{
-    background-color:var(--palette-mobile-hero-surface) !important;
+    background-color:var(--home-hero-blue) !important;
   }
   html body:not(#_rd).studio-enabled.mobile-ux #studioHome #mobileTodayHero .mobile-hero-top{
     display:flex !important;
