@@ -282,6 +282,6 @@ function serve(root){
    result.captureAttempts=attempt;
    if(!result.pass)failures++;report.results.push(result);save();console.log((result.pass?'PASS ':'FAIL ')+key+' pixels='+result.changedPixels+' geometry='+result.geometryEqual);
   }
-  report.result=failures?'FAIL: '+failures+' outside-scope states changed':config.mobileOnly===true&&width===390?'PASS: declared mobile-only iOS refresh captured; unchanged mobile routes compared':'PASS: protected entry-page states unchanged';save();assert.equal(failures,0,report.result);
+  report.result=failures?'FAIL: '+failures+' outside-scope states changed':config.mobileOnly===true&&report.selectedScenarios[0]?.width===390?'PASS: declared mobile-only iOS refresh captured; unchanged mobile routes compared':'PASS: protected entry-page states unchanged';save();assert.equal(failures,0,report.result);
  }finally{await browser.close();for(const {server} of servers)server.close();if(approvedBefore)execFileSync('git',['-C',after,'worktree','remove','--force',approvedBefore]);}
 })().catch(e=>{report.error=e.stack;save();console.error(e);process.exitCode=1;});
