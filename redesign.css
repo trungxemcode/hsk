@@ -6805,3 +6805,106 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
 html[data-theme="dark"] body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-acc-arrow{
   border-left-color:var(--section-blue) !important;
 }
+
+/* Mobile Home puts the learning action first, followed by shortcuts and supporting rows. */
+html body:not(#_rd).studio-enabled.mobile-ux #studioHome.overview-v216 #mobileTodayHero{
+  padding:16px !important;
+  margin-bottom:16px !important;
+}
+html body:not(#_rd).studio-enabled.mobile-ux #studioHome.overview-v216 #mobileTodayHero .mobile-hero-cta{
+  min-height:44px !important;
+}
+html body:not(#_rd).studio-enabled.mobile-ux #studioHome #mobileTodayHero .overview-extras{
+  margin-top:4px;
+}
+html body:not(#_rd).studio-enabled.mobile-ux #studioHome .overview-mobile-actions{
+  margin:0 0 16px;
+}
+html body:not(#_rd).studio-enabled.mobile-ux #studioHome .overview-mobile-actions .shortcut-grid{
+  display:grid !important;
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  gap:4px !important;
+  margin:0 !important;
+}
+html body:not(#_rd).studio-enabled.mobile-ux #studioHome .overview-mobile-actions .shortcut[data-studio-go]{
+  display:flex !important;
+  flex-direction:column;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  gap:6px !important;
+  min-width:0;
+  min-height:72px !important;
+  padding:4px 2px !important;
+  text-align:center;
+}
+html body:not(#_rd).studio-enabled.mobile-ux #studioHome .overview-mobile-actions .shortcut[data-studio-go]:not(:is(:active,:focus-visible)){
+  background:var(--palette-clear) !important;
+  border-color:var(--palette-clear) !important;
+  box-shadow:none !important;
+}
+html body:not(#_rd).studio-enabled.mobile-ux #studioHome .overview-mobile-actions .shortcut[data-studio-go] .shortcut-icon{
+  width:44px !important;
+  height:44px !important;
+}
+html body:not(#_rd).studio-enabled.mobile-ux #studioHome .overview-mobile-actions .shortcut[data-studio-go] strong{
+  align-self:center !important;
+  font-size:12px !important;
+  white-space:normal !important;
+  overflow-wrap:anywhere;
+}
+html body:not(#_rd).studio-enabled.mobile-ux #studioHome .overview-mobile-actions .shortcut[data-studio-go] small{
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+}
+html body:not(#_rd).studio-enabled.mobile-ux #studioHome .overview-mobile-actions .shortcut[data-studio-go] .overview-due{
+  position:absolute !important;
+  top:1px;
+  inset-inline-end:3px;
+}
+html body:not(#_rd).studio-enabled.mobile-ux #studioHome .overview-mobile-utilities{
+  margin:0 0 16px;
+  border:1px solid var(--rd-line);
+  border-radius:var(--radius-card);
+  background:var(--rd-surface);
+}
+html body:not(#_rd).studio-enabled.mobile-ux #studioHome.overview-v216 .overview-mobile-utilities :is(.overview-search,#homeDailyWord,#homeCustomLesson){
+  margin:0 !important;
+  border:0 !important;
+  border-radius:var(--radius-none) !important;
+  background:var(--palette-clear) !important;
+  box-shadow:none !important;
+}
+html body:not(#_rd).studio-enabled.mobile-ux #studioHome.overview-v216 .overview-mobile-utilities :is(#homeDailyWord,#homeCustomLesson){
+  border-top:1px solid var(--rd-line) !important;
+}
+html body:not(#_rd).studio-enabled.mobile-ux #studioHome.overview-v216 .overview-mobile-utilities #homeDailyWord{
+  padding:4px 14px 8px !important;
+}
+html body:not(#_rd).studio-enabled.mobile-ux #studioHome.overview-v216 .overview-mobile-utilities #homeDailyWord .overview-word-head{
+  padding:0 !important;
+}
+html body:not(#_rd).studio-enabled.mobile-ux #studioHome.overview-v216 .overview-mobile-utilities #homeCustomLesson{
+  padding:12px 14px !important;
+}
+html body:not(#_rd).studio-enabled.mobile-ux #studioHome.overview-v216 .overview-mobile-utilities #homeCustomLesson .overview-custom-actions button{
+  flex:0 1 auto;
+  min-height:44px !important;
+}
+html body:not(#_rd).studio-enabled.mobile-ux #studioHome.overview-v216 .overview-mobile-utilities #homeCustomLesson .lesson-custom-primary:not(:is(:active,:focus-visible)){
+  background:var(--palette-clear) !important;
+  border-color:var(--palette-clear) !important;
+  color:var(--section-blue) !important;
+  padding-inline:0 !important;
+}
+@media(max-width:359px){
+  html body:not(#_rd).studio-enabled.mobile-ux[data-studio-hub="home"] #studioHeader .topbar-title{
+    position:absolute !important;
+    width:1px !important;
+    height:1px !important;
+    overflow:hidden !important;
+    clip-path:inset(50%) !important;
+  }
+}

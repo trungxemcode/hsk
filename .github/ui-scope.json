@@ -1,5 +1,5 @@
 {
-  "request": "On desktop, smooth the sidebar resize and side flyout transitions, preserving both settled navigation layouts. On desktop and mobile, use restrained blue accents and small colored icons on Home, Practice, and Search, and keep the larger Chinese text in Search. Protect all other pages and shared controls in their settled states.",
+  "request": "On desktop, smooth the sidebar resize and side flyout transitions, preserving both settled navigation layouts. On desktop and mobile, use restrained blue accents and small colored icons on Home, Practice, and Search, and keep the larger Chinese text in Search. Protect all other pages and shared controls in their settled states. On mobile Home only, promote the existing learning card, group the four shortcuts in one row, and consolidate supporting tools into a list. Desktop Home keeps its arrangement.",
   "excludedRoutes": [
     "home",
     "practice",

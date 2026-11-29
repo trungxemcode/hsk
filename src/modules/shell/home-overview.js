@@ -37,7 +37,13 @@ const quick=$('homeQuickSearch'),searchDetails=make('details',null,'overview-sea
 const grid=home.querySelector('.shortcut-grid'),srs=grid.querySelector('[data-studio-go=srs]'),flash=grid.querySelector('[data-studio-go=learn]'),quiz=grid.querySelector('[data-studio-go=quiz]');
 const saved=grid.querySelector('[data-studio-go=search]');saved.dataset.studioGo='notebook';saved.onclick=e=>{e.stopImmediatePropagation();window.HSKStudio?.navigate('notebook');};saved.addEventListener('click',saved.onclick,true);write(saved.querySelector('strong'),'Sổ từ vựng');
 const bookIcon=document.querySelector('#mobileDock [data-studio-go=notebook] svg');if(bookIcon){saved.querySelector('.shortcut-icon').removeAttribute('data-icon');saved.querySelector('.shortcut-icon').replaceChildren(bookIcon.cloneNode(true));}
-grid.replaceChildren(srs,quiz,flash,saved);write(home.querySelector('.dashboard-primary>.section-row h3'),'Học & ôn nhanh');
+grid.replaceChildren(srs,quiz,flash,saved);
+const shortcutHeading=primary.querySelector(':scope>.section-row');
+write(shortcutHeading.querySelector('h3'),'Học & ôn nhanh');
+const shortcutAnchor=document.createComment('overview shortcuts original');
+shortcutHeading.before(shortcutAnchor);
+const mobileActions=make('section',null,'overview-mobile-actions');
+const mobileUtilities=make('div',null,'overview-mobile-utilities');
 const badge=make('span',null,'overview-due');badge.id='homeDueBadge';srs.append(badge);
 const streak=button('',()=>window.HSKStudio?.navigate('profile'));streak.id='homeStreak';streak.setAttribute('aria-label','Chuỗi ngày học');$('headerInfo').before(streak);
 const wordBox=make('section',null,'overview-word'),wordHead=make('div',null,'overview-word-head'),wordDetails=make('details'),summary=make('summary'),han=make('strong'),pin=make('span'),meaning=make('span'),wordBody=make('div',null,'overview-word-body'),wordRow=make('div',null,'overview-word-row'),sound=make('div',null,'overview-word-sound');
@@ -49,13 +55,14 @@ customCard.setAttribute('aria-label','Bài học của tôi hôm nay');
 side.prepend(progressCard);
 let offset=0,current=null,signature='',customSig='',frame=0,lastMobile=null;
 wordBox.id='homeDailyWord';wordHead.append(make('h3','Từ vựng hôm nay'),button('Đổi từ ↻',()=>{offset++;render();}));summary.append(han,pin,meaning);wordDetails.append(summary,wordBody);wordRow.append(wordDetails,sound);wordBox.append(wordHead,wordRow);home.querySelector('.dashboard-grid').after(wordBox);wordBox.after(searchDetails);
-// The phone keeps the daily word first; desktop uses it as the first supporting card.
 function pool(){try{return typeof words!=='undefined'?words:[];}catch{return [];}}
 function render(){frame=0;const p=window.HSKPlanner?.plan,key=new Date(Date.now()+7*3600000).toISOString().slice(0,10),seconds=Math.max(0,Number(p?.journal?.[key]?.seconds)||0),minutes=Math.floor(seconds/60);
 const mobile=document.body.classList.contains('mobile-ux');
 if(mobile!==lastMobile){
  if(mobile){
-  hero.before(wordBox);
+  mobileActions.append(shortcutHeading,grid);
+  mobileUtilities.append(searchDetails,wordBox,customCard);
+  hero.after(mobileActions,mobileUtilities);
   tasks.append(today);
   taskList.hidden=false;
   planToggle.remove();
@@ -65,12 +72,13 @@ if(mobile!==lastMobile){
    planProgress.remove();
    planProgress.open=false;
   }
-  wordBox.before(searchDetails);
   if(placement)placementAnchor.after(placement);
-  hero.after(customCard);
  }else{
+  shortcutAnchor.after(shortcutHeading,grid);
   side.prepend(searchDetails,wordBox);
   side.append(customCard);
+  mobileActions.remove();
+  mobileUtilities.remove();
   $('planTodayTitle').after(planToggle);
   taskList.hidden=!desktopPlanExpanded;
   planSetup.after(planProgress);
