@@ -1001,6 +1001,15 @@
   --ios-radius-dock-pill:14px;
   --ios-radius-input:12px;
   --ios-radius-grabber:999px;
+  --ios-seg-bg:rgba(118,118,128,.12);
+  --ios-seg-active:#ffffff;
+  --ios-shadow-seg:0 1px 3px rgba(0,0,0,.09),0 1px 1px rgba(0,0,0,.04);
+  --ios-chevron:rgba(60,60,67,.38);
+  --ios-radius-seg:12px;
+  --ios-radius-seg-item:9px;
+  --ios-radius-pill-btn:999px;
+  --ios-swipe-known-shadow:0 14px 32px rgba(20,134,74,.22);
+  --ios-swipe-unknown-shadow:0 14px 32px rgba(201,52,59,.22);
 }
 html[data-theme="dark"]{
   color-scheme:dark;
@@ -1075,6 +1084,10 @@ html[data-theme="dark"]{
   --ios-grabber:rgba(235,235,245,.32);
   --ios-backdrop:rgba(0,0,0,.58);
   --ios-shadow-card:none;
+  --ios-seg-bg:rgba(118,118,128,.24);
+  --ios-seg-active:#3a3a3c;
+  --ios-shadow-seg:0 1px 3px rgba(0,0,0,.32);
+  --ios-chevron:rgba(235,235,245,.38);
 }
 
 

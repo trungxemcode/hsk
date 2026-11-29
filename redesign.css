@@ -6924,3 +6924,163 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     padding-right:6px !important;
   }
 }
+
+/* ============================================================================
+   iOS MOBILE POLISH (Phase 2)
+   Native controls: Segmented Control, iOS Settings Rows, Sheet close pill,
+   Lesson Pop-up Picker, Flashcard swipe glow. Strictly mobile-ux <=720px.
+   Desktop and Music/Music Play routes remain untouched.
+   ========================================================================= */
+@media (max-width:720px), (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  /* 1. iOS Segmented Control (Search tabs, Writing modes, Notebook games) */
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) :is(#searchPanel > .studio-search-tabs,.writing-mode-bar,.mobile-notebook-games){
+    background:var(--ios-seg-bg) !important;
+    padding:3px !important;
+    gap:3px !important;
+    border:0 !important;
+    border-radius:var(--ios-radius-seg) !important;
+    box-shadow:none !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) :is(#searchPanel > .studio-search-tabs,.writing-mode-bar,.mobile-notebook-games) > button{
+    background:var(--palette-clear) !important;
+    border:0 !important;
+    border-radius:var(--ios-radius-seg-item) !important;
+    box-shadow:none !important;
+    color:var(--sub) !important;
+    font-weight:550 !important;
+    min-height:44px !important;
+    transition:background-color 160ms ease,color 160ms ease,box-shadow 160ms ease,transform 120ms cubic-bezier(.22,1,.36,1);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) :is(#searchPanel > .studio-search-tabs,.writing-mode-bar,.mobile-notebook-games) > button:is(.active,[aria-selected="true"],[aria-pressed="true"]){
+    background:var(--ios-seg-active) !important;
+    color:var(--ink-strong) !important;
+    font-weight:650 !important;
+    box-shadow:var(--ios-shadow-seg) !important;
+  }
+
+  /* 2. iOS Settings List Rows (replace native <details> triangle with hairline + rotating chevron) */
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) :is(#accountPanel .mobile-account-group,.clean-disclosure,.mobile-home-stats) > summary{
+    list-style:none;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    gap:12px;
+    margin:0 !important;
+    padding:14px 16px !important;
+    min-height:48px !important;
+    box-sizing:border-box;
+    font-size:15px;
+    font-weight:600;
+    color:var(--ink-strong);
+    cursor:pointer;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) :is(#accountPanel .mobile-account-group,.clean-disclosure,.mobile-home-stats) > summary::-webkit-details-marker{
+    display:none;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) :is(#accountPanel .mobile-account-group,.clean-disclosure,.mobile-home-stats) > summary::after{
+    content:"";
+    flex:none;
+    width:8px;
+    height:8px;
+    border-right:1.8px solid var(--ios-chevron);
+    border-bottom:1.8px solid var(--ios-chevron);
+    transform:rotate(-45deg);
+    transition:transform 180ms cubic-bezier(.22,1,.36,1);
+    margin-right:2px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) :is(#accountPanel .mobile-account-group,.clean-disclosure,.mobile-home-stats)[open] > summary{
+    border-bottom:0.5px solid var(--ios-hairline);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) :is(#accountPanel .mobile-account-group,.clean-disclosure,.mobile-home-stats)[open] > summary::after{
+    transform:rotate(45deg);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) :is(#accountPanel .mobile-account-group,.clean-disclosure,.mobile-home-stats){
+    padding:0 !important;
+    overflow:hidden;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) :is(#accountPanel .mobile-account-group,.clean-disclosure,.mobile-home-stats)[open] > :not(summary){
+    margin:12px 14px 16px;
+  }
+
+  /* 3. iOS Bottom Sheet header & tinted pill close button */
+  html body:not(#_rd).studio-enabled.mobile-ux .mobile-sheet-head{
+    background:var(--ios-surface);
+    border-bottom:0.5px solid var(--ios-hairline);
+    padding-bottom:12px;
+    margin-bottom:10px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .mobile-sheet-head h2{
+    font-size:17px !important;
+    font-weight:650 !important;
+    letter-spacing:-.02em;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .mobile-sheet-head > button{
+    background:var(--ios-input-bg) !important;
+    color:var(--ink-strong) !important;
+    border:0 !important;
+    border-radius:var(--ios-radius-pill-btn) !important;
+    box-shadow:none !important;
+    min-height:36px !important;
+    padding:6px 14px !important;
+    font-size:14px !important;
+    font-weight:600 !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux dialog.mobile-hsk-filter::before{
+    content:"";
+    display:block;
+    width:36px;
+    height:5px;
+    margin:0 auto 12px;
+    border-radius:var(--ios-radius-grabber);
+    background:var(--ios-grabber);
+  }
+
+  /* 4. iOS Lesson Section Pop-up Picker */
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) .lesson-section-nav{
+    background:var(--palette-clear) !important;
+    padding:4px 0 10px !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) .lesson-section-picker select{
+    background-color:var(--ios-surface) !important;
+    border:0.5px solid var(--ios-hairline) !important;
+    border-radius:var(--ios-radius-input) !important;
+    box-shadow:var(--ios-shadow-card) !important;
+    font-weight:600;
+    padding:12px 14px !important;
+  }
+
+  /* 5. iOS Flashcard swipe physical glow (replace harsh 3px outline) */
+  html body:not(#_rd).studio-enabled.mobile-ux.mobile-swipe-known #flashcard{
+    outline:none !important;
+    box-shadow:var(--ios-swipe-known-shadow) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux.mobile-swipe-unknown #flashcard{
+    outline:none !important;
+    box-shadow:var(--ios-swipe-unknown-shadow) !important;
+  }
+
+  /* 6. iOS Home music banner & Practice hub cards polish */
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome .home-music-chill{
+    border:0.5px solid var(--ios-hairline) !important;
+    border-radius:var(--ios-radius-card) !important;
+    box-shadow:var(--ios-shadow-card) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioPractice .hub-group{
+    border:0;
+    background:var(--palette-clear);
+    padding:0;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioPractice .hub-group > summary{
+    list-style:none;
+    font-size:13px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    color:var(--sub);
+    padding:4px 4px 10px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioPractice .hub-group > summary::-webkit-details-marker{
+    display:none;
+  }
+}
+
