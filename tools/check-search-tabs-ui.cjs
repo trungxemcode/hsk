@@ -128,7 +128,14 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
    await query.press('Enter');
    const launcher=page.locator('#lessonChatButton');
    await launcher.waitFor({state:'visible'});
-   const entryActions=page.locator('#openDictionary .open-hanzii-active .search-detail-actions button');
+   const entry=page.locator('#openDictionary .open-hanzii-active');
+   const actions=entry.locator('.search-detail-actions');
+   const entryActions=actions.locator('button');
+   const badge=entry.locator('.search-hero-head .search-row-badge');
+   assert.equal(await badge.textContent(),'HSK 6');
+   assert.equal(await entry.locator('.search-hero-meta .search-level-label').count(),0);
+   const [actionBox,linkBox]=await Promise.all([actions.boundingBox(),entryActions.last().boundingBox()]);
+   assert(actionBox&&linkBox&&Math.abs(actionBox.x+actionBox.width-linkBox.x-linkBox.width)<1,'card link aligns with the right side of the action row '+JSON.stringify({actionBox,linkBox}));
    assert.deepEqual(await entryActions.allTextContents(),['✓ Đã thuộc','× Chưa thuộc','Mở thẻ HSK']);
    const row=await entryActions.evaluateAll(buttons=>buttons.map(button=>{
     const {top,right,height}=button.getBoundingClientRect();

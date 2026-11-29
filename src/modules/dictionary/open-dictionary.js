@@ -204,6 +204,7 @@
   if(level||w.verification_status==='verified'||w.verification_status==='pinyin_corrected'){
    const badge=node('span','✓','search-hero-verified');badge.setAttribute('aria-hidden','true');badge.title=level?'Từ chuẩn HSK':'Đã đối chiếu từ điển';head.append(badge);
   }
+  if(level)head.append(node('span','HSK '+level,'hsk-tag search-row-badge'));
   const phonetic=node('div','','search-hero-phonetic');
   const pinText=fmtPin(w.pinDisplay||w.pin||'');
   if(pinText)phonetic.append(node('span',`[${pinText}]`,'dictionary-row-pinyin'));
@@ -212,7 +213,8 @@
 
   const body=node('div','','search-detail-body');
   const toolbar=node('div','','search-detail-toolbar search-hero-meta'),leftMeta=node('div','','search-detail-left'),actions=node('div','','search-detail-actions');
-  leftMeta.append(node('span','Cấp độ:','search-level-label'),node('span',level?'HSK '+level:'Từ mở rộng','hsk-tag search-row-badge'+(level?'':' is-extended')));
+  if(level)actions.classList.add('is-hsk-entry-actions');
+  else leftMeta.append(node('span','Cấp độ:','search-level-label'),node('span','Từ mở rộng','hsk-tag search-row-badge is-extended'));
   const mastery=level?B.mastery(w.han,w.pin):null;
   if(mastery)actions.append(mastery);
   const controls=searchHeroControls(w,()=>({...w,mean:vi(w),pin:pinText}));
@@ -241,7 +243,7 @@
    syncSrsState();
    controls.append(action);
   }
-  toolbar.append(leftMeta);
+  if(leftMeta.childElementCount)toolbar.append(leftMeta);
   if(actions.childElementCount)toolbar.append(actions);
   body.append(toolbar);
 

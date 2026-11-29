@@ -1105,16 +1105,20 @@ function renderSearch() {
   const body=document.createElement('div');body.className='dictionary-row-body search-detail-body';
   const heroMeta=document.createElement('div');heroMeta.className='search-detail-toolbar search-hero-meta';
   const leftMeta=document.createElement('div');leftMeta.className='search-detail-left';
-  const lvlLabel=document.createElement('span');lvlLabel.className='search-level-label';lvlLabel.textContent='Cấp độ:';
-  const badge=document.createElement('span');badge.className=w.hsk?`hsk-tag hsk${w.hsk}-tag search-row-badge`:'hsk-tag search-row-badge is-extended';badge.textContent=w.hsk?`HSK ${w.hsk}`:'Mở rộng';
-  leftMeta.append(lvlLabel,badge);
   const actions=document.createElement('div');actions.className='search-detail-actions';
-  if(!w.isExtended)actions.append(makeMasteryTools(w));
+  if(!w.isExtended){
+   actions.classList.add('is-hsk-entry-actions');
+   actions.append(makeMasteryTools(w));
+  }else{
+   const lvlLabel=document.createElement('span');lvlLabel.className='search-level-label';lvlLabel.textContent='Cấp độ:';
+   const badge=document.createElement('span');badge.className='hsk-tag search-row-badge is-extended';badge.textContent='Mở rộng';
+   leftMeta.append(lvlLabel,badge);
+  }
   body.append(searchHeroControls(w,()=>w));
   if(!w.isExtended){
    const open=document.createElement('button');open.type='button';open.textContent='Mở thẻ HSK';open.onclick=()=>{if(rawQuery)R?.record(rawQuery,w);if(activeLevel!=='all'&&String(w.hsk)!==activeLevel)document.querySelector('[data-filter="'+w.hsk+'"]').click();$('masteryFilter').value='all';rebuildDeck(w);switchMode('learn');$('flashcard').focus();};actions.append(open);
   }
-  heroMeta.append(leftMeta);
+  if(leftMeta.childElementCount)heroMeta.append(leftMeta);
   if(actions.childElementCount)heroMeta.append(actions);
   body.append(heroMeta);
 
@@ -1200,6 +1204,10 @@ function renderSearch() {
   if(!w.isExtended){
    const verified=document.createElement('span');verified.className='search-hero-verified';verified.title='Từ vựng chuẩn HSK';verified.textContent='✓';
    heroHead.append(verified);
+   if(w.hsk){
+    const badge=document.createElement('span');badge.className='hsk-tag hsk'+w.hsk+'-tag search-row-badge';badge.textContent='HSK '+w.hsk;
+    heroHead.append(badge);
+   }
   }
   const phonetic=document.createElement('div');phonetic.className='search-hero-phonetic';
   const pin=document.createElement('span');pin.className='dictionary-row-pinyin';pin.textContent=formattedPin?`[${formattedPin}]`:'';

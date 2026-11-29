@@ -5937,6 +5937,11 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   align-items:center;
   gap:10px;
 }
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-detail-actions.is-hsk-entry-actions{
+  flex:1 1 100%;
+  min-width:0;
+  justify-content:space-between;
+}
 html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-detail-actions > button{
   display:inline-flex;
   align-items:center;
@@ -6621,6 +6626,17 @@ html[data-theme="dark"] body:not(#_rd).studio-enabled #searchPanel :is(#searchRe
     padding:0 7px !important;
     font-size:12px !important;
     white-space:nowrap;
+  }
+}
+@media(max-width:360px){
+  html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-hero-meta .search-detail-actions.is-hsk-entry-actions{
+    gap:4px !important;
+  }
+  html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-hero-meta .search-detail-actions.is-hsk-entry-actions > button{
+    padding-inline:4px !important;
+  }
+  html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-detail-actions.is-hsk-entry-actions > button::after{
+    display:none;
   }
 }
 html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .dictionary-refinement-chips{
