@@ -6487,7 +6487,7 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
 }
 html body:not(#_rd).studio-enabled #searchPanel #searchResults .search-candidate-frame + .search-cards-col details.search-hanzii-card > summary.search-hero-summary,
 html body:not(#_rd).studio-enabled #searchPanel #openDictionary .search-candidate-frame + .open-hanzii-host .open-hanzii-active > .search-hero-summary{
-  border-radius:0 !important;
+  border-radius:var(--radius-none) !important;
   border-top:0 !important;
 }
 html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-candidate-strip.is-dragging{
@@ -6505,7 +6505,7 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   padding:0 12px !important;
   border:0 !important;
   position:relative;
-  border-radius:0 !important;
+  border-radius:var(--radius-none) !important;
   background:var(--palette-clear) !important;
   color:var(--rd-ink-2) !important;
   white-space:nowrap !important;
@@ -6523,7 +6523,7 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   position:absolute;
   inset:auto 8px 0;
   height:2px;
-  border-radius:1px;
+  border-radius:var(--radius-2px);
   background:currentColor;
   pointer-events:none;
 }

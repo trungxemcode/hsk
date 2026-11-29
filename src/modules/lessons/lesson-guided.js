@@ -467,6 +467,18 @@ function mount(host,lesson,words,store){
  dispose();const steps=window.HSKGuidedCore.plan(lesson,words);let startedAt=0,index=0,running=false,timer=null,dead=false,answered=false,audio=false,speed=1,retry=null,retries=new Set(),closeShow=()=>{};
  const saved=store.read().guided;if(saved?.version===1&&saved.stepId){const found=steps.findIndex((s,i)=>key(s,i)===saved.stepId);if(found>=0)index=found;}
  function key(s,i){return s.kind+':'+(s.word?.han||s.question?.id||i);}
+ function optionOrder(q,s,i){
+  const source=lessonKey+':'+key(s,i);
+  let seed=2166136261;
+  for(const char of source)seed=Math.imul(seed^char.codePointAt(0),16777619)>>>0;
+  const indices=q.options.map((_,index)=>index);
+  for(let n=indices.length-1;n>0;n--){
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+   const j=seed%(n+1);
+   [indices[n],indices[j]]=[indices[j],indices[n]];
+  }
+  return indices;
+ }
  const box=el('section',undefined,'lesson-guided'),body=el('div',undefined,'guided-body'),meter=el('p',undefined,'hint'),bar=el('progress'),feedback=el('p'),controls=el('div',undefined,'guided-controls'),settings=el('details'),notice=el('p',undefined,'hint');box.setAttribute('aria-label','Học tự động theo bài');feedback.setAttribute('role','status');notice.setAttribute('role','status');bar.max=steps.length;bar.setAttribute('aria-label','Tiến độ học tự động');
  const player=window.HSKSpeech?.createPlayer({synth:window.speechSynthesis,Utterance:window.SpeechSynthesisUtterance,notify:message=>{if(dead||!box.isConnected)return;if(message==='Đã nghe xong.')schedule(Math.max(2000,window.HSKGuidedCore.duration(steps[index],speed)-(Date.now()-startedAt)));else if(message!=='Đang phát âm tiếng Trung…'){notice.textContent=message;running=false;update();}}});
  function live(){return !dead&&box.isConnected&&!document.getElementById('lessonsPanel').hidden;}
@@ -485,7 +497,7 @@ function mount(host,lesson,words,store){
   else if(s.kind==='grammar'){const g=s.grammar;body.append(el('p',g.pattern,'lesson-pattern'),el('p',g.usage));lines(g.examples);body.append(el('p',g.error,'lesson-error-note'));}
   else if(s.lines&&!['check','recall'].includes(s.kind))lines(s.lines);
   else {const q=s.question||s;body.append(el('p',s.word?`${s.word.han} (${s.word.pin}) có nghĩa là gì?`:q.prompt));if(s.lines?.length){const source=el('details');source.append(el('summary','Đọc đoạn liên quan'));for(const x of s.lines)source.append(el('p',x.cn),el('p',x.vi));body.append(source);}
-   const opts=el('div',undefined,'guided-options'),indices=q.options.map((_,i)=>i).sort(()=>Math.random()-.5);for(const i of indices){const b=button(q.options[i],()=>{if(answered||!live())return;answered=true;const correct=i===q.answer;for(const node of opts.children)node.disabled=true;b.classList.add(correct?'correct':'wrong');const explanation=s.word?`${s.word.han}: ${s.word.mean}.`:q.explanation;feedback.textContent=(correct?'✓ Đúng. ':'Chưa đúng. Đáp án: '+q.options[q.answer]+'. ')+explanation;
+   const opts=el('div',undefined,'guided-options'),indices=optionOrder(q,s,index);for(const i of indices){const b=button(q.options[i],()=>{if(answered||!live())return;answered=true;const correct=i===q.answer;for(const node of opts.children)node.disabled=true;b.classList.add(correct?'correct':'wrong');const explanation=s.word?`${s.word.han}: ${s.word.mean}.`:q.explanation;feedback.textContent=(correct?'✓ Đúng. ':'Chưa đúng. Đáp án: '+q.options[q.answer]+'. ')+explanation;
     if(s.kind==='check')store.answer(q,correct);if(!correct&&!retries.has(key(s,index))){retries.add(key(s,index));retry=explanation;}update();});b.dataset.guidedAnswer=String(i);opts.append(b);}body.append(opts);
   }update();controls.scrollIntoView?.({block:'nearest',behavior:'auto'});if(running)run();
  }
