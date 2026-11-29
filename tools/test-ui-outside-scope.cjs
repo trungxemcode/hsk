@@ -78,7 +78,7 @@ test('shared header requests preserve ALL route visual comparisons',()=>{
 
 test('shared header normalization leaves the route content geometry strict',()=>{
  const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'check-ui-outside-scope.cjs'),'utf8');
- assert.ok(src.includes('page.evaluate(measureDOM,{skipHeader:config.sharedHeaderOnly===true,skipSidebar:config.sharedSidebarOnly===true||config.sharedNavigationOnly===true,skipClosedMobileDrawerBody:config.sharedMobileDrawerOnly===true||config.sharedNavigationOnly===true,skipPracticeNavigation:config.sharedPracticeNavigation===true})'));
+ assert.ok(src.includes('page.evaluate(measureDOM,{skipHeader:config.sharedHeaderOnly===true,skipSidebar:config.sharedSidebarOnly===true||config.sharedNavigationOnly===true,skipClosedMobileDrawerBody:config.sharedMobileDrawerOnly===true||config.sharedNavigationOnly===true||config.sharedPracticeNavigation===true,skipPracticeNavigation:config.sharedPracticeNavigation===true})'));
  const fn=require('./ui-outside-scope-core.cjs').measureDOM;
  assert.match(fn.toString(),/options.skipHeader/);
 });

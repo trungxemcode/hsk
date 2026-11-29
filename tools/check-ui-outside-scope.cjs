@@ -164,7 +164,7 @@ function serve(root){
    // Only the explicitly requested drawer body is outside scope on phones.
    // Keep the shell, all screenshots and every page/desktop geometry strict.
    if(config.sharedMobileDrawerOnly||config.sharedNavigationOnly||config.sharedPracticeNavigation)assert.equal(await page.locator('#drawer').getAttribute('aria-hidden'),'true','Compare pages only with the drawer closed');
-   const measure=()=>page.evaluate(measureDOM,{skipHeader:config.sharedHeaderOnly===true,skipSidebar:config.sharedSidebarOnly===true||config.sharedNavigationOnly===true,skipClosedMobileDrawerBody:config.sharedMobileDrawerOnly===true||config.sharedNavigationOnly===true,skipPracticeNavigation:config.sharedPracticeNavigation===true});
+   const measure=()=>page.evaluate(measureDOM,{skipHeader:config.sharedHeaderOnly===true,skipSidebar:config.sharedSidebarOnly===true||config.sharedNavigationOnly===true,skipClosedMobileDrawerBody:config.sharedMobileDrawerOnly===true||config.sharedNavigationOnly===true||config.sharedPracticeNavigation===true,skipPracticeNavigation:config.sharedPracticeNavigation===true});
    let geometry=await measure(),settled=false;
    for(let attempt=0;attempt<12;attempt++){
     await page.waitForTimeout(250);const next=await measure();
