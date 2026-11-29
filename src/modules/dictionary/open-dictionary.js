@@ -1,6 +1,6 @@
 (()=>{
  'use strict';const C=window.HSKOpenDictionaryCore,$=id=>document.getElementById(id),B=window.HSKDictionaryBridge;
- let items={},serial=0,controller=null,queue=[],revealed=false,config=null,lookupStatus=null,viTimer=null,viPending=null,viUnavailable=false,viCache={};const loaded=new Map(),pending=new Map(),aiCache=new Map(),searchCache=new Map();
+ let items={},serial=0,controller=null,queue=[],revealed=false,config=null,lookupStatus=null,viTimer=null,viPending=null,viUnavailable=false,viCache={},lookupDelayTimer=null,charPanelTimer=null;const loaded=new Map(),pending=new Map(),aiCache=new Map(),searchCache=new Map();
  try{const data=JSON.parse(localStorage.getItem('hsk-dictionary-vietnamese-v2')||'{}');for(const [k,v] of Object.entries(data))if(v&&typeof v.meaning==='string'&&v.meaning.length<=240&&Number.isFinite(v.time))viCache[k]=v;}catch(_){}
  try{items=C.clean(JSON.parse(localStorage.getItem(C.KEY)||'{}'));}catch(_){}
  const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -94,7 +94,7 @@
   document.querySelectorAll('.dictionary-meaning-retry').forEach(b=>{b.hidden=!!vi(b.__dictionaryWord);});
   document.querySelectorAll('.dictionary-srs-add').forEach(b=>{b.disabled=!vi(b.__dictionaryWord);});
  }
- function scheduleVi(){clearTimeout(viTimer);if(!viPending&&!viUnavailable)viTimer=setTimeout(translateVisible,120);}
+ function scheduleVi(){clearTimeout(viTimer);if(!viPending&&!viUnavailable)viTimer=setTimeout(translateVisible,240);}
  async function translateVisible(){const user=window.HSKAccountDashboard?.user;if(!user||!config||viPending||viUnavailable)return;const seen=new Set(),entries=[];for(const el of document.querySelectorAll('[data-vi-key]')){const w=el.__dictionaryWord,id=C.translationKey(w);if(!vi(w)&&!seen.has(id)){seen.add(id);entries.push({id,han:w.han,pinyin:w.pin,gloss:(w.sourceMean||w.mean).slice(0,1000)});}if(entries.length===10)break;}if(!entries.length)return;
   const owner=user.uid,request=new AbortController();let success=false;viPending=request;const timer=setTimeout(()=>request.abort(),45000);
   try{const token=await user.getIdToken();const response=await fetch(config.endpoint.replace(/\/translate$/,'/dictionary-translate'),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({entries}),signal:request.signal});const data=await response.json();if(window.HSKAccountDashboard?.user?.uid!==owner||request.signal.aborted)return;if(!response.ok){if(response.status===404)viUnavailable=true;throw Error(response.status===404?'Cần cập nhật Worker để dịch nghĩa tiếng Việt theo nhóm.':data.error||'Chưa dịch được nghĩa Việt.');}if(data.language!=='vi'||!Array.isArray(data.translations)||data.translations.length!==entries.length||new Set(data.translations.map(t=>t.id)).size!==entries.length||!data.translations.every(t=>seen.has(t.id)&&typeof t.meaning==='string'&&t.meaning.trim()&&t.meaning.length<=240))throw Error('Bản dịch nhóm chưa hợp lệ.');for(const t of data.translations)viCache[t.id]={meaning:t.meaning,time:Date.now()};const all=Object.keys(viCache).sort((a,b)=>viCache[b].time-viCache[a].time);for(const k of all.slice(1200))delete viCache[k];try{localStorage.setItem('hsk-dictionary-vietnamese-v2',JSON.stringify(viCache));}catch(_){}applyVi();
@@ -321,7 +321,8 @@
   card.ontoggle=()=>{if(card.open){recordHit(query,w);scheduleVi();}};
   target.append(card);
  }
- function renderOpenWorkspace(target,view,query,openCtx=null,shown=40,onMore=null,selectedRef=null){
+ function renderOpenWorkspace(target,view,query,openCtx=null,shown=40,onMore=null,selectedRef=null,deferCharPanel=false){
+  clearTimeout(charPanelTimer);
   target.replaceChildren();
   const visible=view.slice(0,shown);
   if(!visible.length){target.classList.remove('has-master-detail');return;}
@@ -339,12 +340,18 @@
 
   const pills=[];
   const selectAt=(idx,fromUser=false)=>{
+   clearTimeout(charPanelTimer);
    const entry=visible[idx];if(!entry)return;
    activeIdx=idx;
    if(selectedRef)selectedRef.key=C.id(entry.w);
    pills.forEach((p,i)=>{const on=i===idx;p.classList.toggle('is-active',on);p.setAttribute('aria-selected',on?'true':'false');});
    activeHost.replaceChildren(buildOpenHeroView(entry,query,openCtx));
-   B.renderCharPanel?.(charPanel,entry.w);
+   if(deferCharPanel&&!fromUser){
+    charPanel.replaceChildren();charPanel.hidden=true;
+    charPanelTimer=setTimeout(()=>{if(charPanel.isConnected)B.renderCharPanel?.(charPanel,entry.w);},200);
+   }else{
+    B.renderCharPanel?.(charPanel,entry.w);
+   }
    if(fromUser){recordHit(query,entry.w);scheduleVi();}
   };
 
@@ -379,20 +386,29 @@
    if(activeFilter!=='all'&&!view.length){activeFilter='all';view=filterOpenEntries(found,'all',q,foldCompounds);}
    renderOpenFilters(filterBar,found,activeFilter,q,foldCompounds,next=>{activeFilter=next;shown=40;selectedRef.key='';draw(target.dataset.complete==='true',n);});
    const openCtx=foldCompounds?{allEntries:found,onShowCompounds:()=>{activeFilter='compounds';shown=40;selectedRef.key='';draw(target.dataset.complete==='true',n);}}:null;
-   renderOpenWorkspace(target,view,q,openCtx,shown,()=>{shown+=40;draw(target.dataset.complete==='true',n);},selectedRef);
+   renderOpenWorkspace(target,view,q,openCtx,shown,()=>{shown+=40;draw(target.dataset.complete==='true',n);},selectedRef,false);
    target.dataset.complete=String(done);
    status.textContent=view.length?`${view.length} ${foldCompounds&&activeFilter==='all'?'từ gốc':'kết quả'} · Hiển thị ${Math.min(shown,view.length)}${done?' · Đã tra xong':' · Đang bổ sung '+n+'/32 phần'}`:done?'Chưa có mục từ khớp. Có thể tra nghĩa tiếng Việt bằng AI.':`Đang tìm thêm · ${n}/32 phần…`;
   };
   if(searchCache.has(cacheKey)){draw(true);return;}
   if(general)for(const r of B.results()){const {w,score}=r,item=bridgeItem(w);seenHanPin.add(w.han+'|'+C.reading(w.pin));found.push({w:item,score,tier:r.tier||(score>=140?2:1),band:r.band||(score>=140?5:score>=110?4:3),hasPinyin:Boolean(r.hasPinyin),hasViMatch:Boolean(r.hasVi)});}
   const ingest=rows=>{for(const r of rows){const key=r.slice(0,3).join('|'),rp=C.reading(r[2]),score=general?C.score(r,q,{allowPinyin:allowPinyinLookup}):C.matches(r,q)?150:0;if(!score||seen.has(key)||seenHanPin.has(r[0]+'|'+rp)||seenHanPin.has(r[1]+'|'+rp))continue;seen.add(key);const meanVi=resolveLocalVi(r[0],r[1],r[2]),pinDisplay=C.formatPinyin?C.formatPinyin(r[2]):r[2];const tier=(r[0]===q||r[1]===q)?3:(score>=140?2:1);const band=(r[0]===q||r[1]===q)?6:(score>=140?5:score>=110?4:score>=80?3:2);found.push({w:{han:r[0],trad:r[1],pin:r[2],pinDisplay,mean:r[3].join('; '),...(meanVi?{meanVi}:{})},score,tier,band,hasPinyin:isPinyinQ,hasViMatch:false});}};
-  try{const chinese=/^[\p{Script=Han}]+$/u.test(q),primary=chinese?q.codePointAt(0)%32:null;let n=0;
-   if(primary!==null){ingest(await shard(primary));n++;draw(!general,n);if(!general)return;}
+  try{const chinese=/^[\p{Script=Han}]+$/u.test(q),primary=chinese?q.codePointAt(0)%32:null;let n=0,drawnCount=found.length;
+   if(primary!==null){ingest(await shard(primary));n++;drawnCount=found.length;draw(!general,n);if(!general)return;}
    const order=Array.from({length:32},(_,i)=>i).filter(i=>i!==primary).sort((a,b)=>Number(loaded.has(b))-Number(loaded.has(a)));
-    for(let start=0;start<order.length;start+=8){if(token!==serial)return;const batch=await Promise.all(order.slice(start,start+8).map(shard));if(token!==serial)return;for(const rows of batch)ingest(rows);n+=batch.length;draw(n===32,n);await new Promise(r=>setTimeout(r,0));}
+    for(let start=0;start<order.length;start+=4){
+     if(token!==serial)return;
+     const batch=await Promise.all(order.slice(start,start+4).map(shard));
+     if(token!==serial)return;
+     for(const rows of batch)ingest(rows);
+     n+=batch.length;
+     if(n===32||(drawnCount===0&&found.length>0)){drawnCount=found.length;draw(n===32,n);}
+     else if(token===serial){status.textContent=found.length?`${found.length} kết quả · Đang bổ sung ${n}/32 phần…`:`Đang tìm thêm · ${n}/32 phần…`;}
+     await new Promise(r=>setTimeout(r,0));
+    }
     if(found.length<=2000){searchCache.set(cacheKey,found.slice());if(searchCache.size>20)searchCache.delete(searchCache.keys().next().value);}
    }catch(e){if(token===serial){draw(true);status.textContent=found.length?'Đã có kết quả từ phần đã tải; chưa mở được các phần còn lại. '+e.message:e.message;target.dataset.complete='partial';}}}
- function prepare(event){++serial;controller?.abort();controller=null;lookupStatus=null;const token=serial,q=B.query().trim(),general=B.scope()==='general';box.replaceChildren();box.hidden=!q||!general&&B.results().length>0;if(box.hidden)return;
+ function prepare(event){++serial;clearTimeout(lookupDelayTimer);clearTimeout(charPanelTimer);clearTimeout(viTimer);controller?.abort();controller=null;lookupStatus=null;const token=serial,q=B.query().trim(),general=B.scope()==='general',submitted=Boolean(event?.detail?.submitted);box.replaceChildren();box.hidden=!q||!general&&B.results().length>0;if(box.hidden)return;
   const bar=node('div','','open-dict-bar'),head=node('div','','open-dict-head'),tools=node('div','','open-dict-tools');
   const filterBar=node('div','','search-intent-filters open-dict-filters');filterBar.setAttribute('role','group');filterBar.setAttribute('aria-label','Lọc kết quả tra cứu');filterBar.hidden=true;
   const status=node('p','','hint'),results=node('div','','result-grid'),context=node('input');context.placeholder='Câu chứa từ (không bắt buộc)';context.maxLength=280;context.setAttribute('aria-label','Ngữ cảnh của từ cần tra');context.className='dictionary-context';
@@ -403,7 +419,7 @@
   tools.append(context,actions);
   bar.append(head,tools);
   box.append(bar,filterBar,aiPanel,results);
-  const semantic=C.semanticQuery(q),autoSemantic=semantic&&(general||Boolean(event?.detail?.submitted));
+  const semantic=C.semanticQuery(q),autoSemantic=semantic&&(general||submitted);
   if(autoSemantic){
    const foldCompounds=shouldFoldOpen(baseEntries,q);
    let activeFilter='all';const selectedRef={key:''};
@@ -412,13 +428,22 @@
     if(activeFilter!=='all'&&!view.length){activeFilter='all';view=filterOpenEntries(baseEntries,'all',q,foldCompounds);}
     renderOpenFilters(filterBar,baseEntries,activeFilter,q,foldCompounds,next=>{activeFilter=next;selectedRef.key='';drawSemantic();});
     const ctx=foldCompounds?{allEntries:baseEntries,onShowCompounds:()=>{activeFilter='compounds';selectedRef.key='';drawSemantic();}}:null;
-    renderOpenWorkspace(results,view,q,ctx,40,null,selectedRef);
+    renderOpenWorkspace(results,view,q,ctx,40,null,selectedRef,!submitted);
     status.textContent=view.length?`${view.length} kết quả · Tra theo nghĩa`:'Tra theo nghĩa · Cần đăng nhập và mạng.';
    };
    drawSemantic();
-   if(event?.detail?.submitted&&(!baseEntries.length||window.HSKAccountDashboard?.user))explain(baseEntries.length>0);
+   if(submitted&&(!baseEntries.length||window.HSKAccountDashboard?.user))explain(baseEntries.length>0);
   }
-  else if(general){const initial=baseEntries.slice(0,40);renderOpenWorkspace(results,initial,q,null,40);lookup(q,results,status,token,true,filterBar);}else if(/^[\p{Script=Han}]+$/u.test(q)&&!B.exact(q))lookup(q,results,status,token,false,filterBar);
+  else if(general){
+   const initial=baseEntries.slice(0,40);
+   renderOpenWorkspace(results,initial,q,null,40,null,null,!submitted);
+   if(submitted||searchCache.has('general|'+q)){lookup(q,results,status,token,true,filterBar);}
+   else if(q.length<2&&!isHanQuery(q)){status.textContent=initial.length?`${initial.length} gợi ý nhanh · Nhập thêm hoặc bấm Tìm kiếm để mở rộng`:'Nhập thêm chữ hoặc bấm Tìm kiếm để tra toàn bộ từ điển.';}
+   else{status.textContent=initial.length?`${initial.length} gợi ý nhanh · Đang mở rộng thêm…`:'Đang tìm trong kho mở rộng…';lookupDelayTimer=setTimeout(()=>{if(token===serial)lookup(q,results,status,token,true,filterBar);},420);}
+  }else if(/^[\p{Script=Han}]+$/u.test(q)&&!B.exact(q)){
+   if(submitted||searchCache.has('exact|'+q))lookup(q,results,status,token,false,filterBar);
+   else lookupDelayTimer=setTimeout(()=>{if(token===serial)lookup(q,results,status,token,false,filterBar);},360);
+  }
  }
  async function semanticMatches(terms,target,status,token,answer='',chips=[],baseEntries=[],aiHost=null){if(!terms.length){status.textContent='Chưa có mục từ đủ chắc chắn; hãy thêm ngữ cảnh.';return;}status.textContent='Đang đối chiếu các từ AI gợi ý với từ điển…';try{const seen=new Set(),seenHanPin=new Set(),matched=[];for(const t of terms){if(token!==serial) return;const rows=await shard(t.han.codePointAt(0)%32),verified=C.reconcileAiTermsWithDictionary([t],rows)[0],entry=rows.find(r=>r[0]===t.han||r[1]===t.han);if(entry&&C.sameReading(t.pinyin,entry[2])){const key=entry.slice(0,3).join('|');if(!seen.has(key)){seen.add(key);seenHanPin.add(entry[0]+'|'+C.reading(entry[2]));const w={han:entry[0],trad:entry[1],pin:entry[2],mean:entry[3].join('; '),meanVi:t.meaning,pinDisplay:C.formatPinyin?C.formatPinyin(entry[2]):entry[2],verification_status:verified.verification_status,explanation:terms.length===1?answer:'',matchType:t.match_type};if(w.meanVi)rememberVi(w,w.meanVi);matched.push({w,score:150,tier:3,hasPinyin:false,hasViMatch:true});}}else if(!entry&&verified?.verification_status==='unverified_ai'){const w={han:verified.han,trad:verified.han,pin:verified.pinyin,mean:verified.meaning,meanVi:verified.meaning,pinDisplay:C.formatPinyin?C.formatPinyin(verified.pinyin):verified.pinyin,verification_status:'unverified_ai',matchType:verified.match_type};if(!seen.has(w.han+'|'+w.pin)){seen.add(w.han+'|'+w.pin);seenHanPin.add(w.han+'|'+C.reading(w.pin));matched.push({w,score:140,tier:2,hasPinyin:false,hasViMatch:true});}}}if(token!==serial)return;const aiCount=matched.length;if(matched.length&&baseEntries.length){for(const be of baseEntries){const rp=be.w.han+'|'+C.reading(be.w.pin);if(!seenHanPin.has(rp)){seenHanPin.add(rp);matched.push(be);}if(matched.length>=32)break;}}if(matched.length)renderOpenWorkspace(target,matched,'',null,40);if(chips?.length){const chipBox=node('div','','dictionary-refinement-chips');chipBox.append(node('small','Thu hẹp ngữ cảnh:','hint'));for(const chip of chips.slice(0,3))chipBox.append(button(chip,()=>{const context=target.parentElement?.querySelector('.dictionary-context');if(context){context.value=chip;context.dispatchEvent(new Event('input'));target.parentElement?.querySelector('.dictionary-actions button:last-child')?.click();}}));(aiHost||target).append(chipBox);}status.textContent=aiCount?`${matched.length} mục từ được đối chiếu`:'AI đã gợi ý cách dịch; chưa có mục từ tương ứng trong kho hiện tại. Xem giải thích và bổ sung ngữ cảnh nếu cần.';}catch(e){if(token===serial)status.textContent='Đã có lời giải AI nhưng chưa tải được mục từ đối chiếu. '+e.message;}}
  async function askAI(w,target,context='',onTerms=null,grounding=null,silentError=false){
