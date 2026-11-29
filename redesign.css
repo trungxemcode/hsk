@@ -6760,48 +6760,23 @@ html body:not(#_rd).studio-enabled #searchPanel #openDictionary .open-dict-tools
   }
 }
 
-/* Section colors for the existing home and practice controls. */
-html body:not(#_rd).studio-enabled #studioHome :is(.feature-hero,.mobile-today-hero){
+/* Use the accent on controls and small icon tiles. */
+html body:not(#_rd).studio-enabled #studioHome.overview-v216 :is(.feature-hero,.mobile-today-hero){
   background-color:var(--home-hero-blue) !important;
-  background-image:linear-gradient(120deg,var(--home-hero-blue),var(--home-hero-teal)) !important;
-  background-size:100% 100% !important;
+  background-image:none !important;
+  animation:none;
 }
-#studioHome .shortcut[data-studio-go="learn"],
-#studioPractice #practiceModePicker{
-  --section-color:var(--section-blue);
-}
-#studioHome .shortcut[data-studio-go="srs"],
-#studioPractice #reviewModePicker{
-  --section-color:var(--section-green);
-}
-#studioHome .shortcut[data-studio-go="quiz"],
-#studioPractice #practiceStudy4Entry{
-  --section-color:var(--section-amber);
-}
-#studioHome .shortcut[data-studio-go="notebook"]{
-  --section-color:var(--section-coral);
-}
-html body:not(#_rd).studio-enabled #studioHome.overview-v216 .shortcut:is([data-studio-go="learn"],[data-studio-go="srs"],[data-studio-go="quiz"],[data-studio-go="notebook"]):not(:is(:active,:focus-visible)),
-html body:not(#_rd).studio-enabled #studioPractice :is(.ps-disclosure,#practiceStudy4Entry):not(:is(:active,:focus-visible)){
-  background:color-mix(in srgb,var(--section-color) 12%,var(--rd-surface)) !important;
-  border-color:color-mix(in srgb,var(--section-color) 33%,var(--rd-surface)) !important;
-}
-html body:not(#_rd).studio-enabled #studioHome.overview-v216 .shortcut:is([data-studio-go="learn"],[data-studio-go="srs"],[data-studio-go="quiz"],[data-studio-go="notebook"]):not(:is(:active,:focus-visible)) .shortcut-icon,
+html body:not(#_rd).studio-enabled #studioHome.overview-v216 .shortcut[data-studio-go]:not(:is(:active,:focus-visible)) .shortcut-icon,
 html body:not(#_rd).studio-enabled #studioPractice :is(.ps-disclosure-summary,#practiceStudy4Entry):not(:is(:active,:focus-visible)) :is(.ps-summary-icon,.ps-icon){
-  background:var(--section-color) !important;
-  color:var(--rd-surface) !important;
+  background:color-mix(in srgb,var(--section-blue) 11%,var(--rd-surface)) !important;
+  color:var(--section-blue) !important;
 }
-html body:not(#_rd).studio-enabled #studioHome.overview-v216 .shortcut:is([data-studio-go="learn"],[data-studio-go="srs"],[data-studio-go="quiz"],[data-studio-go="notebook"]):not(:is(:active,:focus-visible)) .shortcut-icon svg{
+html body:not(#_rd).studio-enabled #studioPractice #reviewModePicker .ps-disclosure-summary:not(:is(:active,:focus-visible)) .ps-summary-icon{
+  background:color-mix(in srgb,var(--section-green) 10%,var(--rd-surface)) !important;
+  color:var(--section-green) !important;
+}
+html body:not(#_rd).studio-enabled #studioHome.overview-v216 .shortcut[data-studio-go]:not(:is(:active,:focus-visible)) .shortcut-icon svg{
   color:inherit !important;
-}
-html body:not(#_rd).studio-enabled #studioHome #homeDailyWord{
-  background:color-mix(in srgb,var(--section-amber) 6%,var(--rd-surface)) !important;
-  border-color:color-mix(in srgb,var(--section-amber) 24%,var(--rd-surface)) !important;
-}
-html body:not(#_rd).studio-enabled #studioHome #homeDailyWord .overview-word-row summary strong,
-html body:not(#_rd).studio-enabled #studioHome #homeDailyWord .overview-word-head h3,
-html[data-theme="dark"] body:not(#_rd).studio-enabled.mobile-ux #studioHome #homeDailyWord .overview-word-head h3{
-  color:var(--section-amber) !important;
 }
 
 /* Give Chinese text its own readable scale and make the two reading levels distinct. */
@@ -6828,5 +6803,5 @@ html[data-theme="dark"] body:not(#_rd).studio-enabled #searchPanel :is(#searchRe
 }
 html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-acc-arrow,
 html[data-theme="dark"] body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-acc-arrow{
-  border-left-color:var(--section-green);
+  border-left-color:var(--section-blue) !important;
 }

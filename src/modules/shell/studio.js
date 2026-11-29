@@ -46,10 +46,11 @@ renderIcons();
  let sidebarAnimTimer=0;
  function setSidebarCollapsed(collapsed,{animate=false}={}){
   const next=Boolean(collapsed);
-  if(animate&&appShell){
+  if(animate)closeActiveFlyout();
+  if(animate&&appShell&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
    clearTimeout(sidebarAnimTimer);
    appShell.classList.add('sidebar-animating');
-   sidebarAnimTimer=setTimeout(()=>appShell.classList.remove('sidebar-animating'),280);
+   sidebarAnimTimer=setTimeout(()=>appShell.classList.remove('sidebar-animating'),250);
   }
   appShell?.classList.toggle('sidebar-collapsed',next);
   if(sidebarToggle){
@@ -96,6 +97,7 @@ renderIcons();
  function closeActiveFlyout(){
   clearTimeout(flyoutCloseTimer);
   if(!activeFlyout)return;
+  activeFlyout.flyout.inert=true;
   activeFlyout.flyout.hidden=true;
   activeFlyout.trigger?.setAttribute('aria-expanded','false');
   activeFlyout=null;
@@ -105,6 +107,7 @@ renderIcons();
   const flyout=document.createElement('div');
   flyout.className='nav-flyout '+extraClass;
   flyout.hidden=true;
+  flyout.inert=true;
   const head=document.createElement('div');
   head.className='nav-flyout-head';
   head.textContent=group.querySelector('summary>span')?.textContent?.trim()||'';
@@ -125,9 +128,11 @@ renderIcons();
   const openNow=()=>{
    if(canOpen&&!canOpen())return;
    clearTimeout(flyoutCloseTimer);
-   if(activeFlyout&&activeFlyout.flyout!==flyout)closeActiveFlyout();
-   if(flyout.hidden)openedAt=Date.now();
+   if(activeFlyout?.flyout===flyout)return;
+   if(activeFlyout)closeActiveFlyout();
+   openedAt=Date.now();
    flyout.hidden=false;
+   flyout.inert=false;
    place();
    trigger?.setAttribute('aria-expanded','true');
    activeFlyout={flyout,trigger};

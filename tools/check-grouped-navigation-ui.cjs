@@ -53,6 +53,38 @@ const {chromium}=require('playwright'),fs=require('node:fs'),http=require('node:
  await sidebarToggle.click();
  assert.equal(await sidebarToggle.getAttribute('aria-expanded'),'true');
  await page.waitForFunction(()=>Math.round(document.querySelector('aside.sidebar').getBoundingClientRect().width)>=220);
+ await page.waitForFunction(()=>!document.querySelector('.app-shell').classList.contains('sidebar-animating'));
+ const motion=await page.evaluate(async()=>{
+  const toggle=document.querySelector('#sidebarToggle'),sidebar=document.querySelector('aside.sidebar');
+  const full=sidebar.getBoundingClientRect().width;
+  toggle.click();
+  const resize=sidebar.getAnimations().find(animation=>animation.transitionProperty==='width');
+  if(!resize)return {full};
+  resize.pause();
+  resize.currentTime=100;
+  const middle=sidebar.getBoundingClientRect().width;
+  toggle.click();
+  const reverse=sidebar.getAnimations().find(animation=>animation.transitionProperty==='width');
+  if(reverse)await Promise.allSettled([reverse.finished]);
+
+  const trigger=document.querySelector('.side-nav summary'),flyout=document.querySelector('.nav-flyout-side');
+  trigger.click();
+  const open=flyout.getAnimations().some(animation=>animation.transitionProperty==='translate');
+  await Promise.allSettled(flyout.getAnimations().map(animation=>animation.finished));
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+  const close=flyout.getAnimations().some(animation=>animation.transitionProperty==='translate');
+  const closingInert=flyout.inert;
+  await Promise.allSettled(flyout.getAnimations().map(animation=>animation.finished));
+  return {full,middle,reverse:Boolean(reverse),final:sidebar.getBoundingClientRect().width,open,close,closingInert,hidden:getComputedStyle(flyout).display==='none'};
+ });
+ assert.ok(motion.middle>60&&motion.middle<motion.full,'sidebar passes through an intermediate width');
+ assert.ok(motion.reverse&&motion.final===motion.full,'reversing mid-transition returns to full width');
+ assert.ok(motion.open&&motion.close&&motion.closingInert&&motion.hidden,'side menu transitions both ways and blocks interaction while closing '+JSON.stringify(motion));
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await sidebarToggle.evaluate(toggle=>toggle.click());
+ assert.equal(await sidebar.evaluate(node=>node.getBoundingClientRect().width),60,'reduced motion collapses immediately');
+ await sidebarToggle.evaluate(toggle=>toggle.click());
+ await page.emulateMedia({reducedMotion:'no-preference'});
  }else assert(await page.locator('#menuBtn').isVisible());
  await require('./profile-account-fixture.cjs')(page,width);await page.close();}console.log('PASS grouped navigation: four groups, combined practice and exam, direct routes, keyboard');}finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
