@@ -6509,10 +6509,10 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   gap:8px !important;
   padding:4px 2px 6px !important;
   margin:0 0 6px !important;
-  background:transparent !important;
+  background:var(--palette-clear) !important;
   border:none !important;
   box-shadow:none !important;
-  border-radius:0 !important;
+  border-radius:var(--radius-none) !important;
 }
 html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-candidate-strip::-webkit-scrollbar{
   display:none;
@@ -6524,7 +6524,7 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   gap:6px !important;
   padding:7px 14px !important;
   min-height:36px !important;
-  border-radius:999px !important;
+  border-radius:var(--radius-pill) !important;
   border:1px solid var(--rd-line) !important;
   background:var(--rd-surface) !important;
   color:var(--rd-ink) !important;
@@ -6534,11 +6534,11 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
 html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-candidate-strip .search-master-item.is-active{
   background:var(--rd-brand) !important;
   border-color:var(--rd-brand) !important;
-  color:#fff !important;
-  box-shadow:0 2px 8px rgba(79,70,229,.22);
+  color:var(--palette-white) !important;
+  box-shadow:var(--rd-shadow-xs);
 }
 html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-candidate-strip .search-master-item.is-active :is(.search-master-han,.search-master-pin){
-  color:#fff !important;
+  color:var(--palette-white) !important;
 }
 html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-candidate-strip .search-master-han{
   font-size:15px !important;
@@ -6559,7 +6559,7 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   padding:5px 12px !important;
   min-height:32px !important;
   font-size:12.5px !important;
-  border-radius:999px !important;
+  border-radius:var(--radius-pill) !important;
 }
 html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .result-grid.has-master-detail,
 html body:not(#_rd).studio-enabled #searchPanel #searchResults.has-master-detail{
@@ -6575,13 +6575,13 @@ html body:not(#_rd).studio-enabled #searchPanel #searchResults.has-master-detail
     padding:0 0 6px !important;
     margin:0 0 6px !important;
     border-bottom:1px solid var(--rd-line) !important;
-    background:transparent !important;
+    background:var(--palette-clear) !important;
   }
   html body:not(#_rd).studio-enabled #searchPanel > .studio-search-tabs button{
-    min-height:36px !important;
+    min-height:44px !important;
     padding:6px 10px !important;
     font-size:13.5px !important;
-    border-radius:10px !important;
+    border-radius:var(--radius-btn) !important;
   }
   html body:not(#_rd).studio-enabled #searchPanel > .dictionary-modes{
     margin:0 0 6px !important;
@@ -6628,7 +6628,7 @@ html[data-theme="dark"] body:not(#_rd).studio-enabled #searchPanel :is(#searchRe
 html[data-theme="dark"] body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-candidate-strip .search-master-item.is-active{
   background:var(--rd-brand) !important;
   border-color:var(--rd-brand) !important;
-  color:#fff !important;
+  color:var(--palette-white) !important;
 }
 
 
