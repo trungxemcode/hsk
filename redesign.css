@@ -6916,3 +6916,11 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   }
 }
 
+
+
+@media (min-width:361px) and (max-width:720px) {
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #mobileDock .bottom-nav button.active {
+    padding-left:6px !important;
+    padding-right:6px !important;
+  }
+}
