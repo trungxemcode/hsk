@@ -1,6 +1,7 @@
 {
   "request": "Compact the padded, draggable candidate strip, entry header, definition/example blocks, and the notebook/SRS action icons inside #searchPanel on desktop and mobile. Both HSK and general lookup results are in scope.",
   "excludedRoutes": [
+    "lessons",
     "search"
   ],
   "dataStableRoutes": [
