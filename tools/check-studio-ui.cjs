@@ -101,7 +101,9 @@ const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:
    assert.ok(await page.locator('#studioTargetLevel').evaluate(el=>el.clientWidth>200));
    await page.screenshot({path:'/tmp/studio-account-'+width+'.png',fullPage:true});
    await page.locator('#menuBtn').click();
-   assert.equal(await page.locator('#drawer .drawer-route-nav > .drawer-group').count(),5);
+   const drawerGroups=page.locator('#drawer .drawer-route-nav > .drawer-group');
+   assert.equal(await drawerGroups.count(),4,'mobile route drawer mirrors the four PC navigation groups');
+   assert.deepEqual(await drawerGroups.locator(':scope > summary').allTextContents(),['Học tập HSK','Ôn luyện & Thi HSK','Giải trí','Công cụ'],'mobile route groups preserve the PC navigation structure');
    const summaries=page.locator('#drawer .drawer-route-nav > details > summary:visible, #drawer .drawer-body > details > summary:visible');assert.equal(await summaries.count(),5);
    for(const summary of await summaries.all()){
     if(await summary.locator('..').getAttribute('open')!==null)await summary.click();
