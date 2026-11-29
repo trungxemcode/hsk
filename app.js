@@ -446,7 +446,7 @@ function collectWordExamples(w){
   candidates.sort((a,b)=>Math.abs(a.cn.length-16)-Math.abs(b.cn.length-16));
   for(const c of candidates.slice(0,Math.max(0,12-out.length)))add(c,true);
  }
- return out.slice(0,12);
+ return out;
 }
 function groupedSearchSenses(w){
  const uRows=typeof usageFactsData!=='undefined'?usageFactsData.words?.[w.han]?.variants||[]:[];
