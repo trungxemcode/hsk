@@ -6396,7 +6396,7 @@ html[data-theme="dark"] body:not(#_rd).studio-enabled #searchPanel :is(#searchRe
   background:var(--rd-surface-soft) !important;
   color:var(--rd-muted) !important;
 }
-html[data-theme="dark"] body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-candidate-strip,
+html[data-theme="dark"] body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-candidate-frame,
 html[data-theme="dark"] body:not(#_rd).studio-enabled #searchPanel #searchResults details.result-card.search-hanzii-card > summary.search-hero-summary,
 html[data-theme="dark"] body:not(#_rd).studio-enabled #searchPanel #openDictionary .open-hanzii-active > .search-hero-summary,
 html[data-theme="dark"] body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-hero-meta,
@@ -6502,26 +6502,37 @@ html body:not(#_rd).studio-enabled #searchPanel #openDictionary > .open-dict-bar
 html body:not(#_rd).studio-enabled #searchPanel #openDictionary > .dictionary-ai-panel:empty{
   display:none;
 }
-html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-candidate-strip{
-  display:flex !important;
-  flex-wrap:nowrap !important;
-  align-items:center;
-  gap:4px;
-  padding:4px 6px;
-  margin:0;
-  max-width:100%;
-  box-sizing:border-box;
-  overflow-x:auto !important;
-  scrollbar-width:thin;
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-candidate-frame{
+  min-width:0;
+  padding:6px 8px;
   border:1px solid var(--rd-line);
   border-bottom-color:var(--rd-line-soft);
   border-radius:var(--radius-card) var(--radius-card) 0 0;
   background:var(--rd-surface);
 }
-html body:not(#_rd).studio-enabled #searchPanel #searchResults .search-candidate-strip + .search-cards-col details.search-hanzii-card > summary.search-hero-summary,
-html body:not(#_rd).studio-enabled #searchPanel #openDictionary .search-candidate-strip + .open-hanzii-host .open-hanzii-active > .search-hero-summary{
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-candidate-strip{
+  display:flex !important;
+  flex-wrap:nowrap !important;
+  align-items:center;
+  gap:4px;
+  padding:1px 2px;
+  scroll-padding-inline:2px;
+  margin:0;
+  max-width:100%;
+  box-sizing:border-box;
+  overflow-x:auto !important;
+  scrollbar-width:thin;
+  user-select:none;
+  -webkit-user-select:none;
+}
+html body:not(#_rd).studio-enabled #searchPanel #searchResults .search-candidate-frame + .search-cards-col details.search-hanzii-card > summary.search-hero-summary,
+html body:not(#_rd).studio-enabled #searchPanel #openDictionary .search-candidate-frame + .open-hanzii-host .open-hanzii-active > .search-hero-summary{
   border-radius:0 !important;
   border-top:0 !important;
+}
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-candidate-strip.is-dragging,
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-candidate-strip.is-dragging .search-master-item{
+  cursor:grabbing;
 }
 html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-candidate-strip .search-master-item{
   flex:0 0 auto !important;

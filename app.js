@@ -976,11 +976,55 @@ function searchHeroControls(w,getNotebookWord){
  }
  return controls;
 }
+function wrapSearchCandidateStrip(strip){
+ const frame=document.createElement('div');
+ frame.className='search-candidate-frame';
+ frame.append(strip);
+ let drag=null;
+ let suppressClick=false;
+
+ strip.addEventListener('pointerdown',event=>{
+  suppressClick=false;
+  if(event.pointerType!=='mouse'||event.button!==0)return;
+  if(strip.scrollWidth<=strip.clientWidth)return;
+  drag={id:event.pointerId,x:event.clientX,scrollLeft:strip.scrollLeft,started:false};
+ });
+ strip.addEventListener('pointermove',event=>{
+  if(!drag||event.pointerId!==drag.id)return;
+  const distance=event.clientX-drag.x;
+  if(!drag.started){
+   if(Math.abs(distance)<6)return;
+   drag.started=true;
+   strip.setPointerCapture(event.pointerId);
+   strip.classList.add('is-dragging');
+  }
+  strip.scrollLeft=drag.scrollLeft-distance;
+ });
+ function finishDrag(event){
+  if(!drag||event.pointerId!==drag.id)return;
+  suppressClick=drag.started;
+  drag=null;
+  strip.classList.remove('is-dragging');
+ }
+ strip.addEventListener('pointerup',finishDrag);
+ strip.addEventListener('pointercancel',finishDrag);
+ strip.addEventListener('lostpointercapture',finishDrag);
+ strip.addEventListener('pointerleave',event=>{
+  if(drag&&!drag.started)finishDrag(event);
+ });
+ strip.addEventListener('click',event=>{
+  if(!suppressClick||event.detail===0)return;
+  suppressClick=false;
+  event.preventDefault();
+  event.stopPropagation();
+ },true);
+ return frame;
+}
 function revealSearchCandidate(item){
  const strip=item.parentElement;
  const bounds=strip.getBoundingClientRect();
  const option=item.getBoundingClientRect();
- const inset=6;
+ const inset=2;
  if(option.left<bounds.left+inset)strip.scrollLeft+=option.left-bounds.left-inset;
  else if(option.right>bounds.right-inset)strip.scrollLeft+=Math.min(option.right-bounds.right+inset,option.left-bounds.left-inset);
 }
@@ -1175,7 +1219,7 @@ function renderSearch() {
   cards.push(card);
   cardsCol.append(card);
  });
- if(candidateStrip)mainCol.append(candidateStrip);
+ if(candidateStrip)mainCol.append(wrapSearchCandidateStrip(candidateStrip));
  mainCol.append(cardsCol);
  $('searchResults').append(mainCol,charPanel);
  if(submitted){

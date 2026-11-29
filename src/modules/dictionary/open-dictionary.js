@@ -393,7 +393,7 @@
    renderWordRecord(w,records,query);
   });
 
-  mainCol.append(strip,activeHost,records);
+  mainCol.append(wrapSearchCandidateStrip(strip),activeHost,records);
   if(shown<view.length&&onMore){
    const moreBtn=button('Xem thêm kết quả',onMore);moreBtn.className='open-dict-more-btn';mainCol.append(moreBtn);
   }

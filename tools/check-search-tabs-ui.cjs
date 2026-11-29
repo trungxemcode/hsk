@@ -85,6 +85,25 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
     await page.evaluate(()=>window.HSKStudio.navigate('translator'));
     await check('translator');
    }
+   if(width===1440){
+    await page.evaluate(()=>{window.HSKStudio.navigate('search');window.HSKDictionaryBridge.setScope('general');});
+    await page.locator('#searchInput').fill('学');
+    await page.locator('#searchInput').press('Enter');
+    const strip=page.locator('#openDictionary .result-grid[data-complete="true"] .search-candidate-strip');
+    const chosen=strip.locator('[aria-selected="true"]');
+    const initial=await chosen.getAttribute('aria-label');
+    await strip.scrollIntoViewIfNeeded();
+    const {x,y,height}=await strip.boundingBox();
+    await page.mouse.move(x+150,y+height/3);
+    await page.mouse.down();
+    await page.mouse.move(x+45,y+height/3,{steps:8});
+    await page.mouse.up();
+    assert(await strip.evaluate(el=>el.scrollLeft>50),'mouse drag scrolls results horizontally');
+    assert.equal(await chosen.getAttribute('aria-label'),initial,'drag does not select another word');
+    const next=strip.locator('.search-master-item').nth(1);
+    await next.click();
+    assert.equal(await next.getAttribute('aria-selected'),'true','click still selects a word after dragging');
+   }
    assert.deepEqual(errors,[], 'no page script errors');
    console.log('PASS search subtabs '+width+'px both themes and navigation');
    await page.close();
