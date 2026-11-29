@@ -657,6 +657,7 @@ function matchExamplesToPosSenses(sensesList,examples){
 function makeExampleCardNode(ex,targetHan){
  const exCard=document.createElement('div');exCard.className='search-example-item';
  const exContent=document.createElement('div');exContent.className='search-example-content';
+ const exHead=document.createElement('div');exHead.className='search-example-head';
  const exCn=document.createElement('p');exCn.className='search-example-cn';
  const cnStr=String(ex.cn||''),hanStr=String(targetHan||'').trim();
  if(hanStr&&cnStr.includes(hanStr)){
@@ -671,7 +672,10 @@ function makeExampleCardNode(ex,targetHan){
  }else{
   exCn.textContent=cnStr;
  }
- exContent.append(exCn);
+ exHead.append(exCn);
+ const exSpeech=window.HSKSpeech?.button(cnStr,'Nghe câu ví dụ');
+ if(exSpeech)exHead.append(exSpeech);
+ exContent.append(exHead);
  if(ex.pin){
   const p=pinyinLine(window.HSKOpenDictionaryCore?.formatPinyin?window.HSKOpenDictionaryCore.formatPinyin(ex.pin):ex.pin);
   exContent.append(p);
@@ -679,7 +683,6 @@ function makeExampleCardNode(ex,targetHan){
  const exVi=document.createElement('p');exVi.className='search-example-vi';exVi.textContent=ex.vi||'';
  exContent.append(exVi);
  exCard.append(exContent);
- const exSpeech=window.HSKSpeech?.button(cnStr,'Nghe câu ví dụ');if(exSpeech)exCard.append(exSpeech);
  return exCard;
 }
 function renderPosAccordions(accStack,w,detailsObj=null,opts={}){
@@ -951,6 +954,14 @@ function buildRelationAccordion(w,title,list,cls){
  body.append(grid,detail);acc.append(body);
  return acc;
 }
+function revealSearchCandidate(item){
+ const strip=item.parentElement;
+ const bounds=strip.getBoundingClientRect();
+ const option=item.getBoundingClientRect();
+ const inset=6;
+ if(option.left<bounds.left+inset)strip.scrollLeft+=option.left-bounds.left-inset;
+ else if(option.right>bounds.right-inset)strip.scrollLeft+=Math.min(option.right-bounds.right+inset,option.left-bounds.left-inset);
+}
 function renderSearch() {
  clearTimeout(searchCharTimer);
  const general=searchScope==='general';$('searchResults').hidden=general;$('searchSummary').hidden=general;
@@ -1031,7 +1042,8 @@ function renderSearch() {
   if(!w.isExtended)leftMeta.append(makeMasteryTools(w));
 
   const actions=document.createElement('div');actions.className='search-detail-actions';
-  const speech=window.HSKSpeech?.button(w.han,'Nghe phát âm '+w.han);if(speech)actions.append(speech);
+  const speech=window.HSKSpeech?.button(w.han,'Nghe phát âm '+w.han);
+  if(speech){speech.classList.add('search-hero-speech');body.append(speech);}
   if(!w.isExtended){
    const open=document.createElement('button');open.type='button';open.textContent='Mở thẻ HSK';open.onclick=()=>{if(rawQuery)R?.record(rawQuery,w);if(activeLevel!=='all'&&String(w.hsk)!==activeLevel)document.querySelector('[data-filter="'+w.hsk+'"]').click();$('masteryFilter').value='all';rebuildDeck(w);switchMode('learn');$('flashcard').focus();};actions.append(open);
   }
@@ -1105,7 +1117,11 @@ function renderSearch() {
    const mHan=document.createElement('strong');mHan.className='search-master-han';mHan.textContent=w.han;
    const mPin=document.createElement('span');mPin.className='search-master-pin';mPin.textContent=formattedPin;
    item.append(mHan,mPin);
-   item.onclick=()=>selectIndex(idx,true);
+   if(formattedPin)item.setAttribute('aria-label',w.han+' '+formattedPin);
+   item.onclick=()=>{
+    selectIndex(idx,true);
+    revealSearchCandidate(item);
+   };
    masterItems.push(item);candidateStrip.append(item);
   }
   const card=document.createElement('details');card.className='result-card dictionary-row search-hanzii-card'+(w.isExtended?' is-extended-result':'')+(idx===0?' is-selected':'');

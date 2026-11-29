@@ -1,7 +1,6 @@
 {
-  "request": "Compact Hanzii-style dictionary layout inside #searchPanel on mobile and desktop: move #openDictionary results above the AI toolbar, make the candidate strip horizontally scrollable, and tighten mobile search header spacing. Only this search page may change; all other routes and shared navigation remain protected.",
+  "request": "Compact the candidate strip, entry header, and definition/example blocks inside #searchPanel on desktop and mobile. Both HSK and general lookup results are in scope.",
   "excludedRoutes": [
-    "lessons",
     "search"
   ],
   "dataStableRoutes": [

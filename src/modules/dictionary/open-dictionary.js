@@ -209,7 +209,8 @@
   const body=node('div','','search-detail-body');
   const toolbar=node('div','','search-detail-toolbar search-hero-meta'),leftMeta=node('div','','search-detail-left'),actions=node('div','','search-detail-actions');
   leftMeta.append(node('span','Cấp độ:','search-level-label'),node('span',level?'HSK '+level:'Từ mở rộng','hsk-tag search-row-badge'+(level?'':' is-extended')));
-  const speech=window.HSKSpeech?.button(w.han,'Nghe phát âm '+w.han);if(speech)actions.append(speech);
+  const speech=window.HSKSpeech?.button(w.han,'Nghe phát âm '+w.han);
+  if(speech){speech.classList.add('search-hero-speech');body.append(speech);}
   if(w.native||level){actions.append(button('Mở thẻ HSK',()=>{recordHit(query,w);B.open(w.han,w.pin);}));}
   const notebook=window.HSKNotebook?.button(()=>({...w,mean:vi(w),pin:pinText}));if(notebook)actions.append(notebook);
   if(!level){
@@ -360,8 +361,14 @@
    const pill=node('button','','search-master-item');pill.type='button';pill.setAttribute('role','tab');
    pill.append(node('span',w.han,'search-master-han'));
    const pillPin=fmtPin(w.pinDisplay||w.pin);
-   if(pillPin)pill.append(node('span',pillPin,'search-master-pin'));
-   pill.onclick=()=>selectAt(idx,true);
+   if(pillPin){
+    pill.append(node('span',pillPin,'search-master-pin'));
+    pill.setAttribute('aria-label',w.han+' '+pillPin);
+   }
+   pill.onclick=()=>{
+    selectAt(idx,true);
+    revealSearchCandidate(pill);
+   };
    pills.push(pill);strip.append(pill);
    renderWordRecord(w,records,query);
   });
@@ -372,6 +379,7 @@
   }
   target.append(mainCol,charPanel);
   selectAt(activeIdx,false);
+  if(activeIdx>0)revealSearchCandidate(pills[activeIdx]);
   scheduleVi();
  }
  async function lookup(q,target,status,token,general=false,filterBar=null){lookupStatus=status;status.textContent='Đang tra phần dữ liệu liên quan…';target.dataset.complete='false';
