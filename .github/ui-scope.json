@@ -1,8 +1,6 @@
 {
-  "request": "Increase Chinese type size in the lookup result header, candidate strip, and examples on PC and mobile. Larger text can change line wrapping. Make the five mobile dock buttons commit the destination without a workspace-wide fade or duplicated synchronous refresh. Preserve dock and page layouts outside Search.",
-  "excludedRoutes": [
-    "search"
-  ],
+  "request": "Áp dụng iOS Mobile Polish cho toàn bộ giao diện mobile đến 720px; giữ nguyên toàn bộ route trên desktop, giữ nguyên giao diện Music/Music Play trên mobile và giữ nguyên mini-rail landscape.",
+  "excludedRoutes": [],
   "dataStableRoutes": [
     "home",
     "learn",
@@ -53,5 +51,10 @@
   },
   "sharedContentOverrides": {
     "SMALL.studio-filter-count": "textContent"
-  }
+  },
+  "mobileOnly": true,
+  "mobileUnchangedRoutes": [
+    "music",
+    "music-play"
+  ]
 }

@@ -159,6 +159,29 @@ function serve(root){
     assert.ok(routeIsOpen(route,state),'Route did not open '+route+': '+JSON.stringify(state));
     if((config.newRoutes||[]).includes(route))assert.equal(await page.locator('[data-studio-hub-panel="'+route+'"]').isVisible(),true,'New route panel must be visible: '+route);
    }
+   const mobilePresentation=width===390?await page.evaluate(()=>{
+    const body=document.body,root=getComputedStyle(document.documentElement),header=document.getElementById('studioHeader'),dock=document.getElementById('mobileDock');
+    return {
+     mobileUX:body.classList.contains('mobile-ux'),
+     iosCanvas:root.getPropertyValue('--ios-canvas').trim(),
+     bodyBackground:getComputedStyle(body).backgroundColor,
+     bodyFont:getComputedStyle(body).fontFamily,
+     headerBlur:header?getComputedStyle(header).backdropFilter:'',
+     dockBlur:dock?getComputedStyle(dock).backdropFilter:'',
+     metaThemeColor:document.querySelector('meta[name="theme-color"]')?.content||''
+    };
+   }):null;
+   if(config.mobileOnly===true&&width===390&&!(config.mobileUnchangedRoutes||[]).includes(route)){
+    const canvas=theme==='dark'?'#000000':'#f2f2f7';
+    const background=theme==='dark'?'rgb(0, 0, 0)':'rgb(242, 242, 247)';
+    assert.equal(mobilePresentation.mobileUX,true,'iOS mobile scope must use the mobile shell: '+route);
+    assert.equal(mobilePresentation.iosCanvas,canvas,'Wrong iOS canvas token: '+route);
+    assert.equal(mobilePresentation.bodyBackground,background,'Wrong mobile canvas paint: '+route);
+    assert.ok(mobilePresentation.bodyFont.startsWith('-apple-system'),'Native iOS typography missing: '+route);
+    assert.ok(mobilePresentation.headerBlur.includes('20px'),'Translucent iOS topbar missing: '+route);
+    assert.ok(mobilePresentation.dockBlur.includes('22px'),'Translucent iOS tab bar missing: '+route);
+    assert.equal(mobilePresentation.metaThemeColor,canvas,'Browser chrome must match the mobile canvas: '+route);
+   }
    if(config.sharedSidebarOnly||config.sharedNavigationOnly)await page.addStyleTag({content:'.sidebar{visibility:hidden!important}'});
    // The shortened quick menu shares available header width with the route title.
    // Keep the title's text, styles and box in the comparison at the existing minimum width.
@@ -184,12 +207,24 @@ function serve(root){
     await page.waitForTimeout(50);
     const file=prefix+'-'+i+'.png';await page.screenshot({path:file,fullPage:true,animations:'disabled'});images.push(file);
    }
-   return {title,geometry,images,contentTextFixture};
+   return {title,geometry,images,contentTextFixture,mobilePresentation};
   }finally{await page.close();}
  }
  try{
   for(const {width,theme} of selectedScenarios)for(const route of protectedRoutes){
    const key=route+'-'+width+'-'+theme;
+   const mobileScoped=config.mobileOnly===true&&width===390&&!(config.mobileUnchangedRoutes||[]).includes(route);
+   if(mobileScoped){
+    // The owner-declared iOS refresh is intentionally mobile-wide. Capture and
+    // assert the new mobile design on every route; keep desktop and named
+    // unchanged routes under strict before/after pixel and geometry comparison.
+    const b=await capture(headServer,route,width,theme,path.join(out,key+'-after'));
+    const result={key,title:b.title,mobileScope:true,baselineCompared:false,headCaptured:true,geometryElements:b.geometry.length,screenshotCount:b.images.length,mobilePresentation:b.mobilePresentation,pass:b.geometry.length>0&&b.images.length>0};
+    if(!result.pass)failures++;
+    report.results.push(result);save();
+    console.log((result.pass?'PASS ':'FAIL ')+key+' declared mobile-only scope captured='+result.screenshotCount);
+    continue;
+   }
    if((config.newRoutes||[]).includes(route)){
     // The baseline has no such page: verify the NEW page actually opens and
     // captures; do not pretend that its pixels were compared against a baseline.
@@ -242,6 +277,6 @@ function serve(root){
    result.captureAttempts=attempt;
    if(!result.pass)failures++;report.results.push(result);save();console.log((result.pass?'PASS ':'FAIL ')+key+' pixels='+result.changedPixels+' geometry='+result.geometryEqual);
   }
-  report.result=failures?'FAIL: '+failures+' outside-scope states changed':approval?'PASS: owner-approved global UI unchanged on all protected states':'PASS: protected entry-page states unchanged';save();assert.equal(failures,0,report.result);
+  report.result=failures?'FAIL: '+failures+' outside-scope states changed':config.mobileOnly===true&&report.selectedScenarios[0]?.width===390?'PASS: declared mobile-only iOS refresh captured; unchanged mobile routes compared':approval?'PASS: owner-approved global UI unchanged on all protected states':'PASS: protected entry-page states unchanged';save();assert.equal(failures,0,report.result);
  }finally{await browser.close();for(const {server} of servers)server.close();if(approvedBefore)execFileSync('git',['-C',after,'worktree','remove','--force',approvedBefore]);}
 })().catch(e=>{report.error=e.stack;save();console.error(e);process.exitCode=1;});

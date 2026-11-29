@@ -35,13 +35,30 @@ function verifyVisual(reports,base,head,changed,config,approval=null){
   for(let i=0;i<r.results.length;i++){
     const result=r.results[i],route=routes[i];
     assert.equal(result.pass,true);
-    if((config.newRoutes||[]).includes(route)){
+    const mobileScoped=config.mobileOnly===true&&width===390&&!(config.mobileUnchangedRoutes||[]).includes(route);
+    if(mobileScoped){
+      assert.equal(result.mobileScope,true,'Declared mobile routes must be explicitly labelled as in-scope');
+      assert.equal(result.baselineCompared,false,'Do not claim a baseline comparison for an intentional mobile redesign');
+      assert.equal(result.headCaptured,true,'Every in-scope mobile route must be captured');
+      assert.ok(result.geometryElements>0,'In-scope mobile route missing DOM geometry');
+      assert.ok(result.screenshotCount>0,'In-scope mobile route missing screenshot');
+      const p=result.mobilePresentation,canvas=theme==='dark'?'#000000':'#f2f2f7';
+      assert.ok(p&&typeof p==='object','Mobile presentation evidence missing');
+      assert.equal(p.mobileUX,true);
+      assert.equal(p.iosCanvas,canvas);
+      assert.equal(p.bodyBackground,theme==='dark'?'rgb(0, 0, 0)':'rgb(242, 242, 247)');
+      assert.ok(typeof p.bodyFont==='string'&&p.bodyFont.startsWith('-apple-system'));
+      assert.ok(typeof p.headerBlur==='string'&&p.headerBlur.includes('20px'));
+      assert.ok(typeof p.dockBlur==='string'&&p.dockBlur.includes('22px'));
+      assert.equal(p.metaThemeColor,canvas);
+    }else if((config.newRoutes||[]).includes(route)){
       assert.equal(result.newRoute,true,'New page must be explicitly labelled as head-only');
       assert.equal(result.baselineAvailable,false,'New page must not pretend to have a baseline');
       assert.equal(result.headCaptured,true,'New page must be captured in the PR head');
       assert.ok(result.geometryElements>0,'New page missing DOM geometry');
       assert.ok(result.screenshotCount>0,'New page missing screenshot');
     }else{
+      assert.equal(result.mobileScope,undefined,'Only declared mobile routes may skip before/after comparison');
       assert.equal(result.newRoute,undefined,'Existing protected page cannot use head-only verification');
       assert.equal(result.geometryEqual,true);
       assert.equal(result.imageCountEqual,true);
@@ -58,7 +75,8 @@ function verifyVisual(reports,base,head,changed,config,approval=null){
     }
     count++;
   }
-  assert.equal(r.result,needsVisualComparison(changed)?approval?'PASS: owner-approved global UI unchanged on all protected states':'PASS: protected entry-page states unchanged':'Not applicable: no app or visual-guard changes');
+  const expectedResult=!needsVisualComparison(changed)?'Not applicable: no app or visual-guard changes':config.mobileOnly===true&&width===390?'PASS: declared mobile-only iOS refresh captured; unchanged mobile routes compared':approval?'PASS: owner-approved global UI unchanged on all protected states':'PASS: protected entry-page states unchanged';
+  assert.equal(r.result,expectedResult);
  }
  return count;
 }

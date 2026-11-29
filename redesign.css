@@ -6765,3 +6765,162 @@ html body:not(#_rd).studio-enabled #searchPanel #openDictionary .open-dict-tools
 html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) :is(.search-hero-head .dictionary-row-han,.search-example-cn,.search-candidate-strip .search-master-han){
   font-family:"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif !important;
 }
+
+/* ============================================================================
+   iOS MOBILE POLISH (Phase 1)
+   Strictly scoped to mobile-ux <=720px (or coarse landscape <=500px).
+   Desktop layout and music hub palette remain untouched.
+   ========================================================================= */
+@media (max-width:720px), (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  /* 1. Native iOS typography, overscroll lock & anti-web-selection feel */
+  html:has(body.mobile-ux){
+    overscroll-behavior-y:none;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]){
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","HSK Sans","PingFang SC","Hiragino Sans GB",sans-serif !important;
+    background:var(--ios-canvas) !important;
+    background-image:none !important;
+    overscroll-behavior-y:none;
+    -webkit-tap-highlight-color:var(--palette-clear);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux main.workspace{
+    -webkit-overflow-scrolling:touch;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux :is(button,summary,.topbar,.mobile-dock,.shortcut,.hub-card,.plan-task,.mobile-today-hero,.mobile-profile-summary article){
+    -webkit-user-select:none;
+    user-select:none;
+    -webkit-touch-callout:none;
+    -webkit-tap-highlight-color:var(--palette-clear);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux :is(input,textarea,select,[contenteditable="true"]){
+    -webkit-user-select:text;
+    user-select:text;
+  }
+
+  /* 2. iOS Spring press feedback on interactive surfaces */
+  @media (prefers-reduced-motion:no-preference){
+    html body:not(#_rd).studio-enabled.mobile-ux :is(.shortcut,.hub-card,.plan-task button,.mobile-today-hero button,.mobile-dock .bottom-nav button,.topbar-actions > button,#menuBtn){
+      transition:transform 130ms cubic-bezier(.22,1,.36,1),opacity 130ms ease,background-color 150ms ease,color 150ms ease;
+    }
+    html body:not(#_rd).studio-enabled.mobile-ux :is(.shortcut,.hub-card,.mobile-today-hero button,.mobile-dock .bottom-nav button):active:not(:disabled){
+      transform:scale(.97);
+      opacity:.86;
+    }
+    html body:not(#_rd).studio-enabled.mobile-ux :is(.topbar-actions > button,#menuBtn):active:not(:disabled){
+      transform:scale(.93);
+      opacity:.8;
+    }
+  }
+
+  /* 3. iOS Inset Grouped cards & surfaces (clean hairline, subtle elevation) */
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]) :is(.panel-box,.activity-panel,.hub-panel,.side-card,.tool-card,.clean-home-search,.mobile-account-settings,.mobile-account-group,.mobile-error-card,.mobile-profile-summary article,.lesson-mastery,.shortcut,.hub-card,.plan-task,.clean-disclosure,#studioHome #homeDailyWord,#studioHome .overview-search,#studioHome .overview-custom-lesson){
+    background:var(--ios-surface);
+    border:0.5px solid var(--ios-hairline);
+    border-radius:var(--ios-radius-card);
+    box-shadow:var(--ios-shadow-card);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]) #planToday{
+    background:var(--palette-clear);
+    border:0;
+    box-shadow:none;
+  }
+
+  /* 4. iOS Translucent Navigation Bar */
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]) #studioHeader{
+    background:var(--ios-nav-bg) !important;
+    backdrop-filter:saturate(180%) blur(20px) !important;
+    -webkit-backdrop-filter:saturate(180%) blur(20px) !important;
+    border-bottom:0.5px solid var(--ios-hairline) !important;
+    padding-top:env(safe-area-inset-top,0px) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux #studioHeader #activeTitle{
+    font-weight:600 !important;
+    letter-spacing:-.022em !important;
+  }
+
+  /* 5. iOS Translucent Tab Bar (portrait bottom dock only; keep landscape mini-rail intact) */
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]) #mobileDock{
+    background:var(--ios-dock-bg) !important;
+    backdrop-filter:saturate(180%) blur(22px) !important;
+    -webkit-backdrop-filter:saturate(180%) blur(22px) !important;
+    border-top:0.5px solid var(--ios-hairline) !important;
+    box-shadow:none !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #mobileDock .bottom-nav{
+    padding:6px 8px 6px !important;
+    gap:4px !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #mobileDock .bottom-nav button{
+    min-height:49px !important;
+    /* Use the full tab width: the five destinations are narrowest at 320px. */
+    padding:6px 0 5px !important;
+    gap:3px !important;
+    border-radius:var(--ios-radius-dock-pill) !important;
+    background-clip:border-box !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #mobileDock .bottom-nav button svg{
+    width:22px;
+    height:22px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #mobileDock .mobile-dock-label{
+    /* Keep labels on one line at normal size, but allow wrapping when text scales. */
+    font-size:10.5px;
+    line-height:1.15 !important;
+    letter-spacing:-.01em;
+    display:block;
+    width:100%;
+    max-width:100%;
+    box-sizing:border-box;
+    text-align:center;
+    white-space:normal !important;
+    overflow-wrap:anywhere;
+    word-break:normal;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #mobileDock .bottom-nav button.active .mobile-dock-label{
+    font-weight:650 !important;
+  }
+
+  /* 6. iOS Bottom Sheet styling with native grabber handle */
+  html body:not(#_rd).studio-enabled.mobile-ux :is(.mobile-ux-sheet,dialog.mobile-hsk-filter){
+    background:var(--ios-surface);
+    border:0.5px solid var(--ios-hairline);
+    border-radius:var(--ios-radius-sheet);
+    box-shadow:var(--shadow);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .mobile-ux-sheet::before{
+    content:"";
+    display:block;
+    width:36px;
+    height:5px;
+    margin:0 auto 10px;
+    border-radius:var(--ios-radius-grabber);
+    background:var(--ios-grabber);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux :is(.mobile-ux-sheet,dialog.mobile-hsk-filter)::backdrop{
+    background:var(--ios-backdrop);
+    backdrop-filter:blur(4px);
+    -webkit-backdrop-filter:blur(4px);
+  }
+
+  /* 7. iOS Search Bar inputs (soft translucent fill, 16px prevents Safari auto-zoom) */
+  html body:not(#_rd).studio-enabled.mobile-ux :is(.clean-home-search input,#searchForm #searchInput,#notebook-search){
+    background:var(--ios-input-bg);
+    border:0.5px solid var(--palette-clear);
+    border-radius:var(--ios-radius-input);
+    font-size:16px;
+    box-shadow:none;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux :is(.clean-home-search input,#searchForm #searchInput,#notebook-search):focus{
+    background:var(--ios-surface-2);
+    border-color:var(--accent);
+  }
+}
+
+
+
+@media (min-width:361px) and (max-width:720px) {
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #mobileDock .bottom-nav button.active {
+    padding-left:6px !important;
+    padding-right:6px !important;
+  }
+}
