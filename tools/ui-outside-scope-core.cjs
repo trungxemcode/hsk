@@ -19,7 +19,7 @@ function scope(config) {
     assert.ok(!config.excludedRoutes.includes(route),'Mobile-unchanged routes must remain protected');
   }
   if(config.mobileOnly===true){
-    assert.equal(config.excludedRoutes.length,0,'Mobile-only visual scope must keep every route protected on desktop');
+    assert.equal(config.excludedRoutes.length,0,'Mobile-only visual scope routes must remain visually protected on desktop');
     assert.ok(!config.sharedHeaderOnly&&!config.sharedSidebarOnly&&!config.sharedQuickNavOnly&&!config.sharedMobileDrawerOnly&&!config.sharedNavigationOnly&&!config.sharedPracticeNavigation,'Mobile-only visual scope cannot be combined with narrower shared scopes');
   }else assert.equal(mobileUnchangedRoutes.length,0,'mobileUnchangedRoutes requires mobileOnly:true');
   const dataStableRoutes=config.dataStableRoutes||[];
