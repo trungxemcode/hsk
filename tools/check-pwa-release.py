@@ -130,6 +130,8 @@ def compare_with_base(base, manifest):
         previous_release = old.get('release', '')
         if not RELEASE_RE.fullmatch(previous_release) or tuple(map(int, manifest['release'].split('.'))) < tuple(map(int, previous_release.split('.'))):
             raise ValueError('Frontend update must increase to a newer semantic release')
+        if previous_release != manifest['release'] and not 1 <= int(manifest['release'].rsplit('.', 1)[1]) <= 9:
+            raise ValueError('New public releases must use a patch number from 1 to 9')
         if previous_release == manifest['release']:
             prefix = 'hsk-offline-' + previous_release.replace('.', '-')
             def revision(value):

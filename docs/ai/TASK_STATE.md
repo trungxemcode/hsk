@@ -1,3 +1,7 @@
+## 2026-11-29 — Phát hành PWA 5.5.1
+
+- Dùng 5.5.1 theo số chủ dự án chỉ định. Patch công khai giới hạn .1–.9; hết .9 tự tăng minor và quay lại .1. Chỉnh sửa rất nhỏ giữ số công khai và tăng revision nội bộ.
+
 ## 2026-11-29 — Tra cứu từ vựng hợp nhất
 
 - Ô tìm kiếm tra cả kho HSK và từ điển mở. Ưu tiên từ HSK, từ phổ biến theo tần suất kho ngữ liệu hoặc danh sách giao tiếp, rồi các từ khác. Mục khớp chính xác chữ Hán được ưu tiên để tra trực tiếp. Chế độ nội bộ và đường vào từ Vẽ chữ vẫn có thể gọi qua cầu nối.
