@@ -220,6 +220,33 @@ function noteSenseTexts(s){
  }
  return notes;
 }
+const searchIdxCache=new WeakMap();
+function getSearchIdx(w){
+ let idx=searchIdxCache.get(w);
+ if(idx)return idx;
+ const senses=sensesMap.get(w)||splitSenses(w);
+ const primarySenses=primarySensesMap.get(w)||splitSenses({mean:w.primaryMean||w.mean,hv:w.hv});
+ const pCores=primarySenses.map(coreSenseText),allCores=senses.map(coreSenseText);
+ const pVi=pCores.map(viText),pFold=pCores.map(fold);
+ const allVi=allCores.map(viText),allFold=allCores.map(fold);
+ const rawNotes=primarySenses.flatMap(noteSenseTexts);
+ const pNotesVi=rawNotes.map(viText),pNotesFold=rawNotes.map(fold);
+ const C=window.HSKOpenDictionaryCore;
+ idx={
+  senses,primarySenses,pVi,pFold,allVi,allFold,pNotesVi,pNotesFold,
+  concisePVi:pVi.filter(s=>s.split(' ').length<=7),
+  concisePFold:pFold.filter(s=>s.split(' ').length<=7),
+  conciseAllVi:allVi.filter(s=>s.split(' ').length<=7),
+  conciseAllFold:allFold.filter(s=>s.split(' ').length<=7),
+  pinFold:w.pin&&C?C.fold(w.pin):'',
+  hvVi:w.hv?viText(w.hv):'',
+  hvFold:w.hv?fold(w.hv):'',
+  sensesVi:senses.map(viText),
+  sensesFold:senses.map(fold)
+ };
+ searchIdxCache.set(w,idx);
+ return idx;
+}
 function searchMatchInfo(w,q,terms) {
  const trimmed=q.trim();
  if(!trimmed)return {score:0,tier:0,band:0,kind:'',exact:false,exactTone:false,hasVi:false,hasPinyin:false};
@@ -229,10 +256,10 @@ function searchMatchInfo(w,q,terms) {
   if(w.han.includes(trimmed))return {score:118,tier:1,band:3,kind:'han',exact:false,exactTone:false,hasVi:false,hasPinyin:false};
   return {score:0,tier:0,band:0,kind:'',exact:false,exactTone:false,hasVi:false,hasPinyin:false};
  }
- const C=window.HSKOpenDictionaryCore;
+ const C=window.HSKOpenDictionaryCore,idx=getSearchIdx(w);
  let pinScore=0,pinBand=0,pinExact=false;
  if(searchPinyinAllowed&&w.pin&&/[a-z]/i.test(trimmed)&&C){
-  const p=C.fold(w.pin),f=C.fold(trimmed);
+  const p=idx.pinFold||C.fold(w.pin),f=C.fold(trimmed);
   if(f&&p===f){pinScore=145;pinBand=5;pinExact=true;}
   else if(f.length>=2&&C.pinyinQuery(trimmed)){
    const syls=window.HSKSearchRanking?.splitPinyinSyllables?window.HSKSearchRanking.splitPinyinSyllables(w.pin):String(w.pin).trim().split(/[\s,/·-]+/).filter(Boolean).map(s=>C.fold(s));
@@ -241,16 +268,11 @@ function searchMatchInfo(w,q,terms) {
    else if(qToks.length===1&&syls.includes(f)){pinScore=92;pinBand=3;}
   }
  }
- const senses=sensesMap.get(w)||splitSenses(w);
- const primarySenses=primarySensesMap.get(w)||splitSenses({mean:w.primaryMean||w.mean,hv:w.hv});
+ const {pVi,pFold,allVi,allFold,pNotesVi,pNotesFold}=idx;
  const accented=hasAccent(trimmed),qVi=viText(trimmed),qFold=fold(trimmed),query=accented?qVi:qFold;
- const pCores=primarySenses.map(coreSenseText),allCores=senses.map(coreSenseText);
- const pVi=pCores.map(viText),pFold=pCores.map(fold);
- const allVi=allCores.map(viText),allFold=allCores.map(fold);
- const pMeanings=accented?pVi:pFold,meanings=accented?allVi:allFold;
- const pNotes=primarySenses.flatMap(noteSenseTexts).map(s=>accented?viText(s):fold(s));
+ const pNotes=accented?pNotesVi:pNotesFold;
  const tokens=query.split(' ').filter(Boolean);
- const concisePrimary=pMeanings.filter(s=>s.split(' ').length<=7),conciseAll=meanings.filter(s=>s.split(' ').length<=7);
+ const concisePrimary=accented?idx.concisePVi:idx.concisePFold,conciseAll=accented?idx.conciseAllVi:idx.conciseAllFold;
  const sameSpecificityTerms=terms.filter(t=>tokens.length<=1||t.split(' ').length>=2);
  const broadRootTerms=tokens.length>=2?terms.filter(t=>t.split(' ').length===1):[];
  let viScore=0,viBand=0,viKind='vi',viExact=false,exactTone=false;
@@ -263,14 +285,14 @@ function searchMatchInfo(w,q,terms) {
  else if(pNotes.some(s=>s===query||phraseIn(s,query))){viScore=110;viBand=4;}
  else if(tokens.length>=2&&tokens.length<=4&&conciseAll.some(s=>sameTokenSet(s,tokens))){viScore=104;viBand=4;}
  // Synonym expansion preserves accents (bố ≠ bỏ) and avoids broadening 2-word queries onto secondary senses.
- else if(pVi.some(s=>s.split(' ').length<=7&&sameSpecificityTerms.some(t=>t.split(' ').length===1?s===t:phraseIn(s,t)))){viScore=102;viBand=4;}
+ else if(idx.concisePVi.some(s=>sameSpecificityTerms.some(t=>t.split(' ').length===1?s===t:phraseIn(s,t)))){viScore=102;viBand=4;}
  else if(!accented&&allFold.includes(qFold)){viScore=92;viBand=3;}
- else if(allVi.some(s=>s.split(' ').length<=7&&sameSpecificityTerms.some(t=>t.split(' ').length===1?s===t:phraseIn(s,t)))){viScore=88;viBand=3;}
+ else if(idx.conciseAllVi.some(s=>sameSpecificityTerms.some(t=>t.split(' ').length===1?s===t:phraseIn(s,t)))){viScore=88;viBand=3;}
  else if(pVi[0]&&broadRootTerms.includes(pVi[0])){viScore=84;viBand=3;}
  else if(conciseAll.some(s=>phraseIn(s,query))){viScore=78;viBand=3;}
- else if(w.hv&&(accented?viText(w.hv)===query:fold(w.hv)===query)){viScore=64;viBand=3;viKind='hv';}
+ else if(w.hv&&(accented?idx.hvVi===query:idx.hvFold===query)){viScore=64;viBand=3;viKind='hv';}
  else if(tokens.length>1&&conciseAll.some(s=>tokens.filter(t=>phraseIn(s,t)).length>=Math.max(2,Math.ceil(tokens.length*.75)))){viScore=45;viBand=2;}
- else if(!w.isExtended&&senses.some(s=>accented?typoSimilar(qVi,viText(coreSenseText(s))):typoSimilar(qFold,fold(coreSenseText(s))))){viScore=25;viBand=1;}
+ else if(!w.isExtended&&(accented?allVi:allFold).some(s=>typoSimilar(query,s))){viScore=25;viBand=1;}
  const hasPin=pinScore>0,hasVi=viScore>0&&viKind==='vi';
  if(!pinScore&&!viScore)return {score:0,tier:0,band:0,kind:'',exact:false,exactTone:false,hasVi:false,hasPinyin:false};
  const tier=(pinExact||viExact)?2:(Math.max(pinBand,viBand)===1?0:1);
@@ -308,7 +330,6 @@ function relatedCompoundsFor(match,allMatches,limit=8){
 let handwritingSearchCharacter='',searchIntentFilter='all',lastSearchQueryKey='';
 function runSearch() {
  clearTimeout(searchTimer); const q=fold($('searchInput').value); visibleResults=40;
- if(!senseExamplesPack&&!senseExamplesPromise)loadSenseExamplesPack().then(ok=>{if(ok&&mode==='search'&&searchMatches.length)renderSearch();});
  if(q!==lastSearchQueryKey){searchIntentFilter='all';lastSearchQueryKey=q;}
  if(handwritingSearchCharacter){searchMatches=(searchScope==='general'?words:levelWords()).filter(w=>w.han.includes(handwritingSearchCharacter)).map((w,i)=>({w,score:110,tier:1,kind:'han',exact:false,hasVi:false,hasPinyin:false,rank:110+(window.HSKSearchRanking?.commonality(w)||0),i})).sort((a,b)=>Number(a.w.hsk)-Number(b.w.hsk)||b.rank-a.rank||a.i-b.i);renderSearch();return;}
  if(!q){searchMatches=[];renderSearch();return;}
@@ -318,7 +339,7 @@ function runSearch() {
  const extraPool=includeExtended?getExtendedSearchPool():[];
  const C=window.HSKOpenDictionaryCore,R=window.HSKSearchRanking;
  const exactViTargets=[normalized,...(accented?terms:[])];
- const exactViExists=words.some(w=>sensesMap.get(w).some(s=>exactViTargets.includes(accented?viText(s):fold(s))))||extraPool.some(w=>(sensesMap.get(w)||[]).some(s=>exactViTargets.includes(accented?viText(s):fold(s))));
+ const exactViExists=words.some(w=>{const ix=getSearchIdx(w);return (accented?ix.sensesVi:ix.sensesFold).some(s=>exactViTargets.includes(s));})||extraPool.some(w=>{const ix=getSearchIdx(w);return (accented?ix.sensesVi:ix.sensesFold).some(s=>exactViTargets.includes(s));});
  // Accented Vietnamese (e.g. "bạn", "cơm") must never be parsed as pinyin.
  // Unaccented valid pinyin syllables (e.g. "xin", "ni men") compete cleanly alongside Vietnamese meanings.
  searchPinyinAllowed=accented?(!C?.vietnamese?.(query)&&!exactViExists):(Boolean(C?.pinyinQuery?.(query))||!exactViExists);
@@ -354,28 +375,36 @@ function runSearch() {
  renderSearch();
 }
 const SENSE_EX_CACHE_KEY='hsk-dict-sense-examples-v1';
-let senseExCache=null,corpusSentenceBank=null,senseExAbort=null,senseExamplesPack=null,senseExamplesPromise=null;
-async function loadSenseExamplesPack(){
- if(senseExamplesPack)return true;
- if(senseExamplesPromise)return senseExamplesPromise;
+let senseExCache=null,corpusSentenceBank=null,corpusCharIndex=null,senseExAbort=null;
+const senseExamplesShards=new Map(),senseExamplesShardPromises=new Map();
+function getPackedSenseExamples(han){
+ if(!han)return null;
+ const idx=han.codePointAt(0)%32;
+ return senseExamplesShards.get(idx)?.[han]||null;
+}
+async function loadSenseExamplesShard(han){
+ if(!han)return false;
+ const idx=han.codePointAt(0)%32;
+ if(senseExamplesShards.has(idx))return true;
+ if(senseExamplesShardPromises.has(idx))return senseExamplesShardPromises.get(idx);
  if(typeof DecompressionStream!=='function'||typeof fetch!=='function'||typeof location!=='undefined'&&location.protocol==='file:')return false;
- const url='./content/data/senseExamples.json.gz';
- senseExamplesPromise=(async()=>{
+ const url=`./content/data/sense-examples/${String(idx).padStart(2,'0')}.json.gz`;
+ const p=(async()=>{
   try{
    let cache=null,hit=null;
-   try{cache=await caches.open('hsk-sense-examples-v1');hit=await cache.match(url);}catch(_){}
+   try{cache=await caches.open('hsk-sense-examples-v2');hit=await cache.match(url);}catch(_){}
    const r=hit||await fetch(url);
    if(!r||!r.ok)return false;
    const copy=r.clone();
    const data=JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text());
    if(!data||typeof data!=='object'||Array.isArray(data))return false;
-   senseExamplesPack=data;
+   senseExamplesShards.set(idx,data);
    if(!hit&&cache)try{await cache.put(url,copy);}catch(_){}
-   window.dispatchEvent(new Event('hsk-sense-examples-ready'));
    return true;
   }catch(_){return false;}
  })();
- return senseExamplesPromise;
+ senseExamplesShardPromises.set(idx,p);
+ return p;
 }
 function readSenseExCache(){
  if(senseExCache)return senseExCache;
@@ -399,12 +428,17 @@ function saveSenseExCache(key,examples){
 }
 function getCorpusSentenceBank(){
  if(corpusSentenceBank)return corpusSentenceBank;
- const seen=new Set(),bank=[];
+ const seen=new Set(),bank=[],chIdx=new Map();
  const pushEx=(cn,pin,vi,sense='',meaning='')=>{
   const c=String(cn||'').trim(),v=String(vi||'').trim();
   if(!c||!v||c.length<3||c.length>46||seen.has(c))return;
   seen.add(c);
-  bank.push({cn:c,pin:String(pin||'').trim(),vi:v,sense:String(sense||''),meaning:String(meaning||'')});
+  const item={cn:c,pin:String(pin||'').trim(),vi:v,sense:String(sense||''),meaning:String(meaning||'')};
+  bank.push(item);
+  const seenCh=new Set();
+  for(const ch of c){
+   if(!seenCh.has(ch)){seenCh.add(ch);let arr=chIdx.get(ch);if(!arr){arr=[];chIdx.set(ch,arr);}arr.push(item);}
+  }
  };
  for(const w of words){
   for(const e of w.practice?.examples||[])pushEx(e.cn,e.pin,e.vi,e.sense,e.meaning);
@@ -414,7 +448,7 @@ function getCorpusSentenceBank(){
  for(const item of [...BASE_EXTRA_WORDS,...(window.HSKSearchRanking?.everydayWords||[])]){
   for(const e of item.examples||[])pushEx(e.cn,e.pin,e.vi,e.sense,e.meaning);
  }
- corpusSentenceBank=bank;
+ corpusSentenceBank=bank;corpusCharIndex=chIdx;
  return bank;
 }
 function collectWordExamples(w){
@@ -435,11 +469,14 @@ function collectWordExamples(w){
  const cacheKey=`${w.han}|${window.HSKOpenDictionaryCore?.reading?window.HSKOpenDictionaryCore.reading(w.pin||''):(w.pin||'')}`;
  const cached=readSenseExCache()[cacheKey];
  if(cached?.examples)for(const e of cached.examples)add(e);
- const packed=senseExamplesPack?.[w.han];
+ const packed=getPackedSenseExamples(w.han);
  if(Array.isArray(packed))for(const row of packed)if(Array.isArray(row)&&row.length>=4)add({id:row[0],cn:row[1],pin:row[2],vi:row[3]});
  if(out.length<12){
+  getCorpusSentenceBank();
   const candidates=[];
-  for(const s of getCorpusSentenceBank()){
+  const firstCh=[...w.han][0];
+  const bucket=corpusCharIndex?.get(firstCh)||[];
+  for(const s of bucket){
    if(s.cn.includes(w.han)&&!seen.has(s.cn))candidates.push(s);
    if(candidates.length>=28)break;
   }
@@ -629,10 +666,28 @@ function renderPosAccordions(accStack,w,detailsObj=null,opts={}){
 }
 async function ensureWordSenseExamples(w,cardRoot){
  if(!w||!w.han||!cardRoot)return;
+ const findEmpty=()=>[...cardRoot.querySelectorAll('[data-sense-slot]')].filter(el=>!el.children.length&&el.dataset.senseMean&&!el.dataset.senseMean.includes('Chưa có nghĩa Việt')&&!el.dataset.senseMean.includes('Đang tải nghĩa Việt'));
+ let emptySlots=findEmpty();
+ if(!emptySlots.length)return;
+ if(await loadSenseExamplesShard(w.han)){
+  if(!cardRoot.isConnected)return;
+  const packed=getPackedSenseExamples(w.han);
+  if(Array.isArray(packed)&&packed.length){
+   const fmt=s=>window.HSKOpenDictionaryCore?.formatPinyin?window.HSKOpenDictionaryCore.formatPinyin(s||''):String(s||'');
+   for(const row of packed){
+    if(!Array.isArray(row)||row.length<4)continue;
+    const slot=cardRoot.querySelector(`[data-sense-slot="${row[0]}"]`);
+    if(slot&&!slot.children.length){
+     slot.hidden=false;
+     slot.append(makeExampleCardNode({id:row[0],cn:row[1],pin:fmt(row[2]),vi:row[3]},w.han));
+    }
+   }
+  }
+  emptySlots=findEmpty();
+  if(!emptySlots.length)return;
+ }
  const user=window.HSKAccountDashboard?.user;
  if(!user)return;
- const emptySlots=[...cardRoot.querySelectorAll('[data-sense-slot]')].filter(el=>!el.children.length&&el.dataset.senseMean&&!el.dataset.senseMean.includes('Chưa có nghĩa Việt')&&!el.dataset.senseMean.includes('Đang tải nghĩa Việt'));
- if(!emptySlots.length)return;
  const senses=emptySlots.slice(0,5).map(el=>({id:el.dataset.senseSlot,pos:String(el.dataset.sensePos||'Nghĩa').slice(0,40),mean:String(el.dataset.senseMean||'').slice(0,220)}));
  let cfg=null;try{cfg=await window.HSKAIConfig?.loadTranslationConfig?.();}catch(_){}
  if(!cfg?.endpoint)return;
@@ -673,7 +728,11 @@ async function ensureWordSenseExamples(w,cardRoot){
 }
 function filterSearchMatches(matches,rawQuery,foldCompounds){
  const base=foldCompounds?matches.filter(r=>r.tier>=2):matches;
- if(searchIntentFilter==='all')return base;
+ if(searchIntentFilter==='all'){
+  if(!foldCompounds)return base;
+  const extra=matches.filter(r=>r.tier<2).slice(0,14);
+  return extra.length?[...base,...extra]:base;
+ }
  const R=window.HSKSearchRanking;
  if(searchIntentFilter==='compounds')return matches.filter(r=>r.tier<2);
  if(searchIntentFilter==='hsk')return base.filter(r=>!r.w.isExtended);
@@ -888,46 +947,10 @@ function renderSearch() {
  if(candidateStrip){candidateStrip.className='search-master-list search-candidate-strip';candidateStrip.setAttribute('role','listbox');candidateStrip.setAttribute('aria-label','Danh sách từ khớp');}
  const cardsCol=document.createElement('div');cardsCol.className='search-cards-col';
  const cards=[], masterItems=[];
- const selectIndex=(idx,record=false)=>{
-  const activeMatch=shown[idx];
-  if(!activeMatch)return;
-  if(record&&rawQuery)R?.record(rawQuery,activeMatch.w);
-  masterItems.forEach((b,bi)=>{const on=bi===idx;b.classList.toggle('is-active',on);b.setAttribute('aria-selected',on?'true':'false');});
-  cards.forEach((c,ci)=>{const on=ci===idx;c.classList.toggle('is-selected',on);c.open=on;});
-  renderSearchCharPanel(charPanel,activeMatch.w);
-  if(cards[idx])ensureWordSenseExamples(activeMatch.w,cards[idx]);
- };
- shown.forEach((match,idx)=>{
+ const hydrateCardBody=(card,match)=>{
+  if(card.dataset.hydrated==='1')return;
+  card.dataset.hydrated='1';
   const {w}=match;
-  const formattedPin=window.HSKOpenDictionaryCore?.formatPinyin?window.HSKOpenDictionaryCore.formatPinyin(w.pinDisplay||w.pin||''):(w.pinDisplay||w.pin||'');
-  if(candidateStrip){
-   const item=document.createElement('button');item.type='button';item.className='search-master-item'+(idx===0?' is-active':'');
-   item.setAttribute('role','option');item.setAttribute('aria-selected',idx===0?'true':'false');
-   const mHan=document.createElement('strong');mHan.className='search-master-han';mHan.textContent=w.han;
-   const mPin=document.createElement('span');mPin.className='search-master-pin';mPin.textContent=formattedPin;
-   item.append(mHan,mPin);
-   item.onclick=()=>selectIndex(idx,true);
-   masterItems.push(item);candidateStrip.append(item);
-  }
-  const card=document.createElement('details');card.className='result-card dictionary-row search-hanzii-card'+(w.isExtended?' is-extended-result':'')+(idx===0?' is-selected':'');
-  if(idx===0)card.open=true;
-  const summary=document.createElement('summary');summary.className='dictionary-row-summary search-hero-summary';
-  const heroHead=document.createElement('div');heroHead.className='search-hero-head';
-  const han=document.createElement('span');han.className='result-open dictionary-row-han';han.textContent=w.han;
-  heroHead.append(han);
-  if(!w.isExtended){
-   const verified=document.createElement('span');verified.className='search-hero-verified';verified.title='Từ vựng chuẩn HSK';verified.textContent='✓';
-   heroHead.append(verified);
-  }
-  const phonetic=document.createElement('div');phonetic.className='search-hero-phonetic';
-  const pin=document.createElement('span');pin.className='dictionary-row-pinyin';pin.textContent=formattedPin?`[${formattedPin}]`:'';
-  phonetic.append(pin);
-  if(w.hv){
-   const hvSpan=document.createElement('span');hvSpan.className='search-detail-hv';hvSpan.textContent=`[${w.hv.toUpperCase()}]`;
-   phonetic.append(hvSpan);
-  }
-  summary.append(heroHead,phonetic);card.append(summary);
-
   const body=document.createElement('div');body.className='dictionary-row-body search-detail-body';
   const heroMeta=document.createElement('div');heroMeta.className='search-detail-toolbar search-hero-meta';
   const leftMeta=document.createElement('div');leftMeta.className='search-detail-left';
@@ -947,7 +970,6 @@ function renderSearch() {
 
   const accStack=document.createElement('div');accStack.className='search-acc-stack';
   renderPosAccordions(accStack,w);
-  if(idx===0)setTimeout(()=>ensureWordSenseExamples(w,card),0);
 
   // Compounds accordion ("▸ Từ ghép (N)") — merges folded query compounds + words containing this Hanzi.
   const mergedCompounds=[], compSeen=new Set([w.han]);
@@ -991,7 +1013,54 @@ function renderSearch() {
 
   body.append(accStack);
   card.append(body);
+ };
+ const selectIndex=(idx,record=false)=>{
+  const activeMatch=shown[idx];
+  if(!activeMatch)return;
+  if(record&&rawQuery)R?.record(rawQuery,activeMatch.w);
+  masterItems.forEach((b,bi)=>{const on=bi===idx;b.classList.toggle('is-active',on);b.setAttribute('aria-selected',on?'true':'false');});
+  if(cards[idx])hydrateCardBody(cards[idx],activeMatch);
+  cards.forEach((c,ci)=>{const on=ci===idx;c.classList.toggle('is-selected',on);c.open=on;});
+  renderSearchCharPanel(charPanel,activeMatch.w);
+  if(cards[idx])ensureWordSenseExamples(activeMatch.w,cards[idx]);
+ };
+ shown.forEach((match,idx)=>{
+  const {w}=match;
+  const formattedPin=window.HSKOpenDictionaryCore?.formatPinyin?window.HSKOpenDictionaryCore.formatPinyin(w.pinDisplay||w.pin||''):(w.pinDisplay||w.pin||'');
+  if(candidateStrip){
+   const item=document.createElement('button');item.type='button';item.className='search-master-item'+(idx===0?' is-active':'');
+   item.setAttribute('role','option');item.setAttribute('aria-selected',idx===0?'true':'false');
+   const mHan=document.createElement('strong');mHan.className='search-master-han';mHan.textContent=w.han;
+   const mPin=document.createElement('span');mPin.className='search-master-pin';mPin.textContent=formattedPin;
+   item.append(mHan,mPin);
+   item.onclick=()=>selectIndex(idx,true);
+   masterItems.push(item);candidateStrip.append(item);
+  }
+  const card=document.createElement('details');card.className='result-card dictionary-row search-hanzii-card'+(w.isExtended?' is-extended-result':'')+(idx===0?' is-selected':'');
+  if(idx===0)card.open=true;
+  const summary=document.createElement('summary');summary.className='dictionary-row-summary search-hero-summary';
+  const heroHead=document.createElement('div');heroHead.className='search-hero-head';
+  const han=document.createElement('span');han.className='result-open dictionary-row-han';han.textContent=w.han;
+  heroHead.append(han);
+  if(!w.isExtended){
+   const verified=document.createElement('span');verified.className='search-hero-verified';verified.title='Từ vựng chuẩn HSK';verified.textContent='✓';
+   heroHead.append(verified);
+  }
+  const phonetic=document.createElement('div');phonetic.className='search-hero-phonetic';
+  const pin=document.createElement('span');pin.className='dictionary-row-pinyin';pin.textContent=formattedPin?`[${formattedPin}]`:'';
+  phonetic.append(pin);
+  if(w.hv){
+   const hvSpan=document.createElement('span');hvSpan.className='search-detail-hv';hvSpan.textContent=`[${w.hv.toUpperCase()}]`;
+   phonetic.append(hvSpan);
+  }
+  summary.append(heroHead,phonetic);card.append(summary);
+
+  if(idx===0){
+   hydrateCardBody(card,match);
+   setTimeout(()=>ensureWordSenseExamples(w,card),0);
+  }
   card.addEventListener('toggle',()=>{
+   if(card.open)hydrateCardBody(card,match);
    if(card.classList.contains('is-selected')&&!card.open)card.open=true;
   });
   cards.push(card);
