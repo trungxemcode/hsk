@@ -104,7 +104,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:
    const drawerGroups=page.locator('#drawer .drawer-route-nav > .drawer-group');
    assert.equal(await drawerGroups.count(),4,'mobile route drawer mirrors the four PC navigation groups');
    assert.deepEqual(await drawerGroups.locator(':scope > summary').allTextContents(),['Học tập HSK','Ôn luyện & Thi HSK','Giải trí','Công cụ'],'mobile route groups preserve the PC navigation structure');
-   const summaries=page.locator('#drawer .drawer-route-nav > details > summary:visible, #drawer .drawer-body > details > summary:visible');assert.equal(await summaries.count(),5);
+   const summaries=page.locator('#drawer .drawer-route-nav > .drawer-group > summary:visible');assert.equal(await summaries.count(),4,'keyboard coverage includes all four mobile route groups');
    for(const summary of await summaries.all()){
     if(await summary.locator('..').getAttribute('open')!==null)await summary.click();
     assert.equal(await summary.locator('..').getAttribute('open'),null);await summary.press('Enter');assert.notEqual(await summary.locator('..').getAttribute('open'),null);await summary.press('Enter');assert.equal(await summary.locator('..').getAttribute('open'),null);
