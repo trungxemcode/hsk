@@ -192,7 +192,84 @@ $('planForm').addEventListener('submit',()=>{const before=window.HSKPlanner?.pla
   const stopBoot=HSKLoading.show('Dữ liệu học HSK đang load...',bootStatus.textContent||'Đang nạp từ vựng và giáo trình HSK 1–6...');
   window.addEventListener('hsk-lessons-ready',()=>stopBoot(),{once:true});window.addEventListener('hsk-music-ready',()=>stopBoot(),{once:true});window.addEventListener('hsk-data-load-error',()=>stopBoot(),{once:true});
  }
- schedule();window.HSKLoading=HSKLoading;window.HSKMobileUX={refresh:schedule,openPlan,word:openWord,loading:HSKLoading};
+ // Phase 3: iOS Navigation Stack, Push/Pop transitions, subpage Back bar, Edge-Swipe Back & Drawer swipe-close.
+ const iosRoots=new Set(['home','lessons','practice','notebook','search']),iosMusic=new Set(['music','music-play']);
+ const iosRouteLabels={home:'Trang chủ',lessons:'Bài học',practice:'Luyện & Ôn',notebook:'Sổ từ vựng',search:'Tra cứu',profile:'Hồ sơ',account:'Cài đặt',learn:'Flashcard',exam:'Bài tập',study4:'Đề thi thử'};
+ const navStack=['home'];let currentRoute='home',navMotionTimer=0,isPopping=false;
+ const subpageBar=el('div',undefined,'ios-subpage-bar');subpageBar.id='iosSubpageBar';subpageBar.hidden=true;
+ const backBtn=btn('',()=>goBack(),'ios-back-btn');backBtn.id='iosBackBtn';backBtn.setAttribute('aria-label','Quay lại trang trước');
+ const backChev=el('span','‹','ios-back-chevron');backChev.setAttribute('aria-hidden','true');
+ const backText=el('span','Quay lại','ios-back-label');backBtn.append(backChev,backText);subpageBar.append(backBtn);
+ if(main)main.prepend(subpageBar);
+ const edgeInd=el('div','‹','ios-edge-back-indicator');edgeInd.id='iosEdgeBackIndicator';edgeInd.setAttribute('aria-hidden','true');body.append(edgeInd);
+ function syncSubpageBar(){
+  const hub=body.dataset.studioHub||'';
+  const show=media.matches&&!body.classList.contains('mobile-focus')&&!iosRoots.has(currentRoute)&&!iosMusic.has(currentRoute)&&!iosMusic.has(hub);
+  hidden(subpageBar,!show);
+  if(show){const prev=navStack.length>1?navStack[navStack.length-2]:'home';text(backText,iosRouteLabels[prev]||'Quay lại');}
+ }
+ function runNavMotion(dir){
+  if(!media.matches||reduce.matches||automated||!main)return;
+  clearTimeout(navMotionTimer);main.classList.remove('ios-nav-push','ios-nav-pop');
+  void main.offsetWidth;main.classList.add(dir==='pop'?'ios-nav-pop':'ios-nav-push');
+  navMotionTimer=setTimeout(()=>{main.classList.remove('ios-nav-push','ios-nav-pop');navMotionTimer=0;},260);
+ }
+ function goBack(){
+  const prev=navStack.length>1?(navStack.pop(),navStack[navStack.length-1]):'home';
+  isPopping=true;try{window.HSKStudio?.navigate(prev);}finally{isPopping=false;}
+ }
+ function hookStudioNav(){
+  if(!window.HSKStudio||typeof window.HSKStudio.navigate!=='function'||window.HSKStudio.navigate._iosWrapped)return;
+  const orig=window.HSKStudio.navigate;
+  const wrapped=function(name,options={}){
+   const prev=currentRoute,target=String(name||'home');
+   const result=orig.call(this,name,options);
+   currentRoute=target;
+   if(iosRoots.has(target)&&options?.fromMobileDock){navStack.length=0;navStack.push(target);}
+   else if(isPopping){if(!navStack.length||navStack[navStack.length-1]!==target)navStack.push(target);}
+   else if(target!==prev){if(iosRoots.has(target)){navStack.length=0;navStack.push(target);}else{navStack.push(target);if(navStack.length>12)navStack.shift();}}
+   syncSubpageBar();
+   if(media.matches&&target!==prev&&!iosMusic.has(target)&&!iosMusic.has(prev)&&!options?.fromMobileDock){
+    if(isPopping)runNavMotion('pop');
+    else if(!iosRoots.has(target))runNavMotion('push');
+   }
+   return result;
+  };
+  wrapped._iosWrapped=true;window.HSKStudio.navigate=wrapped;syncSubpageBar();
+ }
+ hookStudioNav();setTimeout(hookStudioNav,0);window.addEventListener('DOMContentLoaded',hookStudioNav,{once:true});
+ media.addEventListener('change',syncSubpageBar);
+ new MutationObserver(syncSubpageBar).observe(body,{attributes:true,attributeFilter:['class','data-studio-hub']});
+ // Edge-swipe from left screen edge to go back on mobile subpages.
+ let edgeSwipe=null;
+ const resetEdge=()=>{edgeSwipe=null;edgeInd.classList.remove('is-active','is-ready');edgeInd.style.transform='';edgeInd.style.opacity='';};
+ document.addEventListener('touchstart',e=>{
+  if(!media.matches||subpageBar.hidden||e.touches.length!==1||body.classList.contains('drawer-open')||document.querySelector('dialog[open]')||e.target?.closest?.('input,textarea,select,canvas'))return;
+  const t=e.touches[0];if(t.clientX>26)return;
+  edgeSwipe={x:t.clientX,y:t.clientY,dx:0,active:false};
+ },{passive:true});
+ document.addEventListener('touchmove',e=>{
+  if(!edgeSwipe||e.touches.length!==1)return;
+  const t=e.touches[0],dx=t.clientX-edgeSwipe.x,dy=t.clientY-edgeSwipe.y;
+  if(!edgeSwipe.active){if(dx<10||Math.abs(dy)>dx*0.8){if(Math.abs(dy)>14||dx<-6)resetEdge();return;}edgeSwipe.active=true;edgeInd.classList.add('is-active');}
+  edgeSwipe.dx=Math.max(0,dx);
+  const progress=Math.min(1,edgeSwipe.dx/72);
+  edgeInd.style.transform='translate3d('+Math.round(Math.min(28,edgeSwipe.dx*0.32))+'px,-50%,0) scale('+(0.8+progress*0.2).toFixed(2)+')';
+  edgeInd.style.opacity=progress.toFixed(2);
+  edgeInd.classList.toggle('is-ready',edgeSwipe.dx>=72);
+ },{passive:true});
+ document.addEventListener('touchend',()=>{if(!edgeSwipe)return;const trigger=edgeSwipe.active&&edgeSwipe.dx>=72;resetEdge();if(trigger)goBack();},{passive:true});
+ document.addEventListener('touchcancel',resetEdge,{passive:true});
+ // Swipe left on open mobile drawer to close it smoothly.
+ const drawerNode=$('drawer');
+ if(drawerNode){
+  let dSwipe=null;
+  drawerNode.addEventListener('touchstart',e=>{if(!media.matches||!body.classList.contains('drawer-open')||e.touches.length!==1)return;const t=e.touches[0];dSwipe={x:t.clientX,y:t.clientY,dx:0};},{passive:true});
+  drawerNode.addEventListener('touchmove',e=>{if(!dSwipe||e.touches.length!==1)return;const t=e.touches[0];dSwipe.dx=t.clientX-dSwipe.x;if(Math.abs(t.clientY-dSwipe.y)>Math.abs(dSwipe.dx)*1.2&&Math.abs(t.clientY-dSwipe.y)>16)dSwipe=null;},{passive:true});
+  drawerNode.addEventListener('touchend',()=>{if(!dSwipe)return;const close=dSwipe.dx<-60;dSwipe=null;if(close)($('drawerClose')||$('drawerScrim'))?.click();},{passive:true});
+  drawerNode.addEventListener('touchcancel',()=>{dSwipe=null;},{passive:true});
+ }
+ schedule();window.HSKLoading=HSKLoading;window.HSKMobileUX={refresh:schedule,openPlan,word:openWord,loading:HSKLoading,goBack};
 })();
 
 
