@@ -144,3 +144,9 @@ body.guided-presenting{overflow:hidden}
 .guided-lesson-header h3{margin:0}
 .guided-lesson-header p{margin:4px 0 0}
 .guided-lesson-header button{min-height:44px;white-space:normal}
+
+@media(max-width:480px){
+ .guided-presentation header{flex-wrap:wrap;gap:8px}
+ .guided-presentation header>:first-child{flex:1 1 100%;min-width:0}
+ .guided-presentation header>button{flex:1 1 auto;min-width:0;white-space:normal}
+}

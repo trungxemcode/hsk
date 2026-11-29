@@ -344,7 +344,7 @@ function presentation(lesson,words,store){
  syncTimeButton();
  speed.onchange=()=>{unlockAudio();rebuildFrames(null);stop();render();};
 
- head.append(label,exit);stage.append(caption,text,strokeHost,pin);actions.append(previous,pause,next);foot.append(status,actions,soundLabel,speed,timeSettings,button('Giọng Trung',()=>{playing=false;stop();update();window.HSKChineseVoices?.open();}),voiceSettings,manual);dialog.append(head,progress,stage,foot,voiceDialog,timeDialog);document.body.append(dialog);document.body.classList.add('guided-presenting');dialog.showModal();
+ head.append(label,manual,exit);stage.append(caption,text,strokeHost,pin);actions.append(previous,pause,next);foot.append(status,actions,soundLabel,speed,timeSettings,button('Giọng Trung',()=>{playing=false;stop();update();window.HSKChineseVoices?.open();}),voiceSettings);dialog.append(head,progress,stage,foot,voiceDialog,timeDialog);document.body.append(dialog);document.body.classList.add('guided-presenting');dialog.showModal();
  function save(){if(!closed)store.persist({guidedShow:{version:6,frameId:frames[pos]?.id||'done',updatedAt:Date.now()}});}
  function releaseWake(){const old=wake;wake=null;old?.release().catch(()=>{});}
  function keepAwake(){if(!playing||closed||document.hidden||!navigator.wakeLock||wake)return;const id=epoch;navigator.wakeLock.request('screen').then(lock=>{if(closed||!playing||id!==epoch)lock.release().catch(()=>{});else wake=lock;}).catch(()=>{});}
