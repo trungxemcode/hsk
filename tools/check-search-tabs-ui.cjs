@@ -136,6 +136,10 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
    }));
    assert(row.every(button=>Math.abs(button.top-row[0].top)<1&&button.right<=width&&!button.overflows),'HSK actions fit on one row');
    if(width<721)assert(row.every(button=>button.height>=44),'HSK actions retain mobile touch height');
+   const mastery=page.locator('#openDictionary .open-hanzii-active .mastery-tools button');
+   assert.equal(await mastery.count(),2);
+   assert.equal(await mastery.first().evaluate(b=>getComputedStyle(b).color),
+    await mastery.last().evaluate(b=>getComputedStyle(b).color),'both unset states use the same neutral color');
    const [contextBox,meaningBox]=await Promise.all([
     page.locator('#openDictionary .dictionary-context').boundingBox(),
     page.getByRole('button',{name:'Tra nghĩa / Giải thích bằng AI',exact:true}).boundingBox(),
