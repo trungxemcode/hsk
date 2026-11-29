@@ -6948,7 +6948,7 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     box-shadow:none !important;
     color:var(--sub) !important;
     font-weight:550 !important;
-    min-height:38px !important;
+    min-height:44px !important;
     transition:background-color 160ms ease,color 160ms ease,box-shadow 160ms ease,transform 120ms cubic-bezier(.22,1,.36,1);
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) :is(#searchPanel > .studio-search-tabs,.writing-mode-bar,.mobile-notebook-games) > button:is(.active,[aria-selected="true"],[aria-pressed="true"]){
