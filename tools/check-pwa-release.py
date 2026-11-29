@@ -72,8 +72,13 @@ def ensure_release_integrity(root=ROOT):
         if Path(name).suffix.lower() not in ('.png', '.gz', '.webp', '.mp3', '.woff', '.woff2'):
             data = data.replace(b'\r\n', b'\n').replace(b'\r', b'')
         recorded = catalog[name]
-        if recorded.get('sha256') != hashlib.sha256(data).hexdigest() or recorded.get('bytes') != len(data):
-            raise ValueError('Stale asset hash for ' + name)
+        actual_hash = hashlib.sha256(data).hexdigest()
+        actual_bytes = len(data)
+        if recorded.get('sha256') != actual_hash or recorded.get('bytes') != actual_bytes:
+            raise ValueError(
+                f'Stale asset hash for {name}: manifest {recorded.get("sha256")} '
+                f'({recorded.get("bytes")} bytes), actual {actual_hash} ({actual_bytes} bytes)'
+            )
     offline = (root / 'offline.js').read_text(encoding='utf-8')
     worker = (root / 'offline-worker.js').read_text(encoding='utf-8')
     onesignal = (root / 'OneSignalSDKWorker.js').read_text(encoding='utf-8')

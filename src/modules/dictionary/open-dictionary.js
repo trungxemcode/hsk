@@ -209,14 +209,35 @@
   const body=node('div','','search-detail-body');
   const toolbar=node('div','','search-detail-toolbar search-hero-meta'),leftMeta=node('div','','search-detail-left'),actions=node('div','','search-detail-actions');
   leftMeta.append(node('span','Cấp độ:','search-level-label'),node('span',level?'HSK '+level:'Từ mở rộng','hsk-tag search-row-badge'+(level?'':' is-extended')));
-  const speech=window.HSKSpeech?.button(w.han,'Nghe phát âm '+w.han);if(speech)actions.append(speech);
+  const controls=searchHeroControls(w,()=>({...w,mean:vi(w),pin:pinText}));
+  body.append(controls);
   if(w.native||level){actions.append(button('Mở thẻ HSK',()=>{recordHit(query,w);B.open(w.han,w.pin);}));}
-  const notebook=window.HSKNotebook?.button(()=>({...w,mean:vi(w),pin:pinText}));if(notebook)actions.append(notebook);
   if(!level){
-   const action=button(items[C.id(w)]?'Đã thêm vào SRS · Gỡ':'Ôn với SRS',()=>{recordHit(query,w);const key=C.id(w);if(items[key]){delete items[key];queue=queue.filter(k=>k!==key);}else items=C.add(items,{...w,meanVi:vi(w)});save();action.textContent=items[key]?'Đã thêm vào SRS · Gỡ':'Ôn với SRS';});
-   action.className='dictionary-srs-add';action.__dictionaryWord=w;action.disabled=!vi(w);actions.append(action);
+   const key=C.id(w);
+   const action=button('',()=>{
+    recordHit(query,w);
+    if(items[key]){
+     delete items[key];
+     queue=queue.filter(k=>k!==key);
+    }else items=C.add(items,{...w,meanVi:vi(w)});
+    save();
+    syncSrsState();
+   });
+   function syncSrsState(){
+    const added=Boolean(items[key]);
+    action.setAttribute('aria-pressed',String(added));
+    action.title=added?'Đã thêm vào SRS · Bấm để gỡ':'Ôn với SRS';
+   }
+   action.classList.add('dictionary-srs-add');
+   action.__dictionaryWord=w;
+   action.disabled=!vi(w);
+   setSearchActionIcon(action,'srs','Ôn với SRS');
+   syncSrsState();
+   controls.append(action);
   }
-  toolbar.append(leftMeta,actions);body.append(toolbar);
+  toolbar.append(leftMeta);
+  if(actions.childElementCount)toolbar.append(actions);
+  body.append(toolbar);
 
   const accStack=node('div','','search-acc-stack');
   if(hskDetails?.posSenses?.length&&B.renderPosAccordions){
@@ -360,18 +381,25 @@
    const pill=node('button','','search-master-item');pill.type='button';pill.setAttribute('role','tab');
    pill.append(node('span',w.han,'search-master-han'));
    const pillPin=fmtPin(w.pinDisplay||w.pin);
-   if(pillPin)pill.append(node('span',pillPin,'search-master-pin'));
-   pill.onclick=()=>selectAt(idx,true);
+   if(pillPin){
+    pill.append(node('span',pillPin,'search-master-pin'));
+    pill.setAttribute('aria-label',w.han+' '+pillPin);
+   }
+   pill.onclick=()=>{
+    selectAt(idx,true);
+    revealSearchCandidate(pill);
+   };
    pills.push(pill);strip.append(pill);
    renderWordRecord(w,records,query);
   });
 
-  mainCol.append(strip,activeHost,records);
+  mainCol.append(wrapSearchCandidateStrip(strip),activeHost,records);
   if(shown<view.length&&onMore){
    const moreBtn=button('Xem thêm kết quả',onMore);moreBtn.className='open-dict-more-btn';mainCol.append(moreBtn);
   }
   target.append(mainCol,charPanel);
   selectAt(activeIdx,false);
+  if(activeIdx>0)revealSearchCandidate(pills[activeIdx]);
   scheduleVi();
  }
  async function lookup(q,target,status,token,general=false,filterBar=null){lookupStatus=status;status.textContent='Đang tra phần dữ liệu liên quan…';target.dataset.complete='false';

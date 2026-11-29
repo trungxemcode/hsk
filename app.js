@@ -657,6 +657,7 @@ function matchExamplesToPosSenses(sensesList,examples){
 function makeExampleCardNode(ex,targetHan){
  const exCard=document.createElement('div');exCard.className='search-example-item';
  const exContent=document.createElement('div');exContent.className='search-example-content';
+ const exHead=document.createElement('div');exHead.className='search-example-head';
  const exCn=document.createElement('p');exCn.className='search-example-cn';
  const cnStr=String(ex.cn||''),hanStr=String(targetHan||'').trim();
  if(hanStr&&cnStr.includes(hanStr)){
@@ -671,7 +672,10 @@ function makeExampleCardNode(ex,targetHan){
  }else{
   exCn.textContent=cnStr;
  }
- exContent.append(exCn);
+ exHead.append(exCn);
+ const exSpeech=window.HSKSpeech?.button(cnStr,'Nghe câu ví dụ');
+ if(exSpeech)exHead.append(exSpeech);
+ exContent.append(exHead);
  if(ex.pin){
   const p=pinyinLine(window.HSKOpenDictionaryCore?.formatPinyin?window.HSKOpenDictionaryCore.formatPinyin(ex.pin):ex.pin);
   exContent.append(p);
@@ -679,7 +683,6 @@ function makeExampleCardNode(ex,targetHan){
  const exVi=document.createElement('p');exVi.className='search-example-vi';exVi.textContent=ex.vi||'';
  exContent.append(exVi);
  exCard.append(exContent);
- const exSpeech=window.HSKSpeech?.button(cnStr,'Nghe câu ví dụ');if(exSpeech)exCard.append(exSpeech);
  return exCard;
 }
 function renderPosAccordions(accStack,w,detailsObj=null,opts={}){
@@ -951,6 +954,80 @@ function buildRelationAccordion(w,title,list,cls){
  body.append(grid,detail);acc.append(body);
  return acc;
 }
+const searchActionIcons={
+ notebook:'M6 4h12v16l-6-4-6 4z',
+ srs:'M20 7h-9a5 5 0 0 0-5 5m10-9 4 4-4 4M4 17h9a5 5 0 0 0 5-5m-10 9-4-4 4-4'
+};
+function setSearchActionIcon(button,icon,label){
+ button.classList.add('search-hero-icon');
+ button.setAttribute('aria-label',label);
+ button.title=label;
+ button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="'+searchActionIcons[icon]+'"/></svg>';
+}
+function searchHeroControls(w,getNotebookWord){
+ const controls=document.createElement('div');
+ controls.className='search-hero-controls';
+ const speech=window.HSKSpeech?.button(w.han,'Nghe phát âm '+w.han);
+ if(speech)controls.append(speech);
+ const notebook=window.HSKNotebook?.button(getNotebookWord);
+ if(notebook){
+  setSearchActionIcon(notebook,'notebook',notebook.textContent);
+  controls.append(notebook);
+ }
+ return controls;
+}
+function wrapSearchCandidateStrip(strip){
+ const frame=document.createElement('div');
+ frame.className='search-candidate-frame';
+ frame.append(strip);
+ let drag=null;
+ let suppressClick=false;
+
+ strip.addEventListener('pointerdown',event=>{
+  suppressClick=false;
+  if(event.pointerType!=='mouse'||event.button!==0)return;
+  if(strip.scrollWidth<=strip.clientWidth)return;
+  drag={id:event.pointerId,x:event.clientX,scrollLeft:strip.scrollLeft,started:false};
+ });
+ strip.addEventListener('pointermove',event=>{
+  if(!drag||event.pointerId!==drag.id)return;
+  const distance=event.clientX-drag.x;
+  if(!drag.started){
+   if(Math.abs(distance)<6)return;
+   drag.started=true;
+   strip.setPointerCapture(event.pointerId);
+   strip.classList.add('is-dragging');
+  }
+  strip.scrollLeft=drag.scrollLeft-distance;
+ });
+ function finishDrag(event){
+  if(!drag||event.pointerId!==drag.id)return;
+  suppressClick=drag.started;
+  drag=null;
+  strip.classList.remove('is-dragging');
+ }
+ strip.addEventListener('pointerup',finishDrag);
+ strip.addEventListener('pointercancel',finishDrag);
+ strip.addEventListener('lostpointercapture',finishDrag);
+ strip.addEventListener('pointerleave',event=>{
+  if(drag&&!drag.started)finishDrag(event);
+ });
+ strip.addEventListener('click',event=>{
+  if(!suppressClick||event.detail===0)return;
+  suppressClick=false;
+  event.preventDefault();
+  event.stopPropagation();
+ },true);
+ return frame;
+}
+function revealSearchCandidate(item){
+ const strip=item.parentElement;
+ const bounds=strip.getBoundingClientRect();
+ const option=item.getBoundingClientRect();
+ const inset=2;
+ if(option.left<bounds.left+inset)strip.scrollLeft+=option.left-bounds.left-inset;
+ else if(option.right>bounds.right-inset)strip.scrollLeft+=Math.min(option.right-bounds.right+inset,option.left-bounds.left-inset);
+}
 function renderSearch() {
  clearTimeout(searchCharTimer);
  const general=searchScope==='general';$('searchResults').hidden=general;$('searchSummary').hidden=general;
@@ -1031,12 +1108,12 @@ function renderSearch() {
   if(!w.isExtended)leftMeta.append(makeMasteryTools(w));
 
   const actions=document.createElement('div');actions.className='search-detail-actions';
-  const speech=window.HSKSpeech?.button(w.han,'Nghe phát âm '+w.han);if(speech)actions.append(speech);
+  body.append(searchHeroControls(w,()=>w));
   if(!w.isExtended){
    const open=document.createElement('button');open.type='button';open.textContent='Mở thẻ HSK';open.onclick=()=>{if(rawQuery)R?.record(rawQuery,w);if(activeLevel!=='all'&&String(w.hsk)!==activeLevel)document.querySelector('[data-filter="'+w.hsk+'"]').click();$('masteryFilter').value='all';rebuildDeck(w);switchMode('learn');$('flashcard').focus();};actions.append(open);
   }
-  const notebook=window.HSKNotebook?.button(()=>w);if(notebook)actions.append(notebook);
-  heroMeta.append(leftMeta,actions);
+  heroMeta.append(leftMeta);
+  if(actions.childElementCount)heroMeta.append(actions);
   body.append(heroMeta);
 
   const accStack=document.createElement('div');accStack.className='search-acc-stack';
@@ -1105,7 +1182,11 @@ function renderSearch() {
    const mHan=document.createElement('strong');mHan.className='search-master-han';mHan.textContent=w.han;
    const mPin=document.createElement('span');mPin.className='search-master-pin';mPin.textContent=formattedPin;
    item.append(mHan,mPin);
-   item.onclick=()=>selectIndex(idx,true);
+   if(formattedPin)item.setAttribute('aria-label',w.han+' '+formattedPin);
+   item.onclick=()=>{
+    selectIndex(idx,true);
+    revealSearchCandidate(item);
+   };
    masterItems.push(item);candidateStrip.append(item);
   }
   const card=document.createElement('details');card.className='result-card dictionary-row search-hanzii-card'+(w.isExtended?' is-extended-result':'')+(idx===0?' is-selected':'');
@@ -1138,7 +1219,7 @@ function renderSearch() {
   cards.push(card);
   cardsCol.append(card);
  });
- if(candidateStrip)mainCol.append(candidateStrip);
+ if(candidateStrip)mainCol.append(wrapSearchCandidateStrip(candidateStrip));
  mainCol.append(cardsCol);
  $('searchResults').append(mainCol,charPanel);
  if(submitted){
