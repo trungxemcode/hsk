@@ -464,7 +464,7 @@ function presentation(lesson,words,store){
  unlockAudio();window.HSKSpeech?.stop();render();pause.focus({preventScroll:true});return close;
 }
 function mount(host,lesson,words,store){
- dispose();const steps=window.HSKGuidedCore.plan(lesson,words);let startedAt=0,index=0,running=false,timer=null,dead=false,answered=false,audio=false,speed=1,retry=null,retries=new Set(),closeShow=()=>{};
+ dispose();const lessonKey=String(lesson?.id||lesson?.vi||lesson?.title||'guided-lesson');const steps=window.HSKGuidedCore.plan(lesson,words);let startedAt=0,index=0,running=false,timer=null,dead=false,answered=false,audio=false,speed=1,retry=null,retries=new Set(),closeShow=()=>{};
  const saved=store.read().guided;if(saved?.version===1&&saved.stepId){const found=steps.findIndex((s,i)=>key(s,i)===saved.stepId);if(found>=0)index=found;}
  function key(s,i){return s.kind+':'+(s.word?.han||s.question?.id||i);}
  function optionOrder(q,s,i){
