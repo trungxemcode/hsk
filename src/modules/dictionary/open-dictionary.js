@@ -343,11 +343,21 @@
   card.ontoggle=()=>{if(card.open){recordHit(query,w);scheduleVi();}};
   target.append(card);
  }
+ let dictionaryChatQuery='';
+ function publishDictionaryChat(w){
+  const level=membership(w),pin=fmtPin(w.pinDisplay||w.pin),mean=vi(w)||'';
+  const word={han:w.han.slice(0,160),pin:pin.slice(0,100),mean:mean.slice(0,600)};
+  const context=[word.pin&&'Pinyin: '+word.pin,word.mean&&'Nghĩa tiếng Việt: '+word.mean].filter(Boolean).join('\n').slice(0,600);
+  window.dispatchEvent(new CustomEvent('hsk-dictionary-chat-context',{detail:{
+   id:'dictionary-'+C.id(w),scope:'dictionary',title:word.han,hsk:Number(level)||1,
+   words:[word],content:{context}
+  }}));
+ }
  function renderOpenWorkspace(target,view,query,openCtx=null,shown=40,onMore=null,selectedRef=null,deferCharPanel=false){
   clearTimeout(charPanelTimer);
   target.replaceChildren();
   const visible=view.slice(0,shown);
-  if(!visible.length){target.classList.remove('has-master-detail');return;}
+  if(!visible.length){target.classList.remove('has-master-detail');window.dispatchEvent(new CustomEvent('hsk-dictionary-chat-context'));return;}
   target.classList.add('has-master-detail');
   let activeIdx=0;
   if(selectedRef?.key){
@@ -368,6 +378,7 @@
    if(selectedRef&&fromUser)selectedRef.key=C.id(entry.w);
    pills.forEach((p,i)=>{const on=i===idx;p.classList.toggle('is-active',on);p.setAttribute('aria-selected',on?'true':'false');});
    activeHost.replaceChildren(buildOpenHeroView(entry,query,openCtx));
+   publishDictionaryChat(entry.w);
    if(deferCharPanel&&!fromUser){
     charPanel.replaceChildren();charPanel.hidden=true;
     charPanelTimer=setTimeout(()=>{if(charPanel.isConnected)B.renderCharPanel?.(charPanel,entry.w);},200);
@@ -436,13 +447,18 @@
     }
     if(found.length<=2000){searchCache.set(cacheKey,found.slice());if(searchCache.size>20)searchCache.delete(searchCache.keys().next().value);}
    }catch(e){if(token===serial){draw(true);status.textContent=found.length?'Đã có kết quả từ phần đã tải; chưa mở được các phần còn lại. '+e.message:e.message;target.dataset.complete='partial';}}}
- function prepare(event){++serial;clearTimeout(lookupDelayTimer);clearTimeout(charPanelTimer);clearTimeout(viTimer);controller?.abort();controller=null;lookupStatus=null;const token=serial,q=B.query().trim(),general=B.scope()==='general',submitted=Boolean(event?.detail?.submitted);box.replaceChildren();box.hidden=!q||!general&&B.results().length>0;if(box.hidden)return;
-  const bar=node('div','','open-dict-bar'),head=node('div','','open-dict-head'),tools=node('div','','open-dict-tools');
+ function prepare(event){++serial;clearTimeout(lookupDelayTimer);clearTimeout(charPanelTimer);clearTimeout(viTimer);controller?.abort();controller=null;lookupStatus=null;const token=serial,q=B.query().trim(),general=B.scope()==='general',submitted=Boolean(event?.detail?.submitted);box.replaceChildren();box.hidden=!q||!general&&B.results().length>0;
+  if(q!==dictionaryChatQuery||box.hidden){
+   dictionaryChatQuery=q;
+   window.dispatchEvent(new CustomEvent('hsk-dictionary-chat-context'));
+  }
+  if(box.hidden)return;
+  const bar=node('div','','open-dict-bar'),head=node('div','','open-dict-head'),tools=node('div','',general?'open-dict-tools is-unified':'open-dict-tools');
   const filterBar=node('div','','search-intent-filters open-dict-filters');filterBar.setAttribute('role','group');filterBar.setAttribute('aria-label','Lọc kết quả tra cứu');filterBar.hidden=true;
-  const status=node('p','','hint'),results=node('div','','result-grid'),context=node('input');context.placeholder='Câu chứa từ (không bắt buộc)';context.maxLength=280;context.setAttribute('aria-label','Ngữ cảnh của từ cần tra');context.className='dictionary-context';
+  const status=node('p','','hint'),results=node('div','','result-grid'),context=node('input');context.placeholder='Câu chứa từ';context.maxLength=280;context.setAttribute('aria-label','Ngữ cảnh của từ cần tra');context.className='dictionary-context';
   const baseEntries=sortDictionaryEntries(B.results().map(r=>({w:bridgeItem(r.w),score:r.score,tier:r.tier||(r.score>=140?2:1),band:r.band||(r.score>=140?5:r.score>=110?4:3),hasPinyin:Boolean(r.hasPinyin),hasViMatch:Boolean(r.hasVi)})),q);
   const aiPanel=node('div','','dictionary-ai-panel'),onTerms=(terms,t,_answer,chips)=>{filterBar.replaceChildren();filterBar.hidden=true;semanticMatches(terms,results,status,t,q,chips,baseEntries,aiPanel);},explain=(silentError=false)=>askAI({han:q,trad:q,pin:'',mean:'Chưa có nghĩa từ điển; cần xác định theo ngữ cảnh.'},aiPanel,context.value,onTerms,null,silentError);
-  const actions=node('div','','dictionary-actions');if(!general)actions.append(button('Tra từ mở rộng',()=>lookup(q,results,status,serial,false,filterBar)));actions.append(button('Tra nghĩa / Giải thích bằng AI',()=>explain(false)));
+  const actions=node('div','','dictionary-actions');if(!general)actions.append(button('Tra từ mở rộng',()=>lookup(q,results,status,serial,false,filterBar)));const askMeaning=button('Tra nghĩa AI',()=>explain(false));askMeaning.setAttribute('aria-label','Tra nghĩa / Giải thích bằng AI');actions.append(askMeaning);
   head.append(node('h3',general?'Kết quả tra cứu':'Tham khảo ngoài kho HSK'),status);
   tools.append(context,actions);
   bar.append(head,tools);

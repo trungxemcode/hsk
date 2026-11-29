@@ -1,5 +1,5 @@
 {
-  "request": "Unify the search modes and remove the separate entry usage card on the desktop and mobile vocabulary search page.",
+  "request": "Unify vocabulary search and remove the separate entry usage card. Compact vocabulary controls on mobile, keep the AI lookup tools on one row, and add contextual chat in the vocabulary search route.",
   "excludedRoutes": [
     "search"
   ],

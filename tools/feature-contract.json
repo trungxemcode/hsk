@@ -870,6 +870,27 @@
       ]
     },
     {
+      "id": "dictionary-context-chat",
+      "name": "Hỏi AI theo mục từ đang tra",
+      "checks": [
+        {
+          "kind": "contains",
+          "file": "src/modules/dictionary/open-dictionary.js",
+          "value": "hsk-dictionary-chat-context"
+        },
+        {
+          "kind": "contains",
+          "file": "src/modules/translation/lesson-chat.js",
+          "value": "hsk-dictionary-chat-context"
+        },
+        {
+          "kind": "contains",
+          "file": "tools/check-search-tabs-ui.cjs",
+          "value": "another word starts a separate chat"
+        }
+      ]
+    },
+    {
       "id": "notebook-factory",
       "name": "Tạo sổ từ vựng",
       "checks": [

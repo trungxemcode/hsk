@@ -16,6 +16,12 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
    page.on('pageerror',e=>errors.push(e.message));
    await page.route('https://**/*',r=>r.abort());
    await page.route('**/account-config.json',r=>r.fulfill({contentType:'application/json',body:'{"enabled":false}'}));
+   const chatRequests=[];
+   await page.route('**/translation-config.json',r=>r.fulfill({json:{enabled:true,endpoint:'https://chat-test.invalid/translate'}}));
+   await page.route('https://chat-test.invalid/lesson-ask',r=>{
+    chatRequests.push(r.request().postDataJSON());
+    return r.fulfill({json:{answer:'Phản hồi theo ngữ cảnh của mục từ.'}});
+   });
    await page.goto('http://127.0.0.1:'+server.address().port+'/app-hoc-hsk.html');
    await page.waitForFunction(()=>!!window.HSKStudio&&!!window.HSKLessons,{timeout:25000});
    for(const theme of ['light','dark']){
@@ -112,6 +118,61 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
     assert.equal(await page.locator('#openDictionary .open-hanzii-active .dictionary-ai').count(),0,'usage card removed from the entry');
     assert.equal(await page.locator('#openDictionary .open-dict-filters').getByText(/^(HSK|Hay tra) \(/).count(),0,'ranking stays out of the UI');
    }
+   await page.waitForFunction(()=>!!window.HSKOpenDictionary,undefined,{timeout:25000});
+   await page.evaluate(()=>{
+    document.documentElement.dataset.theme='light';
+    window.HSKStudio.navigate('search');
+   });
+   const query=page.locator('#searchInput');
+   await query.fill('xin chào');
+   await query.press('Enter');
+   const launcher=page.locator('#lessonChatButton');
+   await launcher.waitFor({state:'visible'});
+   const [contextBox,meaningBox]=await Promise.all([
+    page.locator('#openDictionary .dictionary-context').boundingBox(),
+    page.getByRole('button',{name:'Tra nghĩa / Giải thích bằng AI',exact:true}).boundingBox(),
+   ]);
+   assert(contextBox&&meaningBox&&Math.abs(contextBox.y-meaningBox.y)<1,'AI lookup controls share one row');
+   assert(contextBox.x+contextBox.width<=meaningBox.x&&meaningBox.x+meaningBox.width<=width,'AI lookup controls fit the viewport');
+   if(width===390&&process.env.HSK_SCREENSHOT_DIR){
+    fs.mkdirSync(process.env.HSK_SCREENSHOT_DIR,{recursive:true});
+    await page.evaluate(()=>document.querySelector('.workspace').scrollTop=0);
+    await page.screenshot({path:path.join(process.env.HSK_SCREENSHOT_DIR,'vocabulary-chat-launcher.png')});
+   }
+   const greeting=page.locator('#openDictionary .search-master-item').filter({hasText:'你好'}).first();
+   await greeting.click();
+   assert.equal(await launcher.getAttribute('aria-label'),'Hỏi AI về từ 你好');
+   await page.evaluate(()=>{window.HSKAccountDashboard={user:{uid:'vocabulary-chat',getIdToken:async()=>'local-test-token'}};});
+   await launcher.click();
+   assert.equal(chatRequests.length,0,'opening the chat does not send a request');
+   const chat=page.locator('#lessonChatPanel');
+   const input=chat.locator('#lessonChatInput');
+   assert.match(await chat.locator('#lessonChatTitle').innerText(),/你好/);
+   await input.fill('Dùng trong tình huống nào?');
+   await chat.locator('#lessonChatSend').click();
+   await chat.getByText('Phản hồi theo ngữ cảnh của mục từ.').waitFor();
+   const first=chatRequests[0];
+   assert.equal(first.lesson.id,'open-dictionary');
+   assert.equal(first.lesson.words[0].han,'你好');
+   assert.match(first.lesson.words[0].pin,/hǎo/);
+   assert.match(first.lesson.words[0].mean,/xin chào/);
+   assert(first.hsk>=1&&first.hsk<=6,'non-HSK terms still satisfy transport validation');
+   assert.equal(first.question,'Dùng trong tình huống nào?');
+   await input.fill('Có dùng với người lớn tuổi không?');
+   await chat.locator('#lessonChatSend').click();
+   await chat.getByText('Phản hồi theo ngữ cảnh của mục từ.').nth(1).waitFor();
+   assert.match(chatRequests[1].lesson.content.context,/Dùng trong tình huống nào/);
+   if(width===390&&process.env.HSK_SCREENSHOT_DIR){
+    await page.screenshot({path:path.join(process.env.HSK_SCREENSHOT_DIR,'vocabulary-chat-panel.png')});
+   }
+   await chat.locator('#lessonChatClose').click();
+   await page.locator('#openDictionary .search-master-item').filter({hasText:'您好'}).first().click();
+   await launcher.click();
+   assert.match(await chat.locator('#lessonChatTitle').innerText(),/您好/);
+   assert.equal(await chat.locator('.lesson-chat-message').count(),0,'another word starts a separate chat');
+   await page.evaluate(()=>window.HSKStudio.navigate('home'));
+   assert.equal(await chat.isVisible(),false);
+   assert.equal(await launcher.isVisible(),false);
    assert.deepEqual(errors,[], 'no page script errors');
    console.log('PASS search subtabs '+width+'px both themes and navigation');
    await page.close();

@@ -6637,3 +6637,38 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   color:var(--rd-brand) !important;
   border-color:var(--rd-brand) !important;
 }
+
+/* Compact vocabulary controls while keeping the adjacent tools and shared header in place. */
+html body:not(#_rd).studio-enabled #searchPanel #openDictionary .open-dict-tools.is-unified{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:6px;
+}
+html body:not(#_rd).studio-enabled #searchPanel #openDictionary .open-dict-tools.is-unified .dictionary-context{
+  width:100%;
+}
+@media(max-width:720px){
+  html body:not(#_rd).studio-enabled:not([data-search-tool="handwriting"]) main.workspace:has(#searchPanel:not([hidden])){
+    padding-top:12px !important;
+  }
+  html body:not(#_rd).studio-enabled:not([data-search-tool="handwriting"]) #searchPanel{
+    padding-top:8px !important;
+  }
+  html body:not(#_rd).studio-enabled:not([data-search-tool="handwriting"]) #searchPanel > .studio-search-tabs{
+    display:grid !important;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+  html body:not(#_rd).studio-enabled:not([data-search-tool="handwriting"]) #searchPanel > .studio-search-tabs button{
+    min-width:0;
+    padding-inline:4px !important;
+    white-space:nowrap;
+  }
+  html body:not(#_rd).studio-enabled #searchPanel #openDictionary .open-dict-tools.is-unified :is(.dictionary-context,.dictionary-actions button){
+    min-height:44px !important;
+    height:44px;
+  }
+  html body:not(#_rd).studio-enabled #searchPanel #openDictionary .open-dict-tools.is-unified .dictionary-context{
+    font-size:16px !important;
+  }
+}
