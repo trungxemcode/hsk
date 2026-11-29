@@ -1,5 +1,5 @@
 {
-  "request": "Optimize the open dictionary inside #searchPanel on the HSK search page: remove English gloss display, use the Hanzii-style two-column master-detail layout with a visible candidate list and character stroke panel, and keep mobile result rows compact and tappable. Only this search page may change; all other routes and shared navigation remain protected.",
+  "request": "Compact Hanzii-style dictionary layout inside #searchPanel on mobile and desktop: move #openDictionary results above the AI toolbar, make the candidate strip horizontally scrollable, and tighten mobile search header spacing. Only this search page may change; all other routes and shared navigation remain protected.",
   "excludedRoutes": [
     "lessons",
     "search"
