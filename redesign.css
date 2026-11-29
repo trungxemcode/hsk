@@ -5402,7 +5402,8 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   white-space:nowrap;
 }
 html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-hero-head .dictionary-row-han{
-  font-size:28px !important;
+  font-size:clamp(34px,calc(30px + 1vw),40px) !important;
+  overflow-wrap:anywhere;
   font-weight:750 !important;
   line-height:1.15 !important;
   color:var(--rd-brand) !important;
@@ -6224,8 +6225,8 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
 }
 html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-example-cn{
   margin:0;
-  font-size:16px;
-  font-weight:600;
+  font-size:clamp(19px,calc(18px + .3vw),21px);
+  font-weight:650;
   line-height:1.45;
   color:var(--rd-ink);
 }
@@ -6604,7 +6605,7 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   cursor:grabbing;
 }
 html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) .search-candidate-strip .search-master-han{
-  font-size:15px !important;
+  font-size:18px !important;
   font-weight:650 !important;
   line-height:1.35;
   color:inherit !important;
@@ -6758,4 +6759,9 @@ html body:not(#_rd).studio-enabled #searchPanel #openDictionary .open-dict-tools
   html body:not(#_rd).studio-enabled #searchPanel #openDictionary .open-dict-tools.is-unified .dictionary-context{
     font-size:16px !important;
   }
+}
+
+/* Use a CJK font for lookup text while preserving the surrounding interface type. */
+html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictionary) :is(.search-hero-head .dictionary-row-han,.search-example-cn,.search-candidate-strip .search-master-han){
+  font-family:"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif !important;
 }
