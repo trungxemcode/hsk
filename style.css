@@ -984,6 +984,23 @@
   --qa-message-label:var(--sub);--qa-input-border:var(--line-dark);--qa-placeholder:var(--muted);--qa-send-ink:var(--surface);
   --qa-shadow-menu:var(--shadow);--qa-shadow-composer:var(--shadow);
   --qa-radius-compact:8px;--qa-radius-message:18px;--qa-radius-flat:0;
+
+  /* iOS mobile visual polish tokens (Phase 1; consumed only under mobile-ux). */
+  --ios-canvas:#f2f2f7;
+  --ios-surface:#ffffff;
+  --ios-surface-2:#f9f9fb;
+  --ios-nav-bg:rgba(242,242,247,.84);
+  --ios-dock-bg:rgba(249,249,251,.88);
+  --ios-hairline:rgba(60,60,67,.12);
+  --ios-input-bg:rgba(118,118,128,.12);
+  --ios-grabber:rgba(60,60,67,.3);
+  --ios-backdrop:rgba(0,0,0,.38);
+  --ios-shadow-card:0 1px 2px rgba(0,0,0,.04);
+  --ios-radius-card:16px;
+  --ios-radius-sheet:24px 24px 0 0;
+  --ios-radius-dock-pill:14px;
+  --ios-radius-input:12px;
+  --ios-radius-grabber:999px;
 }
 html[data-theme="dark"]{
   color-scheme:dark;
@@ -1046,6 +1063,18 @@ html[data-theme="dark"]{
   --qa-bright:#ffffff;--qa-subtle:#888888;--qa-muted-text:#aaaaaa;--qa-scroll:#555555;
   --qa-message-label:#b7b7b7;--qa-input-border:#4b4b4b;--qa-placeholder:#9b9b9b;--qa-send-ink:#222222;
   --qa-shadow-menu:0 8px 28px #0008;--qa-shadow-composer:0 3px 16px #0006;
+
+  /* iOS OLED dark mode tokens (Phase 1; consumed only under mobile-ux). */
+  --ios-canvas:#000000;
+  --ios-surface:#1c1c1e;
+  --ios-surface-2:#2c2c2e;
+  --ios-nav-bg:rgba(18,18,20,.84);
+  --ios-dock-bg:rgba(22,22,24,.88);
+  --ios-hairline:rgba(255,255,255,.12);
+  --ios-input-bg:rgba(118,118,128,.24);
+  --ios-grabber:rgba(235,235,245,.32);
+  --ios-backdrop:rgba(0,0,0,.58);
+  --ios-shadow-card:none;
 }
 
 
