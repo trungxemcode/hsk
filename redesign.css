@@ -7433,6 +7433,8 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   html body:not(#_rd).studio-enabled.mobile-ux.ios-music-preserve #musicMenuLibraryRow#musicMenuLibraryRow{border-radius:var(--radius-none) !important;}
   html body:not(#_rd).studio-enabled.mobile-ux.ios-music-preserve #musicMenuSubCancel#musicMenuSubCancel{border-radius:var(--ios-radius-pill-btn) !important;}
   html body:not(#_rd).studio-enabled.mobile-ux.ios-music-preserve #drawer#drawer .drawer-route-nav .drawer-item{border-radius:var(--ios-radius-input) !important;}
+  /* Preserve the exact pre-overhaul desktop geometry of both music workbench routes. */
+  html body:not(#_rd).studio-enabled[data-studio-hub="music"] #musicPanel .music-wb-sticky-inner{margin:0 !important;}
 
   html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .shortcut-grid.ios-proto-shortcuts{
     display:grid !important;
@@ -7487,11 +7489,11 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut-arrow{display:none !important;}
   html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut:is(:hover,:active,:focus-visible){
-    background:var(--accent) !important;
+    background:var(--press-active-bg) !important;
     color:var(--palette-white) !important;
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut:is(:hover,:active,:focus-visible) .shortcut-icon{
-    background:var(--accent) !important;
+    background:var(--press-active-bg) !important;
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut:is(:hover,:active,:focus-visible) svg{
     color:var(--palette-white) !important;
