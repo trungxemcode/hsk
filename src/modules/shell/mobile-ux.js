@@ -251,13 +251,23 @@ $('planForm').addEventListener('submit',()=>{const before=window.HSKPlanner?.pla
    <button type="button" class="ios-proto-sq" data-proto-go="srs"><span class="ios-proto-sq-ic is-srs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.3-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16"/><path d="M3 21v-5h5"/></svg></span><strong>Ôn SRS</strong><span class="ios-proto-sq-sub" id="iosProtoSrsSub">Đến hạn</span></button>
    <button type="button" class="ios-proto-sq" data-proto-go="quiz"><span class="ios-proto-sq-ic is-quiz"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><strong>Trắc nghiệm</strong><span class="ios-proto-sq-sub">5 phút</span></button>
    <button type="button" class="ios-proto-sq" data-proto-go="ai-qa"><span class="ios-proto-sq-ic is-ai"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></svg></span><strong>Gia sư AI</strong><span class="ios-proto-sq-sub">Hỏi đáp</span></button>
-   <button type="button" class="ios-proto-sq" data-proto-go="music-play"><span class="ios-proto-sq-ic is-music"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><strong>Nghe nhạc</strong><span class="ios-proto-sq-sub">HSK Chill</span></button>
+   <button type="button" class="ios-proto-sq" data-proto-go="notebook"><span class="ios-proto-sq-ic is-music"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><strong>Sổ từ vựng</strong><span class="ios-proto-sq-sub">Từ đã lưu</span></button>
   </section>
   <section class="ios-proto-plan" aria-label="Kế hoạch hôm nay">
    <div class="ios-proto-plan-head"><span>KẾ HOẠCH HÔM NAY</span><button type="button" id="iosProtoPlanEdit">Chỉnh sửa</button></div>
    <div class="ios-proto-group" id="iosProtoPlanList"></div>
   </section>`;
  $('studioHome')?.prepend(protoHome);
+ // Keep the real music and podcast entry points visible in the redesigned home shell.
+ const homeMediaGrid=$('studioHome')?.querySelector('.home-music-grid');
+ const protoShortcuts=protoHome.querySelector('.ios-proto-squircles');
+ const homePrimary=$('studioHome')?.querySelector('.dashboard-primary');
+ function placeHomeMediaGrid(){
+  if(!homeMediaGrid)return;
+  if(media.matches&&!narrowRail.matches&&protoShortcuts)protoShortcuts.after(homeMediaGrid);
+  else if(homePrimary){const anchor=homePrimary.querySelector('.pathway-head');if(anchor)anchor.before(homeMediaGrid);else homePrimary.append(homeMediaGrid);}
+ }
+ placeHomeMediaGrid();media.addEventListener('change',placeHomeMediaGrid);narrowRail.addEventListener('change',placeHomeMediaGrid);
  // Wire prototype controls to real app modules
  protoHome.querySelector('.ios-proto-search')?.addEventListener('click',e=>{if(e.target.closest('.ios-proto-draw-btn'))return;window.HSKStudio?.navigate('search');setTimeout(()=>$('searchInput')?.focus(),50);});
  protoHome.querySelector('.ios-proto-draw-btn')?.addEventListener('click',e=>{e.stopPropagation();window.HSKStudio?.navigate('search');setTimeout(()=>$('handwritingOpen')?.click(),50);});
@@ -269,7 +279,7 @@ $('planForm').addEventListener('submit',()=>{const before=window.HSKPlanner?.pla
  $('iosProtoWordTap')?.addEventListener('click',()=>{const han=$('iosProtoWordHan')?.textContent?.trim();if(!han)return;window.HSKStudio?.navigate('search');if($('searchInput')){$('searchInput').value=han;$('searchForm')?.requestSubmit();}});
  protoHome.querySelectorAll('[data-proto-go]').forEach(b=>b.addEventListener('click',()=>window.HSKStudio?.navigate(b.dataset.protoGo)));
  function syncIosVisualIcons(){
-  if(!media.matches)return;
+  if(!media.matches||narrowRail.matches)return;
   // 1. Keep optically centered SVG flame in #homeStreak
   const streak=$('homeStreak');
   if(streak&&!streak.querySelector('.ios-flame-svg')){
@@ -355,7 +365,7 @@ $('planForm').addEventListener('submit',()=>{const before=window.HSKPlanner?.pla
   const hub=body.dataset.studioHub||'';
   const inMusic=iosMusic.has(currentRoute)||iosMusic.has(hub);
   const showBack=media.matches&&!body.classList.contains('mobile-focus')&&!iosRoots.has(currentRoute)&&!inMusic;
-  const showLarge=media.matches&&!body.classList.contains('mobile-focus')&&iosRoots.has(currentRoute)&&!inMusic&&!body.classList.contains('lesson-focus');
+  const showLarge=media.matches&&!narrowRail.matches&&!body.classList.contains('mobile-focus')&&iosRoots.has(currentRoute)&&!inMusic&&!body.classList.contains('lesson-focus');
   hidden(subpageBar,!showBack);
   hidden(largeTitleWrap,!showLarge);
   body.classList.toggle('ios-has-large-title',showLarge);
