@@ -7360,8 +7360,8 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #mobileDock .bottom-nav{
     pointer-events:auto;
     background:var(--ios-float-glass) !important;
-    backdrop-filter:saturate(200%) blur(26px) !important;
-    -webkit-backdrop-filter:saturate(200%) blur(26px) !important;
+    backdrop-filter:saturate(200%) blur(22px) !important;
+    -webkit-backdrop-filter:saturate(200%) blur(22px) !important;
     border:0.5px solid var(--ios-float-border) !important;
     border-radius:var(--ios-radius-pill-btn) !important;
     box-shadow:var(--ios-float-shadow) !important;
