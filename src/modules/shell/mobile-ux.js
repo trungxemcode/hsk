@@ -267,7 +267,6 @@ $('planForm').addEventListener('submit',()=>{const before=window.HSKPlanner?.pla
  const home=$('studioHome');
  const homePrimary=home?.querySelector('.dashboard-primary');
  const homeDashboard=home?.querySelector('.dashboard-grid');
- homeShortcutGrid?.classList.add('ios-proto-shortcuts');
  protoShortcuts?.remove();
  function placeHomeContent(){
   const homeWord=$('homeDailyWord');
@@ -275,6 +274,7 @@ $('planForm').addEventListener('submit',()=>{const before=window.HSKPlanner?.pla
   const homeCustomCard=$('homeCustomLesson');
   const inMusic=iosMusic.has(currentRoute)||iosMusic.has(body.dataset.studioHub||'');
   if(media.matches&&!narrowRail.matches&&!inMusic){
+   homeShortcutGrid?.classList.add('ios-proto-shortcuts');
    if(homeHero&&homeHero.parentElement!==protoHome&&protoSearch)protoSearch.after(homeHero);
    if(homeWord&&homeHero&&homeWord.parentElement===protoHome&&homeHero.nextElementSibling!==homeWord)homeHero.after(homeWord);
    if(homeSearchDetails&&homeWord&&homeSearchDetails.parentElement===protoHome&&homeWord.nextElementSibling!==homeSearchDetails)homeWord.after(homeSearchDetails);
@@ -287,6 +287,7 @@ $('planForm').addEventListener('submit',()=>{const before=window.HSKPlanner?.pla
     else protoHome.append(homeCustomCard);
    }
   }else if(homePrimary){
+   homeShortcutGrid?.classList.remove('ios-proto-shortcuts');
    const mediaAnchor=homePrimary.querySelector('.home-music-grid')||homePrimary.querySelector('.pathway-head');
    if(homeShortcutGrid&&mediaAnchor)mediaAnchor.before(homeShortcutGrid);else if(homeShortcutGrid)homePrimary.prepend(homeShortcutGrid);
    const pathway=homePrimary.querySelector('.pathway-head');
