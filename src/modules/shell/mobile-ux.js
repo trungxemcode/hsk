@@ -413,6 +413,7 @@ $('planForm').addEventListener('submit',()=>{const before=window.HSKPlanner?.pla
   placeHomeContent();
   const hub=body.dataset.studioHub||'';
   const inMusic=iosMusic.has(currentRoute)||iosMusic.has(hub);
+  body.classList.toggle('ios-music-preserve',inMusic);
   const showBack=media.matches&&!body.classList.contains('mobile-focus')&&!iosRoots.has(currentRoute)&&!inMusic;
   const showLarge=media.matches&&!narrowRail.matches&&!body.classList.contains('mobile-focus')&&iosRoots.has(currentRoute)&&!inMusic&&!body.classList.contains('lesson-focus');
   hidden(subpageBar,!showBack);
