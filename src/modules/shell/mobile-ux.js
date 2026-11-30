@@ -271,22 +271,37 @@ $('planForm').addEventListener('submit',()=>{const before=window.HSKPlanner?.pla
  protoShortcuts?.remove();
  function placeHomeContent(){
   const homeWord=$('homeDailyWord');
+  const homeSearchDetails=$('homeQuickSearch')?.closest('.overview-search');
+  const homeCustomCard=$('homeCustomLesson');
   const inMusic=iosMusic.has(currentRoute)||iosMusic.has(body.dataset.studioHub||'');
   if(media.matches&&!narrowRail.matches&&!inMusic){
    if(homeHero&&homeHero.parentElement!==protoHome&&protoSearch)protoSearch.after(homeHero);
    if(homeWord&&homeHero&&homeWord.parentElement===protoHome&&homeHero.nextElementSibling!==homeWord)homeHero.after(homeWord);
-   const anchor=homeWord?.parentElement===protoHome?homeWord:homeHero;
+   if(homeSearchDetails&&homeWord&&homeSearchDetails.parentElement===protoHome&&homeWord.nextElementSibling!==homeSearchDetails)homeWord.after(homeSearchDetails);
+   const anchor=homeSearchDetails?.parentElement===protoHome?homeSearchDetails:(homeWord?.parentElement===protoHome?homeWord:homeHero);
    if(homeShortcutGrid&&anchor&&anchor.nextElementSibling!==homeShortcutGrid)anchor.after(homeShortcutGrid);
    if(homeMediaGrid&&homeShortcutGrid&&homeShortcutGrid.nextElementSibling!==homeMediaGrid)homeShortcutGrid.after(homeMediaGrid);
+   if(homeCustomCard&&homeCustomCard.parentElement!==protoHome){
+    if(homeMediaGrid?.parentElement===protoHome)homeMediaGrid.after(homeCustomCard);
+    else if(homeShortcutGrid?.parentElement===protoHome)homeShortcutGrid.after(homeCustomCard);
+    else protoHome.append(homeCustomCard);
+   }
   }else if(homePrimary){
    const mediaAnchor=homePrimary.querySelector('.home-music-grid')||homePrimary.querySelector('.pathway-head');
    if(homeShortcutGrid&&mediaAnchor)mediaAnchor.before(homeShortcutGrid);else if(homeShortcutGrid)homePrimary.prepend(homeShortcutGrid);
    const pathway=homePrimary.querySelector('.pathway-head');
    if(homeMediaGrid&&pathway)pathway.before(homeMediaGrid);else if(homeMediaGrid)homePrimary.append(homeMediaGrid);
    if(homeHero&&homeHero.parentElement===protoHome)home.insertBefore(homeHero,homeDashboard||home.firstChild);
-   if(homeWord&&homeWord.parentElement===protoHome){
-    if(inMusic&&media.matches&&!narrowRail.matches||narrowRail.matches)home.insertBefore(homeWord,homeHero||homeDashboard||null);
-    else home.insertBefore(homeWord,homeDashboard?.nextSibling||null);
+   const restoreMobile=media.matches&&(inMusic||narrowRail.matches);
+   if(restoreMobile){
+    if(homeWord&&homeWord.parentElement===protoHome)home.insertBefore(homeWord,homeHero||homeDashboard||null);
+    if(homeSearchDetails&&homeSearchDetails.parentElement===protoHome)home.insertBefore(homeSearchDetails,homeWord||homeHero||homeDashboard||null);
+    if(homeCustomCard&&homeCustomCard.parentElement===protoHome&&homeHero)homeHero.after(homeCustomCard);
+   }else{
+    const homeSide=home.querySelector('.dashboard-side');
+    const sideNodes=[homeSearchDetails,homeWord].filter(node=>node?.parentElement===protoHome);
+    if(homeSide&&sideNodes.length)homeSide.prepend(...sideNodes);
+    if(homeCustomCard&&homeCustomCard.parentElement===protoHome&&homeSide)homeSide.append(homeCustomCard);
    }
   }
  }
