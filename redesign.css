@@ -7260,13 +7260,13 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     justify-content:center !important;
     line-height:1 !important;
   }
-  /* Replace misaligned Unicode '⌄' on level-pill with optically centered CSS chevron */
+  /* Replace misaligned Unicode '⌄' on level-pill with real SVG chevron */
   html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHeader .level-pill{
-    gap:6px !important;
+    gap:5px !important;
     padding:0 12px !important;
     min-height:36px !important;
     height:36px !important;
-    border-radius:var(--ios-radius-pill-btn) !important;
+    border-radius:var(--radius-pill) !important;
     background:var(--ios-input-bg) !important;
     border:0 !important;
     box-shadow:none !important;
@@ -7274,35 +7274,41 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     font-weight:650 !important;
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHeader .level-pill::after{
-    content:"" !important;
-    display:inline-block !important;
-    width:6px !important;
-    height:6px !important;
-    margin:0 0 2px 0 !important;
-    border-right:1.8px solid currentColor !important;
-    border-bottom:1.8px solid currentColor !important;
-    transform:rotate(45deg) !important;
-    opacity:.68;
+    content:none !important;
+    display:none !important;
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHeader #homeStreak{
     min-height:36px !important;
     height:36px !important;
-    border-radius:var(--ios-radius-pill-btn) !important;
+    gap:4px !important;
+    padding:0 11px !important;
+    border-radius:var(--radius-pill) !important;
     border:0 !important;
     box-shadow:none !important;
+    font-variant-numeric:tabular-nums;
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHeader #menuBtn{
     background:var(--ios-input-bg) !important;
     border:0 !important;
-    border-radius:var(--ios-radius-pill-btn) !important;
+    border-radius:var(--radius-pill) !important;
     box-shadow:none !important;
   }
+  /* Purple gradient circular avatar matching prototype image_5 */
   html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHeader #headerInfo{
-    width:38px !important;
-    height:38px !important;
-    min-height:38px !important;
+    width:36px !important;
+    height:36px !important;
+    min-height:36px !important;
     padding:0 !important;
-    border-radius:var(--ios-radius-pill-btn) !important;
+    border:0 !important;
+    border-radius:var(--radius-pill) !important;
+    background:linear-gradient(145deg,var(--rd-static-color-034),var(--rd-static-color-035)) !important;
+    color:var(--palette-white) !important;
+    box-shadow:var(--shadow-rd-004) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHeader #headerInfo :is(i,svg){
+    color:var(--palette-white) !important;
+    width:17px !important;
+    height:17px !important;
   }
 
   /* 2. Collapsible iOS Large Title Header (transparent at top -> frosted glass on scroll) */
@@ -7380,7 +7386,7 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #mobileDock .bottom-nav button.active{
     background:var(--ios-float-active-bg) !important;
     color:var(--ios-float-active-ink) !important;
-    border-radius:var(--ios-radius-pill-btn) !important;
+    border-radius:var(--radius-pill) !important;
     box-shadow:none !important;
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #mobileDock .bottom-nav button.active svg{
@@ -7413,12 +7419,46 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     padding:0 !important;
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome .overview-search > summary{
+    display:flex !important;
+    align-items:center !important;
+    gap:10px !important;
     margin:0 !important;
-    padding:11px 14px !important;
+    padding:9px 10px 9px 12px !important;
     min-height:42px !important;
-    font-size:14.5px !important;
-    font-weight:500 !important;
+    font-size:15px !important;
+    font-weight:450 !important;
     color:var(--sub) !important;
+    list-style:none !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome .overview-search > summary::after{
+    content:none !important;
+    display:none !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-search-ico{
+    color:var(--sub);
+    flex:none;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-search-placeholder{
+    flex:1;
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    color:var(--sub);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-search-draw-pill{
+    flex:none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:5px 10px;
+    border-radius:var(--ios-radius-seg-item);
+    background:var(--ios-surface);
+    color:var(--sub);
+    font-size:12px;
+    font-weight:650;
+    line-height:1;
+    box-shadow:var(--ios-shadow-card);
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #mobileTodayHero{
     order:2;
@@ -7437,8 +7477,9 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     opacity:.88;
   }
   /* Crisp white primary CTA button inside Hero (matching prototype) */
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 #mobileTodayHero .mobile-hero-cta:not(:disabled){
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 #mobileTodayHero button.mobile-hero-cta:not(:disabled){
     background:var(--palette-white) !important;
+    background-image:none !important;
     color:var(--accent-dark) !important;
     border:0 !important;
     border-radius:var(--ios-radius-input) !important;

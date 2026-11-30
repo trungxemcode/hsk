@@ -208,10 +208,38 @@ $('planForm').addEventListener('submit',()=>{const before=window.HSKPlanner?.pla
  const edgeInd=el('div','‹','ios-edge-back-indicator');edgeInd.id='iosEdgeBackIndicator';edgeInd.setAttribute('aria-hidden','true');body.append(edgeInd);
  const iosLargeNames={home:'Hôm nay',lessons:'Bài học',practice:'Luyện tập',notebook:'Sổ từ',search:'Tra cứu'};
  function formatIosDate(){try{const d=new Date(),days=['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];return days[d.getDay()]+', '+d.getDate()+' Thg '+(d.getMonth()+1);}catch{return '';}}
+ function syncIosVisualIcons(){
+  if(!media.matches)return;
+  // 1. Replace emoji flame in #homeStreak with optically centered SVG flame
+  const streak=$('homeStreak');
+  if(streak&&!streak.querySelector('.ios-flame-svg')){
+   const num=(streak.textContent||'0').replace(/[^\d]/g,'')||'0';
+   streak.textContent='';
+   streak.insertAdjacentHTML('beforeend','<svg class="ios-flame-svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.9 2.3c-.4-.4-1.1-.3-1.3.2-.6 1.8-1.7 3.2-3 4.5-1.9 1.9-3.6 3.7-3.6 7 0 4 3.1 7 7 7s7-3 7-7c0-2.6-1.2-5-2.9-6.6-.4-.4-1.1-.2-1.2.4-.2 1-.7 1.8-1.5 2.3.7-2.6.5-5.6-.5-7.8Z"/></svg><span class="ios-streak-num"></span>');
+   text(streak.querySelector('.ios-streak-num'),num);
+  }
+  // 2. Attach optically centered SVG chevron to #levelPill
+  const pill=$('levelPill');
+  if(pill&&!pill.querySelector('.ios-chev-svg')){
+   pill.insertAdjacentHTML('beforeend','<svg class="ios-chev-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
+  }
+  // 3. Upgrade Home .overview-search > summary into true iOS Search Bar (magnifying glass + placeholder + Vẽ pill)
+  const searchSum=document.querySelector('#studioHome .overview-search > summary');
+  if(searchSum&&!searchSum.dataset.iosSearchBar){
+   searchSum.dataset.iosSearchBar='1';
+   searchSum.textContent='';
+   searchSum.insertAdjacentHTML('beforeend','<svg class="ios-search-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m20 20-3.8-3.8"/></svg><span class="ios-search-placeholder">Tra chữ Hán, pinyin, nghĩa…</span><span class="ios-search-draw-pill" role="button" tabindex="0" aria-label="Vẽ chữ Hán">Vẽ</span>');
+   const drawPill=searchSum.querySelector('.ios-search-draw-pill');
+   const openDraw=e=>{e.preventDefault();e.stopPropagation();window.HSKStudio?.navigate('search');setTimeout(()=>$('handwritingOpen')?.click(),40);};
+   drawPill?.addEventListener('click',openDraw);
+   drawPill?.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')openDraw(e);});
+  }
+ }
  function syncScrollGlass(){const y=Math.max(main?.scrollTop||0,area?.scrollTop||0,document.scrollingElement?.scrollTop||0,window.scrollY||0);const hdrB=$('studioHeader')?.getBoundingClientRect().bottom||56;const passed=!largeTitleWrap.hidden&&largeTitleWrap.getBoundingClientRect().bottom<hdrB+4;body.classList.toggle('ios-scrolled',media.matches&&(y>22||passed));}
  document.addEventListener('scroll',syncScrollGlass,{passive:true,capture:true});
  window.addEventListener('scroll',syncScrollGlass,{passive:true});
  function syncSubpageBar(){
+  syncIosVisualIcons();
   const hub=body.dataset.studioHub||'';
   const inMusic=iosMusic.has(currentRoute)||iosMusic.has(hub);
   const showBack=media.matches&&!body.classList.contains('mobile-focus')&&!iosRoots.has(currentRoute)&&!inMusic;
