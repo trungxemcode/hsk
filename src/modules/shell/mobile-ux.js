@@ -200,13 +200,31 @@ $('planForm').addEventListener('submit',()=>{const before=window.HSKPlanner?.pla
  const backBtn=btn('',()=>goBack(),'ios-back-btn');backBtn.id='iosBackBtn';backBtn.setAttribute('aria-label','Quay lại trang trước');
  const backChev=el('span','‹','ios-back-chevron');backChev.setAttribute('aria-hidden','true');
  const backText=el('span','Quay lại','ios-back-label');backBtn.append(backChev,backText);subpageBar.append(backBtn);
- if(main)main.prepend(subpageBar);
+ const largeTitleWrap=el('div',undefined,'ios-large-title-wrap');largeTitleWrap.id='iosLargeTitleWrap';largeTitleWrap.hidden=true;
+ const largeDate=el('div',undefined,'ios-large-date');largeDate.id='iosLargeDate';largeDate.hidden=true;
+ const largeHeading=el('h2','Trang chủ','ios-large-title');largeHeading.id='iosLargeTitle';
+ largeTitleWrap.append(largeDate,largeHeading);
+ if(main){main.prepend(largeTitleWrap);main.prepend(subpageBar);}
  const edgeInd=el('div','‹','ios-edge-back-indicator');edgeInd.id='iosEdgeBackIndicator';edgeInd.setAttribute('aria-hidden','true');body.append(edgeInd);
+ const iosLargeNames={home:'Hôm nay',lessons:'Bài học',practice:'Luyện tập',notebook:'Sổ từ',search:'Tra cứu'};
+ function formatIosDate(){try{const d=new Date(),days=['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];return days[d.getDay()]+', '+d.getDate()+' Thg '+(d.getMonth()+1);}catch{return '';}}
+ function syncScrollGlass(){const y=Math.max(main?.scrollTop||0,area?.scrollTop||0,document.scrollingElement?.scrollTop||0,window.scrollY||0);const hdrB=$('studioHeader')?.getBoundingClientRect().bottom||56;const passed=!largeTitleWrap.hidden&&largeTitleWrap.getBoundingClientRect().bottom<hdrB+4;body.classList.toggle('ios-scrolled',media.matches&&(y>22||passed));}
+ document.addEventListener('scroll',syncScrollGlass,{passive:true,capture:true});
+ window.addEventListener('scroll',syncScrollGlass,{passive:true});
  function syncSubpageBar(){
   const hub=body.dataset.studioHub||'';
-  const show=media.matches&&!body.classList.contains('mobile-focus')&&!iosRoots.has(currentRoute)&&!iosMusic.has(currentRoute)&&!iosMusic.has(hub);
-  hidden(subpageBar,!show);
-  if(show){const prev=navStack.length>1?navStack[navStack.length-2]:'home';text(backText,iosRouteLabels[prev]||'Quay lại');}
+  const inMusic=iosMusic.has(currentRoute)||iosMusic.has(hub);
+  const showBack=media.matches&&!body.classList.contains('mobile-focus')&&!iosRoots.has(currentRoute)&&!inMusic;
+  const showLarge=media.matches&&!body.classList.contains('mobile-focus')&&iosRoots.has(currentRoute)&&!inMusic&&!body.classList.contains('lesson-focus');
+  hidden(subpageBar,!showBack);
+  hidden(largeTitleWrap,!showLarge);
+  body.classList.toggle('ios-has-large-title',showLarge);
+  if(showBack){const prev=navStack.length>1?navStack[navStack.length-2]:'home';text(backText,iosRouteLabels[prev]||'Quay lại');}
+  if(showLarge){
+   text(largeHeading,iosLargeNames[currentRoute]||$('activeTitle')?.textContent||'Hôm nay');
+   const isHome=currentRoute==='home';hidden(largeDate,!isHome);if(isHome)text(largeDate,formatIosDate());
+  }
+  syncScrollGlass();
  }
  function runNavMotion(dir){
   if(!media.matches||reduce.matches||automated||!main)return;

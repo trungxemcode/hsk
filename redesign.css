@@ -7241,4 +7241,196 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   }
 }
 
+/* ============================================================================
+   iOS LIQUID GLASS OVERHAUL
+   Floating Liquid Glass Tab Bar (no solid purple web block), Collapsible Large
+   Title Header, optically centered SVG icons, compact iOS Home & Profile.
+   Strictly mobile-ux <=720px; Desktop, Landscape mini-rail & Music untouched.
+   ========================================================================= */
+.ios-large-title-wrap{display:none}
+@media (max-width:720px), (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  /* 1. Optically centered SVG icons across mobile shell & controls */
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) :is(#studioHeader,#mobileDock,#studioHome,#studioPractice,#accountPanel,#searchPanel) svg{
+    display:block;
+    flex-shrink:0;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHeader :is(#menuBtn,#levelPill,#homeStreak,#headerInfo){
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    line-height:1 !important;
+  }
+  /* Replace misaligned Unicode '⌄' on level-pill with optically centered CSS chevron */
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHeader .level-pill{
+    gap:6px !important;
+    padding:0 12px !important;
+    min-height:36px !important;
+    height:36px !important;
+    border-radius:var(--ios-radius-pill-btn) !important;
+    background:var(--ios-input-bg) !important;
+    border:0 !important;
+    box-shadow:none !important;
+    color:var(--ink-strong) !important;
+    font-weight:650 !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHeader .level-pill::after{
+    content:"" !important;
+    display:inline-block !important;
+    width:6px !important;
+    height:6px !important;
+    margin:0 0 2px 0 !important;
+    border-right:1.8px solid currentColor !important;
+    border-bottom:1.8px solid currentColor !important;
+    transform:rotate(45deg) !important;
+    opacity:.68;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHeader #homeStreak{
+    min-height:36px !important;
+    height:36px !important;
+    border-radius:var(--ios-radius-pill-btn) !important;
+    border:0 !important;
+    box-shadow:none !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHeader #menuBtn{
+    background:var(--ios-input-bg) !important;
+    border:0 !important;
+    border-radius:var(--ios-radius-pill-btn) !important;
+    box-shadow:none !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHeader #headerInfo{
+    width:38px !important;
+    height:38px !important;
+    min-height:38px !important;
+    padding:0 !important;
+    border-radius:var(--ios-radius-pill-btn) !important;
+  }
+
+  /* 2. Collapsible iOS Large Title Header (transparent at top -> frosted glass on scroll) */
+  html body:not(#_rd).studio-enabled.mobile-ux.ios-has-large-title:not(.ios-scrolled):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHeader{
+    background:var(--ios-canvas) !important;
+    backdrop-filter:none !important;
+    -webkit-backdrop-filter:none !important;
+    border-bottom-color:var(--palette-clear) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux.ios-has-large-title:not(.ios-scrolled):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHeader #activeTitle{
+    opacity:0 !important;
+    transition:opacity 160ms ease;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux.ios-has-large-title.ios-scrolled:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHeader #activeTitle{
+    opacity:1 !important;
+    transition:opacity 160ms ease;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) .ios-large-title-wrap:not([hidden]){
+    display:block;
+    padding:2px 2px 12px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-large-date{
+    font-size:11.5px;
+    font-weight:700;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    color:var(--sub);
+    margin-bottom:2px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-large-title{
+    margin:0 !important;
+    font-size:30px !important;
+    font-weight:750 !important;
+    line-height:1.15 !important;
+    letter-spacing:-.032em !important;
+    color:var(--ink-strong) !important;
+  }
+
+  /* 3. Floating Liquid Glass Tab Bar (portrait only; keeps #mobileDock full-width for layout contract) */
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #mobileDock{
+    background:var(--palette-clear) !important;
+    backdrop-filter:none !important;
+    -webkit-backdrop-filter:none !important;
+    border-top:0 !important;
+    box-shadow:none !important;
+    padding:0 12px calc(10px + env(safe-area-inset-bottom,0px)) !important;
+    pointer-events:none;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #mobileDock .bottom-nav{
+    pointer-events:auto;
+    background:var(--ios-float-glass) !important;
+    backdrop-filter:saturate(200%) blur(26px) !important;
+    -webkit-backdrop-filter:saturate(200%) blur(26px) !important;
+    border:0.5px solid var(--ios-float-border) !important;
+    border-radius:var(--ios-radius-pill-btn) !important;
+    box-shadow:var(--ios-float-shadow) !important;
+    padding:6px 8px !important;
+    gap:2px !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #mobileDock .bottom-nav button{
+    background:var(--palette-clear) !important;
+    color:var(--ios-float-idle-ink) !important;
+    border:0 !important;
+    border-radius:var(--ios-radius-pill-btn) !important;
+    box-shadow:none !important;
+    min-height:48px !important;
+    padding:6px 6px 5px !important;
+    gap:3px !important;
+    background-clip:border-box !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #mobileDock .bottom-nav button :is(i,svg,span){
+    color:inherit !important;
+  }
+  /* Remove solid purple web block -> translucent Liquid Glass active tint + crisp accent ink */
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #mobileDock .bottom-nav button.active{
+    background:var(--ios-float-active-bg) !important;
+    color:var(--ios-float-active-ink) !important;
+    border-radius:var(--ios-radius-pill-btn) !important;
+    box-shadow:none !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #mobileDock .bottom-nav button.active svg{
+    stroke-width:2.3 !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #mobileDock .bottom-nav .mobile-dock-label{
+    font-size:9.8px !important;
+    line-height:1.15 !important;
+    white-space:nowrap !important;
+    overflow:hidden !important;
+    text-overflow:ellipsis !important;
+  }
+
+  /* 4. Compact iOS App Home Cards & Optically Centered Icon Buttons */
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome .overview-search{
+    background:var(--ios-input-bg) !important;
+    border:0 !important;
+    border-radius:var(--ios-radius-input) !important;
+    box-shadow:none !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #mobileTodayHero{
+    border-radius:var(--ios-hero-radius) !important;
+    box-shadow:var(--ios-hero-shadow) !important;
+    border:0 !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #homeDailyWord .overview-word-sound button{
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    width:38px !important;
+    height:38px !important;
+    min-height:38px !important;
+    padding:0 !important;
+    border-radius:var(--ios-radius-pill-btn) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome .shortcut-icon,
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioPractice .hub-symbol{
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) .mobile-error-profile button{
+    background:var(--ios-input-bg) !important;
+    border:0 !important;
+    border-radius:var(--ios-radius-pill-btn) !important;
+    box-shadow:none !important;
+    color:var(--accent-ink) !important;
+    font-weight:600 !important;
+  }
+}
+
+
 

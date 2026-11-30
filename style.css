@@ -1013,6 +1013,14 @@
   --ios-radius-drawer:0 24px 24px 0;
   --ios-edge-bg:rgba(255,255,255,.92);
   --ios-edge-shadow:0 6px 20px rgba(0,0,0,.14);
+  --ios-float-glass:rgba(255,255,255,.80);
+  --ios-float-border:rgba(255,255,255,.72);
+  --ios-float-shadow:0 10px 32px rgba(15,23,42,.14),0 1px 2px rgba(15,23,42,.06);
+  --ios-float-active-bg:rgba(91,75,232,.13);
+  --ios-float-active-ink:#5b4be8;
+  --ios-float-idle-ink:rgba(60,60,67,.62);
+  --ios-hero-radius:22px;
+  --ios-hero-shadow:0 12px 28px rgba(79,63,220,.26);
 }
 html[data-theme="dark"]{
   color-scheme:dark;
@@ -1093,6 +1101,13 @@ html[data-theme="dark"]{
   --ios-chevron:rgba(235,235,245,.38);
   --ios-edge-bg:rgba(44,44,46,.94);
   --ios-edge-shadow:0 6px 20px rgba(0,0,0,.45);
+  --ios-float-glass:rgba(32,32,36,.80);
+  --ios-float-border:rgba(255,255,255,.15);
+  --ios-float-shadow:0 14px 36px rgba(0,0,0,.62),inset 0 0.5px 0 rgba(255,255,255,.16);
+  --ios-float-active-bg:rgba(139,125,255,.20);
+  --ios-float-active-ink:#a99eff;
+  --ios-float-idle-ink:rgba(235,235,245,.62);
+  --ios-hero-shadow:0 12px 28px rgba(0,0,0,.45);
 }
 
 
