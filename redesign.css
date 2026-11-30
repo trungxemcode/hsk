@@ -5022,7 +5022,7 @@ html[data-theme="dark"] body:not(#_rd).studio-enabled .shortcut:hover .shortcut-
   }
 
   /* 11. Unified Mobile Corner-Radius System (12px interactive controls & disclosures; 16px cards) */
-  html body:not(#_rd).studio-enabled.mobile-ux button:not(#headerInfo):not(#musicQueueLibrary):not(#aiQaSend):not(.qa-chat-attach):not(.mobile-passive-toggle):not(.music-transport-play):not(.music-pill):not(.podcast-speed-btn):not(.podcast-shelf-nav):not([data-search-scope]):where(:not([data-ui-owned]):not(.ui-btn)),
+  html body:not(#_rd).studio-enabled.mobile-ux button:not(#headerInfo):not(#musicQueueLibrary):not(#aiQaSend):not(#menuBtn):not(#levelPill):not(#homeStreak):not(.ios-back-btn):not(.ios-proto-ico-btn):not(.ios-proto-sq):not(.ios-proto-row):not(.ios-proto-cta-main):not(.ios-proto-cta-sec):not(.ios-proto-draw-btn):not(.qa-chat-attach):not(.mobile-passive-toggle):not(.music-transport-play):not(.music-pill):not(.podcast-speed-btn):not(.podcast-shelf-nav):not([data-search-scope]):not([data-studio-go]):where(:not([data-ui-owned]):not(.ui-btn)),
   html body:not(#_rd).studio-enabled.mobile-ux :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select:not(.qa-thinking),textarea){
     border-radius:var(--radius-btn) !important;
   }
