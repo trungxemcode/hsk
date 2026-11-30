@@ -7492,6 +7492,9 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     background:var(--press-active-bg) !important;
     color:var(--palette-white) !important;
   }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut:is(:hover,:active,:focus-visible) :is(strong,small,span){
+    color:var(--palette-white) !important;
+  }
   html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut:is(:hover,:active,:focus-visible) .shortcut-icon{
     background:var(--press-active-bg) !important;
   }
