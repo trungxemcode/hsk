@@ -264,7 +264,7 @@ $('planForm').addEventListener('submit',()=>{const before=window.HSKPlanner?.pla
  const drawerNode=$('drawer');
  if(drawerNode){
   let dSwipe=null;
-  drawerNode.addEventListener('touchstart',e=>{if(!media.matches||!body.classList.contains('drawer-open')||e.touches.length!==1)return;const t=e.touches[0];dSwipe={x:t.clientX,y:t.clientY,dx:0};},{passive:true});
+  drawerNode.addEventListener('touchstart',e=>{if(!media.matches||iosMusic.has(currentRoute)||iosMusic.has(body.dataset.studioHub)||!body.classList.contains('drawer-open')||e.touches.length!==1)return;const t=e.touches[0];dSwipe={x:t.clientX,y:t.clientY,dx:0};},{passive:true});
   drawerNode.addEventListener('touchmove',e=>{if(!dSwipe||e.touches.length!==1)return;const t=e.touches[0];dSwipe.dx=t.clientX-dSwipe.x;if(Math.abs(t.clientY-dSwipe.y)>Math.abs(dSwipe.dx)*1.2&&Math.abs(t.clientY-dSwipe.y)>16)dSwipe=null;},{passive:true});
   drawerNode.addEventListener('touchend',()=>{if(!dSwipe)return;const close=dSwipe.dx<-60;dSwipe=null;if(close)($('drawerClose')||$('drawerScrim'))?.click();},{passive:true});
   drawerNode.addEventListener('touchcancel',()=>{dSwipe=null;},{passive:true});
