@@ -7084,3 +7084,161 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   }
 }
 
+/* ============================================================================
+   iOS MOBILE POLISH (Phase 3)
+   Navigation Push/Pop transitions, iOS subpage Back bar, Edge-Swipe Back
+   indicator, and iOS Inset Grouped Drawer. Strictly mobile-ux <=720px.
+   Desktop and Music/Music Play routes remain untouched.
+   ========================================================================= */
+.ios-subpage-bar,.ios-edge-back-indicator{display:none}
+@keyframes ios-nav-push-in{
+  from{transform:translate3d(26px,0,0);opacity:.72}
+  to{transform:translate3d(0,0,0);opacity:1}
+}
+@keyframes ios-nav-pop-in{
+  from{transform:translate3d(-22px,0,0);opacity:.78}
+  to{transform:translate3d(0,0,0);opacity:1}
+}
+@media (max-width:720px), (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  /* 1. iOS Push / Pop workspace transition */
+  @media (prefers-reduced-motion:no-preference){
+    html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) main.workspace.ios-nav-push{
+      animation:ios-nav-push-in 230ms cubic-bezier(.32,.72,0,1);
+    }
+    html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) main.workspace.ios-nav-pop{
+      animation:ios-nav-pop-in 210ms cubic-bezier(.32,.72,0,1);
+    }
+  }
+
+  /* 2. iOS Subpage Back Bar */
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) .ios-subpage-bar:not([hidden]){
+    display:flex;
+    align-items:center;
+    margin:0 0 10px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) .ios-back-btn{
+    display:inline-flex !important;
+    align-items:center;
+    gap:4px;
+    min-height:44px !important;
+    height:auto !important;
+    max-width:100%;
+    padding:8px 12px 8px 8px !important;
+    border:0 !important;
+    border-radius:var(--ios-radius-pill-btn) !important;
+    background:var(--ios-input-bg) !important;
+    color:var(--accent-ink) !important;
+    font-size:15px !important;
+    font-weight:600 !important;
+    line-height:1.2 !important;
+    box-shadow:none !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) .ios-back-chevron{
+    font-size:22px;
+    line-height:1.3;
+    font-weight:400;
+    flex-shrink:0;
+  }
+
+  /* 3. iOS Edge-Swipe Back Indicator */
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) .ios-edge-back-indicator.is-active{
+    position:fixed;
+    left:8px;
+    top:50%;
+    z-index:95;
+    width:40px;
+    height:40px;
+    display:grid;
+    place-items:center;
+    border-radius:var(--ios-radius-pill-btn);
+    background:var(--ios-edge-bg);
+    color:var(--accent);
+    font-size:26px;
+    font-weight:500;
+    line-height:1;
+    border:0.5px solid var(--ios-hairline);
+    box-shadow:var(--ios-edge-shadow);
+    backdrop-filter:saturate(180%) blur(16px);
+    -webkit-backdrop-filter:saturate(180%) blur(16px);
+    pointer-events:none;
+    opacity:0;
+    transform:translate3d(-16px,-50%,0) scale(.8);
+    transition:opacity 120ms ease,transform 140ms cubic-bezier(.22,1,.36,1),background-color 140ms ease,color 140ms ease;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) .ios-edge-back-indicator.is-ready{
+    background:var(--accent);
+    color:var(--palette-white);
+  }
+
+  /* 4. iOS Inset Grouped Drawer Sheet */
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) .drawer-scrim{
+    background:var(--ios-backdrop) !important;
+    backdrop-filter:blur(4px);
+    -webkit-backdrop-filter:blur(4px);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #drawer{
+    background:var(--ios-canvas) !important;
+    border-radius:var(--ios-radius-drawer) !important;
+    border-right:0.5px solid var(--ios-hairline) !important;
+    box-shadow:var(--shadow) !important;
+    overflow:hidden;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #drawer .drawer-head{
+    background:var(--ios-surface) !important;
+    color:var(--ink-strong) !important;
+    border-bottom:0.5px solid var(--ios-hairline) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #drawer .drawer-head span:not(.about-logo){
+    color:var(--sub) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #drawer .drawer-close{
+    background:var(--ios-input-bg) !important;
+    color:var(--ink-strong) !important;
+    border:0 !important;
+    border-radius:var(--ios-radius-pill-btn) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #drawer .drawer-body{
+    background:var(--ios-canvas) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #drawer .drawer-route-nav details{
+    background:var(--ios-surface) !important;
+    border:0.5px solid var(--ios-hairline) !important;
+    border-radius:var(--ios-radius-card) !important;
+    box-shadow:var(--ios-shadow-card) !important;
+    padding:0 !important;
+    overflow:hidden;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #drawer .drawer-route-nav details > summary{
+    background:var(--ios-surface) !important;
+    margin:0 !important;
+    padding:13px 14px !important;
+    font-size:15px !important;
+    font-weight:600 !important;
+    color:var(--ink-strong) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #drawer .drawer-route-nav .drawer-item{
+    background:var(--ios-surface) !important;
+    border:0.5px solid var(--ios-hairline) !important;
+    border-radius:var(--ios-radius-input) !important;
+    color:var(--ink) !important;
+    font-weight:550 !important;
+    box-shadow:none !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #drawer .drawer-route-nav .nav-group-items .drawer-item{
+    background:var(--palette-clear) !important;
+    border:0 !important;
+    border-top:0.5px solid var(--ios-hairline) !important;
+    border-radius:var(--radius-none) !important;
+    margin-top:0 !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #drawer .drawer-route-nav :is(button.active,.nav-group-items .drawer-item.active){
+    background:var(--accent-light) !important;
+    color:var(--accent-ink) !important;
+    font-weight:650 !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #drawer .drawer-route-nav :is(button.active,.nav-group-items .drawer-item.active) :is(i,svg,span){
+    color:var(--accent-ink) !important;
+  }
+}
+
+
