@@ -7420,9 +7420,9 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     padding-bottom:16px;
   }
   /* Music and Music Play are protected surfaces: preserve their original control geometry. */
-  html body.ios-music-preserve #musicMenuLibraryRow{border-radius:var(--radius-none) !important;}
-  html body.ios-music-preserve #musicMenuSubCancel{border-radius:var(--ios-radius-pill-btn) !important;}
-  html body.ios-music-preserve #drawer .drawer-route-nav .drawer-item{border-radius:var(--ios-radius-input) !important;}
+  html body:not(#_rd).studio-enabled.mobile-ux.ios-music-preserve #musicMenuLibraryRow#musicMenuLibraryRow{border-radius:var(--radius-none) !important;}
+  html body:not(#_rd).studio-enabled.mobile-ux.ios-music-preserve #musicMenuSubCancel#musicMenuSubCancel{border-radius:var(--ios-radius-pill-btn) !important;}
+  html body:not(#_rd).studio-enabled.mobile-ux.ios-music-preserve #drawer#drawer .drawer-route-nav .drawer-item{border-radius:var(--ios-radius-input) !important;}
 
   html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .shortcut-grid.ios-proto-shortcuts{
     display:grid !important;
