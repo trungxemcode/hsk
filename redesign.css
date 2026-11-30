@@ -7374,7 +7374,7 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     border:0 !important;
     border-radius:var(--ios-radius-pill-btn) !important;
     box-shadow:none !important;
-    min-height:44px !important;
+    min-height:48px !important;
     padding:5px 6px 4px !important;
     gap:2px !important;
     background-clip:border-box !important;
@@ -7414,11 +7414,57 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     gap:10px;
     margin:0;
   }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #iosProtoHome{
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #iosProtoHome{
     display:flex !important;
     flex-direction:column;
     gap:14px;
     padding-bottom:16px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .shortcut-grid.ios-proto-shortcuts{
+    display:grid !important;
+    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    gap:10px !important;
+    margin:0 !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut{
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:center !important;
+    gap:5px !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    padding:10px 4px !important;
+    border:0.5px solid var(--ios-hairline) !important;
+    border-radius:var(--ios-radius-card) !important;
+    background:var(--ios-surface) !important;
+    box-shadow:var(--ios-shadow-card) !important;
+    text-align:center !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut-icon{
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    width:42px !important;
+    height:42px !important;
+    flex:none !important;
+    border-radius:var(--ios-radius-sq) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut strong{
+    font-size:11px !important;
+    line-height:1.15 !important;
+    white-space:normal !important;
+    text-align:center !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut small{
+    font-size:10px !important;
+    line-height:1.15 !important;
+    white-space:normal !important;
+    text-align:center !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut-arrow{display:none !important;}
+  @media(max-width:360px){
+    html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .shortcut-grid.ios-proto-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
   }
   /* Search Bar */
   html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-search{

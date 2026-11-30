@@ -258,16 +258,39 @@ $('planForm').addEventListener('submit',()=>{const before=window.HSKPlanner?.pla
    <div class="ios-proto-group" id="iosProtoPlanList"></div>
   </section>`;
  $('studioHome')?.prepend(protoHome);
- // Keep the real music and podcast entry points visible in the redesigned home shell.
+ // Reuse the real quick-action buttons and media links; do not clone or disable feature entry points.
  const homeMediaGrid=$('studioHome')?.querySelector('.home-music-grid');
+ const homeShortcutGrid=$('studioHome')?.querySelector('.shortcut-grid');
+ const homeHero=$('mobileTodayHero');
+ const protoSearch=protoHome.querySelector('.ios-proto-search');
  const protoShortcuts=protoHome.querySelector('.ios-proto-squircles');
- const homePrimary=$('studioHome')?.querySelector('.dashboard-primary');
- function placeHomeMediaGrid(){
-  if(!homeMediaGrid)return;
-  if(media.matches&&!narrowRail.matches&&protoShortcuts)protoShortcuts.after(homeMediaGrid);
-  else if(homePrimary){const anchor=homePrimary.querySelector('.pathway-head');if(anchor)anchor.before(homeMediaGrid);else homePrimary.append(homeMediaGrid);}
+ const home=$('studioHome');
+ const homePrimary=home?.querySelector('.dashboard-primary');
+ const homeDashboard=home?.querySelector('.dashboard-grid');
+ homeShortcutGrid?.classList.add('ios-proto-shortcuts');
+ protoShortcuts?.remove();
+ function placeHomeContent(){
+  const homeWord=$('homeDailyWord');
+  if(media.matches&&!narrowRail.matches){
+   if(homeHero&&homeHero.parentElement!==protoHome&&protoSearch)protoSearch.after(homeHero);
+   if(homeWord&&homeHero&&homeWord.parentElement===protoHome&&homeHero.nextElementSibling!==homeWord)homeHero.after(homeWord);
+   const anchor=homeWord?.parentElement===protoHome?homeWord:homeHero;
+   if(homeShortcutGrid&&anchor&&anchor.nextElementSibling!==homeShortcutGrid)anchor.after(homeShortcutGrid);
+   if(homeMediaGrid&&homeShortcutGrid&&homeShortcutGrid.nextElementSibling!==homeMediaGrid)homeShortcutGrid.after(homeMediaGrid);
+  }else if(homePrimary){
+   const mediaAnchor=homePrimary.querySelector('.home-music-grid')||homePrimary.querySelector('.pathway-head');
+   if(homeShortcutGrid&&mediaAnchor)mediaAnchor.before(homeShortcutGrid);else if(homeShortcutGrid)homePrimary.prepend(homeShortcutGrid);
+   const pathway=homePrimary.querySelector('.pathway-head');
+   if(homeMediaGrid&&pathway)pathway.before(homeMediaGrid);else if(homeMediaGrid)homePrimary.append(homeMediaGrid);
+   if(homeHero&&homeHero.parentElement===protoHome)home.insertBefore(homeHero,homeDashboard||home.firstChild);
+   if(homeWord&&homeWord.parentElement===protoHome)home.insertBefore(homeWord,homeDashboard?.nextSibling||null);
+  }
  }
- placeHomeMediaGrid();media.addEventListener('change',placeHomeMediaGrid);narrowRail.addEventListener('change',placeHomeMediaGrid);
+ placeHomeContent();
+ const homeOrderObserver=new MutationObserver(placeHomeContent);
+ homeOrderObserver.observe(protoHome,{childList:true});
+ homeOrderObserver.observe(home,{childList:true});
+ media.addEventListener('change',placeHomeContent);narrowRail.addEventListener('change',placeHomeContent);
  // Wire prototype controls to real app modules
  protoHome.querySelector('.ios-proto-search')?.addEventListener('click',e=>{if(e.target.closest('.ios-proto-draw-btn'))return;window.HSKStudio?.navigate('search');setTimeout(()=>$('searchInput')?.focus(),50);});
  protoHome.querySelector('.ios-proto-draw-btn')?.addEventListener('click',e=>{e.stopPropagation();window.HSKStudio?.navigate('search');setTimeout(()=>$('handwritingOpen')?.click(),50);});
