@@ -267,6 +267,8 @@ $('planForm').addEventListener('submit',()=>{const before=window.HSKPlanner?.pla
  const home=$('studioHome');
  const homePrimary=home?.querySelector('.dashboard-primary');
  const homeDashboard=home?.querySelector('.dashboard-grid');
+ const homePathwayHead=homePrimary?.querySelector('.pathway-head');
+ const homePathway=homePrimary?.querySelector('.pathway');
  protoShortcuts?.remove();
  function placeHomeContent(){
   const homeWord=$('homeDailyWord');
@@ -275,23 +277,24 @@ $('planForm').addEventListener('submit',()=>{const before=window.HSKPlanner?.pla
   const inMusic=iosMusic.has(currentRoute)||iosMusic.has(body.dataset.studioHub||'');
   if(media.matches&&!narrowRail.matches&&!inMusic){
    homeShortcutGrid?.classList.add('ios-proto-shortcuts');
-   if(homeHero&&homeHero.parentElement!==protoHome&&protoSearch)protoSearch.after(homeHero);
-   if(homeWord&&homeHero&&homeWord.parentElement===protoHome&&homeHero.nextElementSibling!==homeWord)homeHero.after(homeWord);
-   if(homeSearchDetails&&homeWord&&homeSearchDetails.parentElement===protoHome&&homeWord.nextElementSibling!==homeSearchDetails)homeWord.after(homeSearchDetails);
-   const anchor=homeSearchDetails?.parentElement===protoHome?homeSearchDetails:(homeWord?.parentElement===protoHome?homeWord:homeHero);
+   if(homeSearchDetails&&homeSearchDetails.parentElement!==protoHome&&protoSearch)protoSearch.after(homeSearchDetails);
+   if(homeWord&&homeWord.parentElement!==protoHome){const anchor=homeSearchDetails?.parentElement===protoHome?homeSearchDetails:protoSearch;if(anchor)anchor.after(homeWord);}
+   if(homeSearchDetails&&homeWord&&homeSearchDetails.parentElement===protoHome&&homeWord.parentElement===protoHome&&homeSearchDetails.nextElementSibling!==homeWord)homeSearchDetails.after(homeWord);
+   if(homeHero&&homeHero.parentElement!==protoHome){const anchor=homeWord?.parentElement===protoHome?homeWord:(homeSearchDetails?.parentElement===protoHome?homeSearchDetails:protoSearch);if(anchor)anchor.after(homeHero);}
+   if(homeWord&&homeHero&&homeWord.parentElement===protoHome&&homeHero.parentElement===protoHome&&homeWord.nextElementSibling!==homeHero)homeWord.after(homeHero);
+   if(homeCustomCard&&homeHero&&homeCustomCard.parentElement!==protoHome)homeHero.after(homeCustomCard);
+   if(homeCustomCard&&homeHero&&homeCustomCard.parentElement===protoHome&&homeHero.nextElementSibling!==homeCustomCard)homeHero.after(homeCustomCard);
+   const anchor=homeCustomCard?.parentElement===protoHome?homeCustomCard:(homeHero?.parentElement===protoHome?homeHero:homeWord);
    if(homeShortcutGrid&&anchor&&anchor.nextElementSibling!==homeShortcutGrid)anchor.after(homeShortcutGrid);
    if(homeMediaGrid&&homeShortcutGrid&&homeShortcutGrid.nextElementSibling!==homeMediaGrid)homeShortcutGrid.after(homeMediaGrid);
-   if(homeCustomCard&&homeCustomCard.parentElement!==protoHome){
-    if(homeMediaGrid?.parentElement===protoHome)homeMediaGrid.after(homeCustomCard);
-    else if(homeShortcutGrid?.parentElement===protoHome)homeShortcutGrid.after(homeCustomCard);
-    else protoHome.append(homeCustomCard);
-   }
+   if(homePathway&&homeMediaGrid&&homePathway.parentElement!==protoHome)homeMediaGrid.after(homePathway);
+   if(homePathway&&homeMediaGrid&&homePathway.parentElement===protoHome&&homeMediaGrid.nextElementSibling!==homePathway)homeMediaGrid.after(homePathway);
   }else if(homePrimary){
    homeShortcutGrid?.classList.remove('ios-proto-shortcuts');
-   const mediaAnchor=homePrimary.querySelector('.home-music-grid')||homePrimary.querySelector('.pathway-head');
-   if(homeShortcutGrid&&mediaAnchor)mediaAnchor.before(homeShortcutGrid);else if(homeShortcutGrid)homePrimary.prepend(homeShortcutGrid);
-   const pathway=homePrimary.querySelector('.pathway-head');
-   if(homeMediaGrid&&pathway)pathway.before(homeMediaGrid);else if(homeMediaGrid)homePrimary.append(homeMediaGrid);
+   const pathwayAnchor=homePathwayHead?.parentElement===homePrimary?homePathwayHead:homePrimary.querySelector('.pathway-head');
+   if(homeShortcutGrid&&homeShortcutGrid.parentElement!==homePrimary){const anchor=homeMediaGrid?.parentElement===homePrimary?homeMediaGrid:pathwayAnchor;if(anchor)anchor.before(homeShortcutGrid);else homePrimary.prepend(homeShortcutGrid);}
+   if(homeMediaGrid&&homeMediaGrid.parentElement!==homePrimary){const anchor=homePathwayHead?.parentElement===homePrimary?homePathwayHead:homePrimary.querySelector('.pathway-head');if(anchor)anchor.before(homeMediaGrid);else homePrimary.append(homeMediaGrid);}
+   if(homePathway&&homePathway.parentElement!==homePrimary){if(homePathwayHead?.parentElement===homePrimary)homePathwayHead.after(homePathway);else homePrimary.append(homePathway);}
    if(homeHero&&homeHero.parentElement===protoHome)home.insertBefore(homeHero,homeDashboard||home.firstChild);
    const restoreMobile=media.matches&&(inMusic||narrowRail.matches);
    if(restoreMobile){

@@ -7416,9 +7416,12 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #iosProtoHome{
     display:flex !important;
     flex-direction:column;
-    gap:14px;
+    gap:12px;
     padding-bottom:16px;
   }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .overview-search,
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome #homeDailyWord{margin:0 !important;}
+
   /* Music and Music Play are protected surfaces: preserve their original control geometry. */
   html body:not(#_rd).studio-enabled.mobile-ux.ios-music-preserve #musicMenuLibraryRow#musicMenuLibraryRow{border-radius:var(--radius-none) !important;}
   html body:not(#_rd).studio-enabled.mobile-ux.ios-music-preserve #musicMenuSubCancel#musicMenuSubCancel{border-radius:var(--ios-radius-pill-btn) !important;}
@@ -7469,6 +7472,17 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     text-align:center !important;
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut-arrow{display:none !important;}
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut:is(:hover,:active,:focus-visible){
+    background:var(--accent) !important;
+    color:var(--palette-white) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut:is(:hover,:active,:focus-visible) .shortcut-icon{
+    background:var(--accent) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut:is(:hover,:active,:focus-visible) svg{
+    color:var(--palette-white) !important;
+    stroke:currentColor !important;
+  }
   @media(max-width:360px){
     html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .shortcut-grid.ios-proto-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
   }
