@@ -7400,163 +7400,220 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     text-overflow:ellipsis !important;
   }
 
-  /* 4. Prototype-matched Mobile Home Hierarchy (Search -> Hero -> Daily Word -> 4 Squircle Icons -> Plan/AI) */
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216{
-    display:flex !important;
-    flex-direction:column !important;
-    gap:12px !important;
-  }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 > *{
-    margin-top:0 !important;
-    margin-bottom:0 !important;
-  }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome .overview-search{
-    order:1;
-    background:var(--ios-input-bg) !important;
-    border:0 !important;
-    border-radius:var(--ios-radius-input) !important;
-    box-shadow:none !important;
-    padding:0 !important;
-  }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome .overview-search > summary{
-    display:flex !important;
-    align-items:center !important;
-    gap:10px !important;
-    margin:0 !important;
-    padding:9px 10px 9px 12px !important;
-    min-height:42px !important;
-    font-size:15px !important;
-    font-weight:450 !important;
-    color:var(--sub) !important;
-    list-style:none !important;
-  }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome .overview-search > summary::after{
-    content:none !important;
+  /* 4. Verbatim ios_app_overhaul_prototype.html Home Shell on mobile-ux (desktop untouched) */
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome > :not(#iosProtoHome){
     display:none !important;
   }
-  html body:not(#_rd).studio-enabled.mobile-ux .ios-search-ico{
-    color:var(--sub);
-    flex:none;
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #iosProtoHome{
+    display:flex !important;
+    flex-direction:column;
+    gap:14px;
+    padding-bottom:16px;
   }
-  html body:not(#_rd).studio-enabled.mobile-ux .ios-search-placeholder{
+  /* Search Bar */
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-search{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:9px 10px 9px 12px;
+    border-radius:var(--ios-radius-input);
+    background:var(--ios-input-bg);
+    color:var(--sub);
+    cursor:pointer;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-search-ph{
     flex:1;
     min-width:0;
+    font-size:15px;
+    line-height:1.2;
+    color:var(--sub);
+    white-space:nowrap;
     overflow:hidden;
     text-overflow:ellipsis;
-    white-space:nowrap;
-    color:var(--sub);
   }
-  html body:not(#_rd).studio-enabled.mobile-ux .ios-search-draw-pill{
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-draw-btn{
     flex:none;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    padding:5px 10px;
-    border-radius:var(--ios-radius-seg-item);
-    background:var(--ios-surface);
-    color:var(--sub);
-    font-size:12px;
-    font-weight:650;
-    line-height:1;
-    box-shadow:var(--ios-shadow-card);
-  }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #mobileTodayHero{
-    order:2;
-    padding:18px !important;
-    border-radius:var(--ios-hero-radius) !important;
-    box-shadow:var(--ios-hero-shadow) !important;
+    min-height:26px !important;
+    height:26px !important;
+    padding:0 10px !important;
     border:0 !important;
+    border-radius:var(--ios-radius-seg-item) !important;
+    background:var(--ios-surface) !important;
+    color:var(--sub) !important;
+    font-size:12px !important;
+    font-weight:650 !important;
+    line-height:1 !important;
+    box-shadow:var(--ios-shadow-card) !important;
   }
-  /* Activity Ring inside Hero Card (matching prototype) */
-  html body:not(#_rd).studio-enabled.mobile-ux .ios-hero-ring{
+  /* Hero Card */
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-hero{
+    background:var(--ios-hero-grad);
+    color:var(--palette-white);
+    border-radius:var(--ios-hero-radius);
+    padding:16px;
+    box-shadow:var(--ios-hero-shadow);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-hero-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-hero-copy{
+    min-width:0;
+    flex:1;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-hero-kicker{
+    font-size:11px;
+    font-weight:650;
+    letter-spacing:.06em;
+    opacity:.8;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-hero-title{
+    font-size:20px;
+    font-weight:750;
+    letter-spacing:-.025em;
+    line-height:1.22;
+    margin-top:2px;
+    color:var(--palette-white);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-hero-sub{
+    font-size:13px;
+    line-height:1.35;
+    opacity:.86;
+    margin-top:2px;
+    color:var(--palette-white);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-ring{
     position:relative;
-    width:52px;
-    height:52px;
+    width:56px;
+    height:56px;
     flex:none;
-    display:grid;
-    place-items:center;
   }
-  html body:not(#_rd).studio-enabled.mobile-ux .ios-hero-ring svg{
-    width:52px !important;
-    height:52px !important;
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-ring svg{
+    width:56px !important;
+    height:56px !important;
     transform:rotate(-90deg);
   }
-  html body:not(#_rd).studio-enabled.mobile-ux .ios-ring-track{
-    stroke:var(--palette-mobile-hero-button-border);
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-ring-track{
+    stroke:var(--ios-ring-track);
   }
-  html body:not(#_rd).studio-enabled.mobile-ux .ios-ring-fill{
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-ring-fill{
     stroke:var(--palette-white);
   }
-  html body:not(#_rd).studio-enabled.mobile-ux .ios-ring-pct{
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-ring-pct{
     position:absolute;
     inset:0;
     display:flex;
     align-items:center;
     justify-content:center;
-    font-size:11.5px;
+    font-size:12px;
     font-weight:750;
     line-height:1;
     color:var(--palette-white);
     font-variant-numeric:tabular-nums;
   }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #mobileTodayHero .mobile-hero-top h2{
-    font-size:21px !important;
-    letter-spacing:-.025em !important;
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-hero-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:14px;
   }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #mobileTodayHero > p{
-    margin:6px 0 14px !important;
-    font-size:13.5px !important;
-    opacity:.88;
-  }
-  /* Crisp white primary CTA button inside Hero (all states; matching prototype) */
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 #mobileTodayHero button.mobile-hero-cta,
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 #mobileTodayHero button.mobile-hero-cta:is(:hover,:focus,:active){
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-cta-main{
+    flex:1;
+    min-height:42px !important;
+    height:42px !important;
+    padding:0 14px !important;
+    border:0 !important;
+    border-radius:var(--ios-radius-sq) !important;
     background:var(--palette-white) !important;
-    background-color:var(--palette-white) !important;
     background-image:none !important;
-    color:var(--palette-mobile-hero-button-ink) !important;
-    border:0 !important;
-    border-radius:var(--ios-radius-input) !important;
-    min-height:46px !important;
+    color:var(--ios-hero-cta-ink) !important;
     font-size:15px !important;
-    font-weight:700 !important;
-    box-shadow:var(--ios-shadow-seg) !important;
+    font-weight:650 !important;
+    box-shadow:none !important;
   }
-
-  /* True 1-Row Daily Word Widget (matching prototype: Han | Pinyin + Meaning | [Refresh] [Speaker]) */
-  html body:not(#_rd).studio-enabled.mobile-ux .ios-sr-only{
-    position:absolute;
-    width:1px;
-    height:1px;
-    padding:0;
-    margin:-1px;
-    overflow:hidden;
-    clip-path:inset(50%);
-    white-space:nowrap;
-    border:0;
-  }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #homeDailyWord{
-    order:3;
-    padding:12px 14px !important;
-    border-radius:var(--ios-radius-card) !important;
-  }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #homeDailyWord[data-ios-word-row="1"] .overview-word-head{
-    display:none !important;
-  }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #homeDailyWord .overview-word-row{
-    margin:0 !important;
-    padding:0 !important;
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-cta-sec{
+    flex:none;
+    min-height:42px !important;
+    height:42px !important;
+    padding:0 14px !important;
     border:0 !important;
-    align-items:center !important;
-    gap:10px !important;
+    border-radius:var(--ios-radius-sq) !important;
+    background:var(--ios-hero-sec-bg) !important;
+    background-image:none !important;
+    color:var(--palette-white) !important;
+    font-size:13px !important;
+    font-weight:650 !important;
+    box-shadow:none !important;
   }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #homeDailyWord .overview-word-sound{
-    display:flex !important;
-    align-items:center !important;
-    gap:8px !important;
-    flex:none !important;
+  /* 1-Row Daily Word Widget */
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-word{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px 14px;
+    border-radius:var(--ios-radius-card);
+    background:var(--ios-surface);
+    border:0.5px solid var(--ios-hairline);
+    box-shadow:var(--ios-shadow-card);
   }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #homeDailyWord .overview-word-sound button{
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-word-tap{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    min-width:0;
+    flex:1;
+    cursor:pointer;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-word-han{
+    font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+    font-size:29px;
+    font-weight:650;
+    line-height:1;
+    color:var(--ink-strong);
+    flex:none;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-word-info{
+    min-width:0;
+    flex:1;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-word-meta{
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-word-pin{
+    font-size:13.5px;
+    font-weight:650;
+    line-height:1;
+    color:var(--ios-float-active-ink);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-word-hsk{
+    font-size:10px;
+    font-weight:700;
+    line-height:1;
+    padding:3px 6px;
+    border-radius:var(--ios-radius-seg-item);
+    background:var(--ios-input-bg);
+    color:var(--sub);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-word-mean{
+    font-size:13.5px;
+    line-height:1.3;
+    color:var(--ink);
+    margin-top:4px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-word-btns{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex:none;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-ico-btn{
     display:inline-flex !important;
     align-items:center !important;
     justify-content:center !important;
@@ -7569,78 +7626,149 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     border-radius:var(--radius-pill) !important;
     box-shadow:none !important;
   }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #homeDailyWord .overview-word-sound .ios-word-refresh-btn{
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-refresh{
     background:var(--ios-input-bg) !important;
     color:var(--sub) !important;
   }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #homeDailyWord .overview-word-sound .ios-word-speaker-btn{
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-speak{
     background:var(--ios-float-active-bg) !important;
     color:var(--ios-float-active-ink) !important;
   }
-
-  /* 1-Row 4-Column iOS Squircle Quick Actions (with compact 1-line sub-label matching prototype) */
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 .dashboard-grid{
-    order:4;
+  /* 4-Column Squircle Quick Actions */
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-squircles{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:10px;
   }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 .dashboard-primary > .section-row{
-    display:none !important;
-  }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 .shortcut-grid{
-    display:grid !important;
-    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
-    gap:8px !important;
-  }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 .shortcut-grid .shortcut{
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-sq{
     display:flex !important;
     flex-direction:column !important;
     align-items:center !important;
     justify-content:center !important;
-    text-align:center !important;
-    min-height:0 !important;
+    gap:5px !important;
     padding:10px 4px !important;
-    gap:4px !important;
+    min-height:0 !important;
+    border:0.5px solid var(--ios-hairline) !important;
     border-radius:var(--ios-radius-card) !important;
+    background:var(--ios-surface) !important;
+    box-shadow:var(--ios-shadow-card) !important;
+    color:var(--ink-strong) !important;
+    text-align:center;
   }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 .shortcut-grid .shortcut-icon{
-    display:inline-flex !important;
-    align-items:center !important;
-    justify-content:center !important;
-    width:42px !important;
-    height:42px !important;
-    border-radius:var(--ios-radius-input) !important;
-    margin:0 0 2px !important;
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-sq-ic{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:44px;
+    height:44px;
+    border-radius:var(--ios-radius-sq);
   }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 .shortcut-grid .shortcut strong{
-    font-size:11px !important;
-    font-weight:650 !important;
-    line-height:1.15 !important;
-    margin:0 !important;
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-sq-ic.is-srs{background:var(--ios-sq-srs-bg);color:var(--ios-sq-srs-fg)}
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-sq-ic.is-quiz{background:var(--ios-sq-quiz-bg);color:var(--ios-sq-quiz-fg)}
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-sq-ic.is-ai{background:var(--ios-sq-ai-bg);color:var(--ios-sq-ai-fg)}
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-sq-ic.is-music{background:var(--ios-sq-music-bg);color:var(--ios-sq-music-fg)}
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-sq strong{
+    font-size:11.5px;
+    font-weight:650;
+    line-height:1.15;
+    color:var(--ink-strong);
     white-space:nowrap;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-sq-sub{
+    font-size:10px;
+    line-height:1.1;
+    color:var(--sub);
+    white-space:nowrap;
+  }
+  /* Seamless iOS Grouped List: Kế hoạch hôm nay */
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-plan-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 4px 8px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-plan-head span{
+    font-size:12.5px;
+    font-weight:650;
+    letter-spacing:.04em;
+    color:var(--sub);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-plan-head button{
+    background:var(--palette-clear) !important;
+    border:0 !important;
+    box-shadow:none !important;
+    min-height:28px !important;
+    padding:0 4px !important;
+    font-size:13px !important;
+    font-weight:550 !important;
+    color:var(--ios-float-active-ink) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-group{
+    background:var(--ios-surface);
+    border:0.5px solid var(--ios-hairline);
+    border-radius:var(--ios-radius-card);
+    box-shadow:var(--ios-shadow-card);
     overflow:hidden;
-    text-overflow:ellipsis;
-    max-width:100%;
   }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 .shortcut-grid .shortcut small{
-    display:block !important;
-    font-size:9.8px !important;
-    line-height:1.15 !important;
-    color:var(--sub) !important;
-    white-space:nowrap !important;
-    overflow:hidden !important;
-    text-overflow:ellipsis !important;
-    max-width:100% !important;
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-row{
+    position:relative;
+    width:100%;
+    display:flex !important;
+    align-items:center !important;
+    gap:12px !important;
+    padding:12px 16px !important;
+    min-height:54px !important;
+    border:0 !important;
+    border-radius:var(--radius-none) !important;
+    background:var(--palette-clear) !important;
+    box-shadow:none !important;
+    text-align:left;
+    color:var(--ink-strong) !important;
   }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 .shortcut-grid .shortcut :is(p,.shortcut-arrow){
-    display:none !important;
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-row + .ios-proto-row::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:56px;
+    right:0;
+    height:0.5px;
+    background:var(--ios-hairline);
   }
-
-  /* Compact Plan & AI Custom Lesson below the 4-icon strip */
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 #planToday{
-    order:5;
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-row-ic{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:28px;
+    height:28px;
+    border-radius:var(--ios-radius-row-ic);
+    color:var(--palette-white);
+    flex:none;
   }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 .overview-custom-lesson{
-    order:6;
-    padding:14px 16px !important;
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-row-ic.is-green{background:var(--ios-row-green)}
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-row-ic.is-purple{background:var(--ios-row-purple)}
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-row-ic.is-amber{background:var(--ios-row-amber)}
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-row-copy{
+    min-width:0;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-row-copy strong{
+    font-size:15px;
+    font-weight:550;
+    line-height:1.25;
+    color:var(--ink-strong);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-row-copy small{
+    font-size:12px;
+    line-height:1.3;
+    color:var(--sub);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-chev{
+    color:var(--sub);
+    opacity:.65;
+    flex:none;
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioPractice .hub-symbol{
     display:inline-flex !important;
@@ -7656,6 +7784,7 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     font-weight:600 !important;
   }
 }
+#iosProtoHome{display:none}
 
 
 
