@@ -7467,6 +7467,38 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     box-shadow:var(--ios-hero-shadow) !important;
     border:0 !important;
   }
+  /* Activity Ring inside Hero Card (matching prototype) */
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-hero-ring{
+    position:relative;
+    width:52px;
+    height:52px;
+    flex:none;
+    display:grid;
+    place-items:center;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-hero-ring svg{
+    width:52px !important;
+    height:52px !important;
+    transform:rotate(-90deg);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-ring-track{
+    stroke:var(--palette-mobile-hero-button-border);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-ring-fill{
+    stroke:var(--palette-white);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-ring-pct{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:11.5px;
+    font-weight:750;
+    line-height:1;
+    color:var(--palette-white);
+    font-variant-numeric:tabular-nums;
+  }
   html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #mobileTodayHero .mobile-hero-top h2{
     font-size:21px !important;
     letter-spacing:-.025em !important;
@@ -7476,11 +7508,13 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     font-size:13.5px !important;
     opacity:.88;
   }
-  /* Crisp white primary CTA button inside Hero (matching prototype) */
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 #mobileTodayHero button.mobile-hero-cta:not(:disabled){
+  /* Crisp white primary CTA button inside Hero (all states; matching prototype) */
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 #mobileTodayHero button.mobile-hero-cta,
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 #mobileTodayHero button.mobile-hero-cta:is(:hover,:focus,:active){
     background:var(--palette-white) !important;
+    background-color:var(--palette-white) !important;
     background-image:none !important;
-    color:var(--accent-dark) !important;
+    color:var(--palette-mobile-hero-button-ink) !important;
     border:0 !important;
     border-radius:var(--ios-radius-input) !important;
     min-height:46px !important;
@@ -7488,43 +7522,63 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     font-weight:700 !important;
     box-shadow:var(--ios-shadow-seg) !important;
   }
+
+  /* True 1-Row Daily Word Widget (matching prototype: Han | Pinyin + Meaning | [Refresh] [Speaker]) */
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-sr-only{
+    position:absolute;
+    width:1px;
+    height:1px;
+    padding:0;
+    margin:-1px;
+    overflow:hidden;
+    clip-path:inset(50%);
+    white-space:nowrap;
+    border:0;
+  }
   html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #homeDailyWord{
     order:3;
-    padding:10px 14px 12px !important;
+    padding:12px 14px !important;
     border-radius:var(--ios-radius-card) !important;
   }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #homeDailyWord .overview-word-head{
-    padding:0 0 6px !important;
-    margin:0 0 6px !important;
-    border-bottom:0.5px solid var(--ios-hairline) !important;
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #homeDailyWord[data-ios-word-row="1"] .overview-word-head{
+    display:none !important;
   }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #homeDailyWord .overview-word-head h3{
-    font-size:11.5px !important;
-    font-weight:700 !important;
-    text-transform:uppercase;
-    letter-spacing:.04em;
-    color:var(--sub) !important;
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #homeDailyWord .overview-word-row{
+    margin:0 !important;
+    padding:0 !important;
+    border:0 !important;
+    align-items:center !important;
+    gap:10px !important;
   }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #homeDailyWord .overview-word-head button{
-    min-height:28px !important;
-    padding:4px 10px !important;
-    border-radius:var(--ios-radius-pill-btn) !important;
-    background:var(--ios-input-bg) !important;
-    font-size:12px !important;
-    font-weight:600 !important;
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #homeDailyWord .overview-word-sound{
+    display:flex !important;
+    align-items:center !important;
+    gap:8px !important;
+    flex:none !important;
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #homeDailyWord .overview-word-sound button{
     display:inline-flex !important;
     align-items:center !important;
     justify-content:center !important;
-    width:38px !important;
-    height:38px !important;
-    min-height:38px !important;
+    width:36px !important;
+    height:36px !important;
+    min-width:36px !important;
+    min-height:36px !important;
     padding:0 !important;
-    border-radius:var(--ios-radius-pill-btn) !important;
+    border:0 !important;
+    border-radius:var(--radius-pill) !important;
+    box-shadow:none !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #homeDailyWord .overview-word-sound .ios-word-refresh-btn{
+    background:var(--ios-input-bg) !important;
+    color:var(--sub) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #homeDailyWord .overview-word-sound .ios-word-speaker-btn{
+    background:var(--ios-float-active-bg) !important;
+    color:var(--ios-float-active-ink) !important;
   }
 
-  /* 1-Row 4-Column iOS Squircle Quick Actions (matching prototype) */
+  /* 1-Row 4-Column iOS Squircle Quick Actions (with compact 1-line sub-label matching prototype) */
   html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 .dashboard-grid{
     order:4;
   }
@@ -7544,7 +7598,7 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     text-align:center !important;
     min-height:0 !important;
     padding:10px 4px !important;
-    gap:6px !important;
+    gap:4px !important;
     border-radius:var(--ios-radius-card) !important;
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 .shortcut-grid .shortcut-icon{
@@ -7554,15 +7608,29 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     width:42px !important;
     height:42px !important;
     border-radius:var(--ios-radius-input) !important;
-    margin:0 !important;
+    margin:0 0 2px !important;
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 .shortcut-grid .shortcut strong{
     font-size:11px !important;
     font-weight:650 !important;
-    line-height:1.2 !important;
+    line-height:1.15 !important;
     margin:0 !important;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    max-width:100%;
   }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 .shortcut-grid .shortcut :is(small,p,.shortcut-arrow){
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 .shortcut-grid .shortcut small{
+    display:block !important;
+    font-size:9.8px !important;
+    line-height:1.15 !important;
+    color:var(--sub) !important;
+    white-space:nowrap !important;
+    overflow:hidden !important;
+    text-overflow:ellipsis !important;
+    max-width:100% !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 .shortcut-grid .shortcut :is(p,.shortcut-arrow){
     display:none !important;
   }
 
@@ -7582,7 +7650,7 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) .mobile-error-profile button{
     background:var(--ios-input-bg) !important;
     border:0 !important;
-    border-radius:var(--ios-radius-pill-btn) !important;
+    border-radius:var(--radius-pill) !important;
     box-shadow:none !important;
     color:var(--accent-ink) !important;
     font-weight:600 !important;
