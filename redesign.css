@@ -7434,7 +7434,7 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     display:flex !important;
     flex-direction:column !important;
     align-items:center !important;
-    justify-content:center !important;
+    justify-content:flex-start !important;
     gap:5px !important;
     min-width:0 !important;
     min-height:0 !important;
@@ -7455,6 +7455,8 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     border-radius:var(--ios-radius-sq) !important;
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut strong{
+    display:block !important;
+    min-height:1.2em !important;
     font-size:11px !important;
     line-height:1.15 !important;
     white-space:normal !important;
