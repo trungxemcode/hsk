@@ -7359,7 +7359,7 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     border:0.5px solid var(--ios-float-border) !important;
     border-radius:var(--ios-radius-pill-btn) !important;
     box-shadow:var(--ios-float-shadow) !important;
-    padding:6px 8px !important;
+    padding:5px 6px !important;
     gap:2px !important;
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #mobileDock .bottom-nav button{
@@ -7368,9 +7368,9 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     border:0 !important;
     border-radius:var(--ios-radius-pill-btn) !important;
     box-shadow:none !important;
-    min-height:48px !important;
-    padding:6px 6px 5px !important;
-    gap:3px !important;
+    min-height:44px !important;
+    padding:5px 6px 4px !important;
+    gap:2px !important;
     background-clip:border-box !important;
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #mobileDock .bottom-nav button :is(i,svg,span){
@@ -7394,17 +7394,83 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     text-overflow:ellipsis !important;
   }
 
-  /* 4. Compact iOS App Home Cards & Optically Centered Icon Buttons */
+  /* 4. Prototype-matched Mobile Home Hierarchy (Search -> Hero -> Daily Word -> 4 Squircle Icons -> Plan/AI) */
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216{
+    display:flex !important;
+    flex-direction:column !important;
+    gap:12px !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 > *{
+    margin-top:0 !important;
+    margin-bottom:0 !important;
+  }
   html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome .overview-search{
+    order:1;
     background:var(--ios-input-bg) !important;
     border:0 !important;
     border-radius:var(--ios-radius-input) !important;
     box-shadow:none !important;
+    padding:0 !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome .overview-search > summary{
+    margin:0 !important;
+    padding:11px 14px !important;
+    min-height:42px !important;
+    font-size:14.5px !important;
+    font-weight:500 !important;
+    color:var(--sub) !important;
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #mobileTodayHero{
+    order:2;
+    padding:18px !important;
     border-radius:var(--ios-hero-radius) !important;
     box-shadow:var(--ios-hero-shadow) !important;
     border:0 !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #mobileTodayHero .mobile-hero-top h2{
+    font-size:21px !important;
+    letter-spacing:-.025em !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #mobileTodayHero > p{
+    margin:6px 0 14px !important;
+    font-size:13.5px !important;
+    opacity:.88;
+  }
+  /* Crisp white primary CTA button inside Hero (matching prototype) */
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 #mobileTodayHero .mobile-hero-cta:not(:disabled){
+    background:var(--palette-white) !important;
+    color:var(--accent-dark) !important;
+    border:0 !important;
+    border-radius:var(--ios-radius-input) !important;
+    min-height:46px !important;
+    font-size:15px !important;
+    font-weight:700 !important;
+    box-shadow:var(--ios-shadow-seg) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #homeDailyWord{
+    order:3;
+    padding:10px 14px 12px !important;
+    border-radius:var(--ios-radius-card) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #homeDailyWord .overview-word-head{
+    padding:0 0 6px !important;
+    margin:0 0 6px !important;
+    border-bottom:0.5px solid var(--ios-hairline) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #homeDailyWord .overview-word-head h3{
+    font-size:11.5px !important;
+    font-weight:700 !important;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    color:var(--sub) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #homeDailyWord .overview-word-head button{
+    min-height:28px !important;
+    padding:4px 10px !important;
+    border-radius:var(--ios-radius-pill-btn) !important;
+    background:var(--ios-input-bg) !important;
+    font-size:12px !important;
+    font-weight:600 !important;
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome #homeDailyWord .overview-word-sound button{
     display:inline-flex !important;
@@ -7416,7 +7482,57 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     padding:0 !important;
     border-radius:var(--ios-radius-pill-btn) !important;
   }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome .shortcut-icon,
+
+  /* 1-Row 4-Column iOS Squircle Quick Actions (matching prototype) */
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 .dashboard-grid{
+    order:4;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 .dashboard-primary > .section-row{
+    display:none !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 .shortcut-grid{
+    display:grid !important;
+    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    gap:8px !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 .shortcut-grid .shortcut{
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:center !important;
+    text-align:center !important;
+    min-height:0 !important;
+    padding:10px 4px !important;
+    gap:6px !important;
+    border-radius:var(--ios-radius-card) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 .shortcut-grid .shortcut-icon{
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    width:42px !important;
+    height:42px !important;
+    border-radius:var(--ios-radius-input) !important;
+    margin:0 !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 .shortcut-grid .shortcut strong{
+    font-size:11px !important;
+    font-weight:650 !important;
+    line-height:1.2 !important;
+    margin:0 !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 .shortcut-grid .shortcut :is(small,p,.shortcut-arrow){
+    display:none !important;
+  }
+
+  /* Compact Plan & AI Custom Lesson below the 4-icon strip */
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 #planToday{
+    order:5;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome.overview-v216 .overview-custom-lesson{
+    order:6;
+    padding:14px 16px !important;
+  }
   html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioPractice .hub-symbol{
     display:inline-flex !important;
     align-items:center !important;
