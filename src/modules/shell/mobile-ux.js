@@ -271,7 +271,8 @@ $('planForm').addEventListener('submit',()=>{const before=window.HSKPlanner?.pla
  protoShortcuts?.remove();
  function placeHomeContent(){
   const homeWord=$('homeDailyWord');
-  if(media.matches&&!narrowRail.matches){
+  const inMusic=iosMusic.has(currentRoute)||iosMusic.has(body.dataset.studioHub||'');
+  if(media.matches&&!narrowRail.matches&&!inMusic){
    if(homeHero&&homeHero.parentElement!==protoHome&&protoSearch)protoSearch.after(homeHero);
    if(homeWord&&homeHero&&homeWord.parentElement===protoHome&&homeHero.nextElementSibling!==homeWord)homeHero.after(homeWord);
    const anchor=homeWord?.parentElement===protoHome?homeWord:homeHero;
@@ -283,7 +284,10 @@ $('planForm').addEventListener('submit',()=>{const before=window.HSKPlanner?.pla
    const pathway=homePrimary.querySelector('.pathway-head');
    if(homeMediaGrid&&pathway)pathway.before(homeMediaGrid);else if(homeMediaGrid)homePrimary.append(homeMediaGrid);
    if(homeHero&&homeHero.parentElement===protoHome)home.insertBefore(homeHero,homeDashboard||home.firstChild);
-   if(homeWord&&homeWord.parentElement===protoHome)home.insertBefore(homeWord,homeDashboard?.nextSibling||null);
+   if(homeWord&&homeWord.parentElement===protoHome){
+    if(inMusic&&media.matches&&!narrowRail.matches||narrowRail.matches)home.insertBefore(homeWord,homeHero||homeDashboard||null);
+    else home.insertBefore(homeWord,homeDashboard?.nextSibling||null);
+   }
   }
  }
  placeHomeContent();
@@ -303,8 +307,15 @@ $('planForm').addEventListener('submit',()=>{const before=window.HSKPlanner?.pla
  protoHome.querySelectorAll('[data-proto-go]').forEach(b=>b.addEventListener('click',()=>window.HSKStudio?.navigate(b.dataset.protoGo)));
  function syncIosVisualIcons(){
   if(!media.matches||narrowRail.matches)return;
+  const hub=body.dataset.studioHub||'';
+  const inMusic=iosMusic.has(currentRoute)||iosMusic.has(hub);
+  const streak=$('homeStreak'),pill=$('levelPill');
+  if(inMusic){
+   if(streak?.querySelector('.ios-flame-svg')){const num=streak.querySelector('.ios-streak-num')?.textContent||'0';streak.textContent='🔥 '+num;}
+   pill?.querySelector('.ios-chev-svg')?.remove();
+   return;
+  }
   // 1. Keep optically centered SVG flame in #homeStreak
-  const streak=$('homeStreak');
   if(streak&&!streak.querySelector('.ios-flame-svg')){
    const num=(streak.textContent||'0').replace(/[^\d]/g,'')||'0';
    streak.textContent='';
@@ -313,7 +324,6 @@ $('planForm').addEventListener('submit',()=>{const before=window.HSKPlanner?.pla
    if(!streak.dataset.iosObs){streak.dataset.iosObs='1';new MutationObserver(()=>syncIosVisualIcons()).observe(streak,{childList:true,characterData:true,subtree:true});}
   }
   // 2. Attach optically centered SVG chevron to #levelPill
-  const pill=$('levelPill');
   if(pill&&!pill.querySelector('.ios-chev-svg')){
    pill.insertAdjacentHTML('beforeend','<svg class="ios-chev-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
   }
@@ -385,6 +395,7 @@ $('planForm').addEventListener('submit',()=>{const before=window.HSKPlanner?.pla
  window.addEventListener('scroll',syncScrollGlass,{passive:true});
  function syncSubpageBar(){
   syncIosVisualIcons();
+  placeHomeContent();
   const hub=body.dataset.studioHub||'';
   const inMusic=iosMusic.has(currentRoute)||iosMusic.has(hub);
   const showBack=media.matches&&!body.classList.contains('mobile-focus')&&!iosRoots.has(currentRoute)&&!inMusic;
