@@ -5022,7 +5022,7 @@ html[data-theme="dark"] body:not(#_rd).studio-enabled .shortcut:hover .shortcut-
   }
 
   /* 11. Unified Mobile Corner-Radius System (12px interactive controls & disclosures; 16px cards) */
-  html body:not(#_rd).studio-enabled.mobile-ux button:not(#headerInfo):not(#musicQueueLibrary):not(#aiQaSend):not(.qa-chat-attach):not(.mobile-passive-toggle):not(.music-transport-play):not(.music-pill):not(.podcast-speed-btn):not(.podcast-shelf-nav):not([data-search-scope]):where(:not([data-ui-owned]):not(.ui-btn)),
+  html body:not(#_rd).studio-enabled.mobile-ux button:not(#headerInfo):not(#musicQueueLibrary):not(#aiQaSend):not(#menuBtn):not(#levelPill):not(#homeStreak):not(.ios-back-btn):not(.ios-proto-ico-btn):not(.ios-proto-sq):not(.ios-proto-row):not(.ios-proto-cta-main):not(.ios-proto-cta-sec):not(.ios-proto-draw-btn):not(.qa-chat-attach):not(.mobile-passive-toggle):not(.music-transport-play):not(.music-pill):not(.podcast-speed-btn):not(.podcast-shelf-nav):not([data-search-scope]):not([data-studio-go]):where(:not([data-ui-owned]):not(.ui-btn)),
   html body:not(#_rd).studio-enabled.mobile-ux :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select:not(.qa-thinking),textarea){
     border-radius:var(--radius-btn) !important;
   }
@@ -7240,5 +7240,646 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     color:var(--accent-ink) !important;
   }
 }
+
+/* ============================================================================
+   iOS LIQUID GLASS OVERHAUL
+   Floating Liquid Glass Tab Bar (no solid purple web block), Collapsible Large
+   Title Header, optically centered SVG icons, compact iOS Home & Profile.
+   Strictly mobile-ux <=720px; Desktop, Landscape mini-rail & Music untouched.
+   ========================================================================= */
+.ios-large-title-wrap{display:none}
+@media (max-width:720px), (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  /* 1. Optically centered SVG icons across mobile shell & controls */
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) :is(#studioHeader,#mobileDock,#studioHome,#studioPractice,#accountPanel,#searchPanel) svg{
+    display:block;
+    flex-shrink:0;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHeader :is(#menuBtn,#levelPill,#homeStreak,#headerInfo){
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    line-height:1 !important;
+  }
+  /* Replace misaligned Unicode '⌄' on level-pill with real SVG chevron */
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHeader .level-pill{
+    gap:5px !important;
+    padding:0 12px !important;
+    min-height:36px !important;
+    height:36px !important;
+    border-radius:var(--radius-pill) !important;
+    background:var(--ios-input-bg) !important;
+    border:0 !important;
+    box-shadow:none !important;
+    color:var(--ink-strong) !important;
+    font-weight:650 !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHeader .level-pill::after{
+    content:none !important;
+    display:none !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHeader #homeStreak{
+    min-height:36px !important;
+    height:36px !important;
+    gap:4px !important;
+    padding:0 11px !important;
+    border-radius:var(--radius-pill) !important;
+    border:0 !important;
+    box-shadow:none !important;
+    font-variant-numeric:tabular-nums;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHeader #menuBtn{
+    background:var(--ios-input-bg) !important;
+    border:0 !important;
+    border-radius:var(--radius-pill) !important;
+    box-shadow:none !important;
+  }
+  /* Purple gradient circular avatar matching prototype image_5 */
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHeader #headerInfo{
+    width:36px !important;
+    height:36px !important;
+    min-height:36px !important;
+    padding:0 !important;
+    border:0 !important;
+    border-radius:var(--radius-pill) !important;
+    background:linear-gradient(145deg,var(--rd-static-color-034),var(--rd-static-color-035)) !important;
+    color:var(--palette-white) !important;
+    box-shadow:var(--shadow-rd-004) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHeader #headerInfo :is(i,svg){
+    color:var(--palette-white) !important;
+    width:17px !important;
+    height:17px !important;
+  }
+
+  /* 2. Collapsible iOS Large Title Header (transparent at top -> frosted glass on scroll) */
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail).ios-has-large-title:not(.ios-scrolled):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHeader{
+    background:var(--ios-float-glass) !important;
+    backdrop-filter:saturate(180%) blur(20px) !important;
+    -webkit-backdrop-filter:saturate(180%) blur(20px) !important;
+    border-bottom-color:var(--ios-float-border) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail).ios-has-large-title:not(.ios-scrolled):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHeader #activeTitle{
+    opacity:0 !important;
+    transition:opacity 160ms ease;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail).ios-has-large-title.ios-scrolled:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHeader #activeTitle{
+    opacity:1 !important;
+    transition:opacity 160ms ease;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) .ios-large-title-wrap:not([hidden]){
+    display:block;
+    padding:2px 2px 12px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-large-date{
+    font-size:11.5px;
+    font-weight:700;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    color:var(--sub);
+    margin-bottom:2px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-large-title{
+    margin:0 !important;
+    font-size:30px !important;
+    font-weight:750 !important;
+    line-height:1.15 !important;
+    letter-spacing:-.032em !important;
+    color:var(--ink-strong) !important;
+  }
+
+  /* 3. Floating Liquid Glass Tab Bar (portrait only; keeps #mobileDock full-width for layout contract) */
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #mobileDock{
+    background:var(--palette-clear) !important;
+    /* Preserve the translucent backdrop on the full dock container; the pill adds its own stronger glass layer. */
+    border-top:0 !important;
+    box-shadow:none !important;
+    padding:0 12px calc(10px + env(safe-area-inset-bottom,0px)) !important;
+    pointer-events:none;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #mobileDock .bottom-nav{
+    pointer-events:auto;
+    background:var(--ios-float-glass) !important;
+    backdrop-filter:saturate(200%) blur(22px) !important;
+    -webkit-backdrop-filter:saturate(200%) blur(22px) !important;
+    border:0.5px solid var(--ios-float-border) !important;
+    border-radius:var(--ios-radius-pill-btn) !important;
+    box-shadow:var(--ios-float-shadow) !important;
+    padding:5px 6px !important;
+    gap:2px !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #mobileDock .bottom-nav button{
+    background:var(--palette-clear) !important;
+    color:var(--ios-float-idle-ink) !important;
+    border:0 !important;
+    border-radius:var(--ios-radius-pill-btn) !important;
+    box-shadow:none !important;
+    min-height:48px !important;
+    padding:5px 6px 4px !important;
+    gap:2px !important;
+    background-clip:border-box !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #mobileDock .bottom-nav button :is(i,svg,span){
+    color:inherit !important;
+  }
+  /* Remove solid purple web block -> translucent Liquid Glass active tint + crisp accent ink */
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #mobileDock .bottom-nav button.active{
+    background:var(--ios-float-active-bg) !important;
+    color:var(--ios-float-active-ink) !important;
+    border-radius:var(--radius-pill) !important;
+    box-shadow:none !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #mobileDock .bottom-nav button.active svg{
+    stroke-width:2.3 !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #mobileDock .bottom-nav .mobile-dock-label{
+    font-size:9.8px !important;
+    line-height:1.15 !important;
+    white-space:nowrap !important;
+    overflow:hidden !important;
+    text-overflow:ellipsis !important;
+  }
+
+  /* Keep the full label inside its touch target on compact phones. */
+  @media(max-width:360px){
+    html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #mobileDock{padding-inline:8px !important;}
+    html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #mobileDock .bottom-nav{padding-inline:4px !important;}
+    html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #mobileDock .bottom-nav button{padding-inline:0 !important;min-width:0 !important;}
+  }
+
+  /* 4. Verbatim ios_app_overhaul_prototype.html Home Shell on mobile-ux (desktop untouched) */
+  /* Keep the real learning controls and media shortcuts mounted; only replace the legacy desktop dashboard grid. */
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioHome > .dashboard-grid{
+    display:none !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) .ios-proto-home > :is(.ios-proto-hero,.ios-proto-word){
+    display:none !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) .ios-proto-home .home-music-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+    margin:0;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail):not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #iosProtoHome{
+    display:flex !important;
+    flex-direction:column;
+    gap:12px;
+    padding-bottom:16px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .overview-search,
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome #homeDailyWord{margin:0 !important;}
+
+  /* Music and Music Play are protected surfaces: preserve their original control geometry. */
+  html body:not(#_rd).studio-enabled.mobile-ux.ios-music-preserve #musicMenuLibraryRow#musicMenuLibraryRow{border-radius:var(--radius-none) !important;}
+  html body:not(#_rd).studio-enabled.mobile-ux.ios-music-preserve #musicMenuSubCancel#musicMenuSubCancel{border-radius:var(--ios-radius-pill-btn) !important;}
+  html body:not(#_rd).studio-enabled.mobile-ux.ios-music-preserve #drawer#drawer .drawer-route-nav .drawer-item{border-radius:var(--ios-radius-input) !important;}
+  /* Preserve the exact pre-overhaul desktop geometry of both music workbench routes. */
+  html body:not(#_rd).studio-enabled[data-studio-hub="music"] #musicPanel .music-wb-sticky-inner{margin:0 !important;}
+
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .shortcut-grid.ios-proto-shortcuts{
+    display:grid !important;
+    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    gap:10px !important;
+    margin:0 !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut{
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    gap:5px !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    padding:10px 4px !important;
+    border:0.5px solid var(--ios-hairline) !important;
+    border-radius:var(--ios-radius-card) !important;
+    background:var(--ios-surface) !important;
+    box-shadow:var(--ios-shadow-card) !important;
+    text-align:center !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut-icon{
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    width:42px !important;
+    height:42px !important;
+    flex:none !important;
+    border-radius:var(--ios-radius-sq) !important;
+    margin:0 !important;
+    align-self:center !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut strong{
+    display:block !important;
+    min-height:2.3em !important;
+    margin:0 !important;
+    flex:none !important;
+    align-self:stretch !important;
+    font-size:11px !important;
+    line-height:1.15 !important;
+    white-space:normal !important;
+    text-align:center !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut small{
+    font-size:10px !important;
+    line-height:1.15 !important;
+    white-space:normal !important;
+    text-align:center !important;
+    margin:0 !important;
+    align-self:stretch !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut-arrow{display:none !important;}
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut:is(:hover,:active,:focus-visible){
+    background:var(--press-active-bg) !important;
+    color:var(--palette-white) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut:is(:hover,:active,:focus-visible) :is(strong,small,span){
+    color:var(--palette-white) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut:is(:hover,:active,:focus-visible) .shortcut-icon{
+    background:var(--press-active-bg) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut:is(:hover,:active,:focus-visible) svg{
+    color:var(--palette-white) !important;
+    stroke:currentColor !important;
+  }
+  @media(max-width:360px){
+    html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .shortcut-grid.ios-proto-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+  }
+  /* Search Bar */
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-search{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:9px 10px 9px 12px;
+    border-radius:var(--ios-radius-input);
+    background:var(--ios-input-bg);
+    color:var(--sub);
+    cursor:pointer;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-search-ph{
+    flex:1;
+    min-width:0;
+    font-size:15px;
+    line-height:1.2;
+    color:var(--sub);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-draw-btn{
+    flex:none;
+    min-height:26px !important;
+    height:26px !important;
+    padding:0 10px !important;
+    border:0 !important;
+    border-radius:var(--ios-radius-seg-item) !important;
+    background:var(--ios-surface) !important;
+    color:var(--sub) !important;
+    font-size:12px !important;
+    font-weight:650 !important;
+    line-height:1 !important;
+    box-shadow:var(--ios-shadow-card) !important;
+  }
+  /* Hero Card */
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-hero{
+    background:var(--ios-hero-grad);
+    color:var(--palette-white);
+    border-radius:var(--ios-hero-radius);
+    padding:16px;
+    box-shadow:var(--ios-hero-shadow);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-hero-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-hero-copy{
+    min-width:0;
+    flex:1;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-hero-kicker{
+    font-size:11px;
+    font-weight:650;
+    letter-spacing:.06em;
+    opacity:.8;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-hero-title{
+    font-size:20px;
+    font-weight:750;
+    letter-spacing:-.025em;
+    line-height:1.22;
+    margin-top:2px;
+    color:var(--palette-white);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-hero-sub{
+    font-size:13px;
+    line-height:1.35;
+    opacity:.86;
+    margin-top:2px;
+    color:var(--palette-white);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-ring{
+    position:relative;
+    width:56px;
+    height:56px;
+    flex:none;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-ring svg{
+    width:56px !important;
+    height:56px !important;
+    transform:rotate(-90deg);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-ring-track{
+    stroke:var(--ios-ring-track);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-ring-fill{
+    stroke:var(--palette-white);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-ring-pct{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:12px;
+    font-weight:750;
+    line-height:1;
+    color:var(--palette-white);
+    font-variant-numeric:tabular-nums;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-hero-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:14px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-cta-main{
+    flex:1;
+    min-height:42px !important;
+    height:42px !important;
+    padding:0 14px !important;
+    border:0 !important;
+    border-radius:var(--ios-radius-sq) !important;
+    background:var(--palette-white) !important;
+    background-image:none !important;
+    color:var(--ios-hero-cta-ink) !important;
+    font-size:15px !important;
+    font-weight:650 !important;
+    box-shadow:none !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-cta-sec{
+    flex:none;
+    min-height:42px !important;
+    height:42px !important;
+    padding:0 14px !important;
+    border:0 !important;
+    border-radius:var(--ios-radius-sq) !important;
+    background:var(--ios-hero-sec-bg) !important;
+    background-image:none !important;
+    color:var(--palette-white) !important;
+    font-size:13px !important;
+    font-weight:650 !important;
+    box-shadow:none !important;
+  }
+  /* 1-Row Daily Word Widget */
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-word{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px 14px;
+    border-radius:var(--ios-radius-card);
+    background:var(--ios-surface);
+    border:0.5px solid var(--ios-hairline);
+    box-shadow:var(--ios-shadow-card);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-word-tap{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    min-width:0;
+    flex:1;
+    cursor:pointer;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-word-han{
+    font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+    font-size:29px;
+    font-weight:650;
+    line-height:1;
+    color:var(--ink-strong);
+    flex:none;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-word-info{
+    min-width:0;
+    flex:1;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-word-meta{
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-word-pin{
+    font-size:13.5px;
+    font-weight:650;
+    line-height:1;
+    color:var(--ios-float-active-ink);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-word-hsk{
+    font-size:10px;
+    font-weight:700;
+    line-height:1;
+    padding:3px 6px;
+    border-radius:var(--ios-radius-seg-item);
+    background:var(--ios-input-bg);
+    color:var(--sub);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-word-mean{
+    font-size:13.5px;
+    line-height:1.3;
+    color:var(--ink);
+    margin-top:4px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-word-btns{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex:none;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-ico-btn{
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    width:36px !important;
+    height:36px !important;
+    min-width:36px !important;
+    min-height:36px !important;
+    padding:0 !important;
+    border:0 !important;
+    border-radius:var(--radius-pill) !important;
+    box-shadow:none !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-refresh{
+    background:var(--ios-input-bg) !important;
+    color:var(--sub) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-speak{
+    background:var(--ios-float-active-bg) !important;
+    color:var(--ios-float-active-ink) !important;
+  }
+  /* 4-Column Squircle Quick Actions */
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-squircles{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:10px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-sq{
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:center !important;
+    gap:5px !important;
+    padding:10px 4px !important;
+    min-height:0 !important;
+    border:0.5px solid var(--ios-hairline) !important;
+    border-radius:var(--ios-radius-card) !important;
+    background:var(--ios-surface) !important;
+    box-shadow:var(--ios-shadow-card) !important;
+    color:var(--ink-strong) !important;
+    text-align:center;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-sq-ic{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:44px;
+    height:44px;
+    border-radius:var(--ios-radius-sq);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-sq-ic.is-srs{background:var(--ios-sq-srs-bg);color:var(--ios-sq-srs-fg)}
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-sq-ic.is-quiz{background:var(--ios-sq-quiz-bg);color:var(--ios-sq-quiz-fg)}
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-sq-ic.is-ai{background:var(--ios-sq-ai-bg);color:var(--ios-sq-ai-fg)}
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-sq-ic.is-music{background:var(--ios-sq-music-bg);color:var(--ios-sq-music-fg)}
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-sq strong{
+    font-size:11.5px;
+    font-weight:650;
+    line-height:1.15;
+    color:var(--ink-strong);
+    white-space:nowrap;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-sq-sub{
+    font-size:10px;
+    line-height:1.1;
+    color:var(--sub);
+    white-space:nowrap;
+  }
+  /* Seamless iOS Grouped List: Kế hoạch hôm nay */
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-plan-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 4px 8px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-plan-head span{
+    font-size:12.5px;
+    font-weight:650;
+    letter-spacing:.04em;
+    color:var(--sub);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-plan-head button{
+    background:var(--palette-clear) !important;
+    border:0 !important;
+    box-shadow:none !important;
+    min-height:28px !important;
+    padding:0 4px !important;
+    font-size:13px !important;
+    font-weight:550 !important;
+    color:var(--ios-float-active-ink) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-group{
+    background:var(--ios-surface);
+    border:0.5px solid var(--ios-hairline);
+    border-radius:var(--ios-radius-card);
+    box-shadow:var(--ios-shadow-card);
+    overflow:hidden;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-row{
+    position:relative;
+    width:100%;
+    display:flex !important;
+    align-items:center !important;
+    gap:12px !important;
+    padding:12px 16px !important;
+    min-height:54px !important;
+    border:0 !important;
+    border-radius:var(--radius-none) !important;
+    background:var(--palette-clear) !important;
+    box-shadow:none !important;
+    text-align:left;
+    color:var(--ink-strong) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-row + .ios-proto-row::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:56px;
+    right:0;
+    height:0.5px;
+    background:var(--ios-hairline);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-row-ic{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:28px;
+    height:28px;
+    border-radius:var(--ios-radius-row-ic);
+    color:var(--palette-white);
+    flex:none;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-row-ic.is-green{background:var(--ios-row-green)}
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-row-ic.is-purple{background:var(--ios-row-purple)}
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-row-ic.is-amber{background:var(--ios-row-amber)}
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-row-copy{
+    min-width:0;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-row-copy strong{
+    font-size:15px;
+    font-weight:550;
+    line-height:1.25;
+    color:var(--ink-strong);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-row-copy small{
+    font-size:12px;
+    line-height:1.3;
+    color:var(--sub);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux .ios-proto-chev{
+    color:var(--sub);
+    opacity:.65;
+    flex:none;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #studioPractice .hub-symbol{
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) .mobile-error-profile button{
+    background:var(--ios-input-bg) !important;
+    border:0 !important;
+    border-radius:var(--radius-pill) !important;
+    box-shadow:none !important;
+    color:var(--accent-ink) !important;
+    font-weight:600 !important;
+  }
+}
+#iosProtoHome{display:none}
+
 
 

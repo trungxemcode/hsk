@@ -200,13 +200,247 @@ $('planForm').addEventListener('submit',()=>{const before=window.HSKPlanner?.pla
  const backBtn=btn('',()=>goBack(),'ios-back-btn');backBtn.id='iosBackBtn';backBtn.setAttribute('aria-label','Quay lại trang trước');
  const backChev=el('span','‹','ios-back-chevron');backChev.setAttribute('aria-hidden','true');
  const backText=el('span','Quay lại','ios-back-label');backBtn.append(backChev,backText);subpageBar.append(backBtn);
- if(main)main.prepend(subpageBar);
+ const largeTitleWrap=el('div',undefined,'ios-large-title-wrap');largeTitleWrap.id='iosLargeTitleWrap';largeTitleWrap.hidden=true;
+ const largeDate=el('div',undefined,'ios-large-date');largeDate.id='iosLargeDate';largeDate.hidden=true;
+ const largeHeading=el('h2','Trang chủ','ios-large-title');largeHeading.id='iosLargeTitle';
+ largeTitleWrap.append(largeDate,largeHeading);
+ if(main){main.prepend(largeTitleWrap);main.prepend(subpageBar);}
  const edgeInd=el('div','‹','ios-edge-back-indicator');edgeInd.id='iosEdgeBackIndicator';edgeInd.setAttribute('aria-hidden','true');body.append(edgeInd);
- function syncSubpageBar(){
+ const iosLargeNames={home:'Hôm nay',lessons:'Bài học',practice:'Luyện tập',notebook:'Sổ từ',search:'Tra cứu'};
+ function formatIosDate(){try{const d=new Date(),days=['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];return days[d.getDay()]+', '+d.getDate()+' Thg '+(d.getMonth()+1);}catch{return '';}}
+ // Direct iOS Prototype Home Shell (used verbatim on mobile-ux, wired to real app modules; desktop untouched).
+ const protoHome=el('div',undefined,'ios-proto-home');protoHome.id='iosProtoHome';
+ const protoChev='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="ios-proto-chev" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+ protoHome.innerHTML=`
+  <div class="ios-proto-search" role="button" tabindex="0" aria-label="Tra cứu nhanh">
+   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m20 20-3.8-3.8"/></svg>
+   <span class="ios-proto-search-ph">Tra chữ Hán, pinyin, nghĩa…</span>
+   <button type="button" class="ios-proto-draw-btn" aria-label="Vẽ chữ Hán">Vẽ</button>
+  </div>
+  <section class="ios-proto-hero" aria-label="Học hôm nay">
+   <div class="ios-proto-hero-top">
+    <div class="ios-proto-hero-copy">
+     <div class="ios-proto-hero-kicker">TIẾP TỤC LỘ TRÌNH</div>
+     <div class="ios-proto-hero-title" id="iosProtoHeroTitle">Bắt đầu học HSK</div>
+     <div class="ios-proto-hero-sub" id="iosProtoHeroSub">Từ vựng, hội thoại và bài tập theo bài</div>
+    </div>
+    <div class="ios-proto-ring" aria-hidden="true">
+     <svg width="56" height="56" viewBox="0 0 56 56"><circle class="ios-proto-ring-track" cx="28" cy="28" r="22" fill="none" stroke-width="5"/><circle class="ios-proto-ring-fill" id="iosProtoRingFill" cx="28" cy="28" r="22" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="138.2"/></svg>
+     <span class="ios-proto-ring-pct" id="iosProtoRingPct">0%</span>
+    </div>
+   </div>
+   <div class="ios-proto-hero-actions">
+    <button type="button" class="ios-proto-cta-main" id="iosProtoHeroGo">Học tiếp ngay</button>
+    <button type="button" class="ios-proto-cta-sec" id="iosProtoHeroGoal">Mục tiêu</button>
+   </div>
+  </section>
+  <section class="ios-proto-word" aria-label="Từ vựng hôm nay">
+   <div class="ios-proto-word-tap" id="iosProtoWordTap" role="button" tabindex="0">
+    <div class="ios-proto-word-han" id="iosProtoWordHan">你好</div>
+    <div class="ios-proto-word-info">
+     <div class="ios-proto-word-meta"><span class="ios-proto-word-pin" id="iosProtoWordPin">nǐ hǎo</span><span class="ios-proto-word-hsk" id="iosProtoWordHsk">HSK</span></div>
+     <div class="ios-proto-word-mean" id="iosProtoWordMean">Xin chào</div>
+    </div>
+   </div>
+   <div class="ios-proto-word-btns">
+    <button type="button" class="ios-proto-ico-btn ios-proto-refresh" id="iosProtoWordNext" aria-label="Đổi từ"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.3-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16"/><path d="M3 21v-5h5"/></svg></button>
+    <button type="button" class="ios-proto-ico-btn ios-proto-speak" id="iosProtoWordSpeak" aria-label="Nghe phát âm"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 9 7.5 9 12.5 5 12.5 19 7.5 15 3 15 3 9"/><path d="M16 8.8a4.5 4.5 0 0 1 0 6.4"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+   </div>
+  </section>
+  <section class="ios-proto-squircles" aria-label="Lối tắt nhanh">
+   <button type="button" class="ios-proto-sq" data-proto-go="srs"><span class="ios-proto-sq-ic is-srs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.3-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16"/><path d="M3 21v-5h5"/></svg></span><strong>Ôn SRS</strong><span class="ios-proto-sq-sub" id="iosProtoSrsSub">Đến hạn</span></button>
+   <button type="button" class="ios-proto-sq" data-proto-go="quiz"><span class="ios-proto-sq-ic is-quiz"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><strong>Trắc nghiệm</strong><span class="ios-proto-sq-sub">5 phút</span></button>
+   <button type="button" class="ios-proto-sq" data-proto-go="ai-qa"><span class="ios-proto-sq-ic is-ai"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></svg></span><strong>Gia sư AI</strong><span class="ios-proto-sq-sub">Hỏi đáp</span></button>
+   <button type="button" class="ios-proto-sq" data-proto-go="notebook"><span class="ios-proto-sq-ic is-music"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><strong>Sổ từ vựng</strong><span class="ios-proto-sq-sub">Từ đã lưu</span></button>
+  </section>
+  <section class="ios-proto-plan" aria-label="Kế hoạch hôm nay">
+   <div class="ios-proto-plan-head"><span>KẾ HOẠCH HÔM NAY</span><button type="button" id="iosProtoPlanEdit">Chỉnh sửa</button></div>
+   <div class="ios-proto-group" id="iosProtoPlanList"></div>
+  </section>`;
+ $('studioHome')?.prepend(protoHome);
+ // Reuse the real quick-action buttons and media links; do not clone or disable feature entry points.
+ const homeMediaGrid=$('studioHome')?.querySelector('.home-music-grid');
+ const homeShortcutGrid=$('studioHome')?.querySelector('.shortcut-grid');
+ const homeHero=$('mobileTodayHero');
+ const protoSearch=protoHome.querySelector('.ios-proto-search');
+ const protoShortcuts=protoHome.querySelector('.ios-proto-squircles');
+ const home=$('studioHome');
+ const homePrimary=home?.querySelector('.dashboard-primary');
+ const homeDashboard=home?.querySelector('.dashboard-grid');
+ const homePathwayHead=homePrimary?.querySelector('.pathway-head');
+ const homePathway=homePrimary?.querySelector('.pathway');
+ protoShortcuts?.remove();
+ function placeHomeContent(){
+  const homeWord=$('homeDailyWord');
+  const homeSearchDetails=$('homeQuickSearch')?.closest('.overview-search');
+  const homeCustomCard=$('homeCustomLesson');
+  const inMusic=iosMusic.has(currentRoute)||iosMusic.has(body.dataset.studioHub||'');
+  if(media.matches&&!narrowRail.matches&&!inMusic){
+   homeShortcutGrid?.classList.add('ios-proto-shortcuts');
+   if(homeSearchDetails&&homeSearchDetails.parentElement!==protoHome&&protoSearch)protoSearch.after(homeSearchDetails);
+   if(homeWord&&homeWord.parentElement!==protoHome){const anchor=homeSearchDetails?.parentElement===protoHome?homeSearchDetails:protoSearch;if(anchor)anchor.after(homeWord);}
+   if(homeSearchDetails&&homeWord&&homeSearchDetails.parentElement===protoHome&&homeWord.parentElement===protoHome&&homeSearchDetails.nextElementSibling!==homeWord)homeSearchDetails.after(homeWord);
+   if(homeHero&&homeHero.parentElement!==protoHome){const anchor=homeWord?.parentElement===protoHome?homeWord:(homeSearchDetails?.parentElement===protoHome?homeSearchDetails:protoSearch);if(anchor)anchor.after(homeHero);}
+   if(homeWord&&homeHero&&homeWord.parentElement===protoHome&&homeHero.parentElement===protoHome&&homeWord.nextElementSibling!==homeHero)homeWord.after(homeHero);
+   if(homeCustomCard&&homeHero&&homeCustomCard.parentElement!==protoHome)homeHero.after(homeCustomCard);
+   if(homeCustomCard&&homeHero&&homeCustomCard.parentElement===protoHome&&homeHero.nextElementSibling!==homeCustomCard)homeHero.after(homeCustomCard);
+   const anchor=homeCustomCard?.parentElement===protoHome?homeCustomCard:(homeHero?.parentElement===protoHome?homeHero:homeWord);
+   if(homeShortcutGrid&&anchor&&anchor.nextElementSibling!==homeShortcutGrid)anchor.after(homeShortcutGrid);
+   if(homeMediaGrid&&homeShortcutGrid&&homeShortcutGrid.nextElementSibling!==homeMediaGrid)homeShortcutGrid.after(homeMediaGrid);
+   if(homePathway&&homeMediaGrid&&homePathway.parentElement!==protoHome)homeMediaGrid.after(homePathway);
+   if(homePathway&&homeMediaGrid&&homePathway.parentElement===protoHome&&homeMediaGrid.nextElementSibling!==homePathway)homeMediaGrid.after(homePathway);
+  }else if(homePrimary){
+   homeShortcutGrid?.classList.remove('ios-proto-shortcuts');
+   const pathwayAnchor=homePathwayHead?.parentElement===homePrimary?homePathwayHead:homePrimary.querySelector('.pathway-head');
+   if(homeShortcutGrid&&homeShortcutGrid.parentElement!==homePrimary){const anchor=homeMediaGrid?.parentElement===homePrimary?homeMediaGrid:pathwayAnchor;if(anchor)anchor.before(homeShortcutGrid);else homePrimary.prepend(homeShortcutGrid);}
+   if(homeMediaGrid&&homeMediaGrid.parentElement!==homePrimary){const anchor=homePathwayHead?.parentElement===homePrimary?homePathwayHead:homePrimary.querySelector('.pathway-head');if(anchor)anchor.before(homeMediaGrid);else homePrimary.append(homeMediaGrid);}
+   if(homePathway&&homePathway.parentElement!==homePrimary){if(homePathwayHead?.parentElement===homePrimary)homePathwayHead.after(homePathway);else homePrimary.append(homePathway);}
+   if(homeHero&&homeHero.parentElement===protoHome)home.insertBefore(homeHero,homeDashboard||home.firstChild);
+   const restoreMobile=media.matches&&(inMusic||narrowRail.matches);
+   if(restoreMobile){
+    if(homeWord&&homeWord.parentElement===protoHome)home.insertBefore(homeWord,homeHero||homeDashboard||null);
+    if(homeSearchDetails&&homeSearchDetails.parentElement===protoHome)home.insertBefore(homeSearchDetails,homeWord||homeHero||homeDashboard||null);
+    if(homeCustomCard&&homeCustomCard.parentElement===protoHome&&homeHero)homeHero.after(homeCustomCard);
+   }else{
+    const homeSide=home.querySelector('.dashboard-side');
+    const sideNodes=[homeSearchDetails,homeWord].filter(node=>node?.parentElement===protoHome);
+    if(homeSide&&sideNodes.length)homeSide.prepend(...sideNodes);
+    if(homeCustomCard&&homeCustomCard.parentElement===protoHome&&homeSide)homeSide.append(homeCustomCard);
+   }
+  }
+ }
+ placeHomeContent();
+ const homeOrderObserver=new MutationObserver(placeHomeContent);
+ homeOrderObserver.observe(protoHome,{childList:true});
+ homeOrderObserver.observe(home,{childList:true});
+ media.addEventListener('change',placeHomeContent);narrowRail.addEventListener('change',placeHomeContent);
+ // Wire prototype controls to real app modules
+ protoHome.querySelector('.ios-proto-search')?.addEventListener('click',e=>{if(e.target.closest('.ios-proto-draw-btn'))return;window.HSKStudio?.navigate('search');setTimeout(()=>$('searchInput')?.focus(),50);});
+ protoHome.querySelector('.ios-proto-draw-btn')?.addEventListener('click',e=>{e.stopPropagation();window.HSKStudio?.navigate('search');setTimeout(()=>$('handwritingOpen')?.click(),50);});
+ $('iosProtoHeroGo')?.addEventListener('click',()=>{const real=$('mobileTodayHero')?.querySelector('.mobile-hero-cta');if(real)real.click();else window.HSKStudio?.navigate('lessons');});
+ $('iosProtoHeroGoal')?.addEventListener('click',()=>openPlan());
+ $('iosProtoPlanEdit')?.addEventListener('click',()=>openPlan());
+ $('iosProtoWordNext')?.addEventListener('click',()=>$('homeDailyWord')?.querySelector('.overview-word-head button')?.click());
+ $('iosProtoWordSpeak')?.addEventListener('click',()=>$('homeDailyWord')?.querySelector('.overview-word-sound button')?.click());
+ $('iosProtoWordTap')?.addEventListener('click',()=>{const han=$('iosProtoWordHan')?.textContent?.trim();if(!han)return;window.HSKStudio?.navigate('search');if($('searchInput')){$('searchInput').value=han;$('searchForm')?.requestSubmit();}});
+ protoHome.querySelectorAll('[data-proto-go]').forEach(b=>b.addEventListener('click',()=>window.HSKStudio?.navigate(b.dataset.protoGo)));
+ function syncIosVisualIcons(){
+  if(!media.matches||narrowRail.matches)return;
   const hub=body.dataset.studioHub||'';
-  const show=media.matches&&!body.classList.contains('mobile-focus')&&!iosRoots.has(currentRoute)&&!iosMusic.has(currentRoute)&&!iosMusic.has(hub);
-  hidden(subpageBar,!show);
-  if(show){const prev=navStack.length>1?navStack[navStack.length-2]:'home';text(backText,iosRouteLabels[prev]||'Quay lại');}
+  const inMusic=iosMusic.has(currentRoute)||iosMusic.has(hub);
+  const streak=$('homeStreak'),pill=$('levelPill');
+  if(inMusic){
+   if(streak?.querySelector('.ios-flame-svg')){const num=streak.querySelector('.ios-streak-num')?.textContent||'0';streak.textContent='🔥 '+num;}
+   pill?.querySelector('.ios-chev-svg')?.remove();
+   return;
+  }
+  // 1. Keep optically centered SVG flame in #homeStreak
+  if(streak&&!streak.querySelector('.ios-flame-svg')){
+   const num=(streak.textContent||'0').replace(/[^\d]/g,'')||'0';
+   streak.textContent='';
+   streak.insertAdjacentHTML('beforeend','<svg class="ios-flame-svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.9 2.3c-.4-.4-1.1-.3-1.3.2-.6 1.8-1.7 3.2-3 4.5-1.9 1.9-3.6 3.7-3.6 7 0 4 3.1 7 7 7s7-3 7-7c0-2.6-1.2-5-2.9-6.6-.4-.4-1.1-.2-1.2.4-.2 1-.7 1.8-1.5 2.3.7-2.6.5-5.6-.5-7.8Z"/></svg><span class="ios-streak-num"></span>');
+   text(streak.querySelector('.ios-streak-num'),num);
+   if(!streak.dataset.iosObs){streak.dataset.iosObs='1';new MutationObserver(()=>syncIosVisualIcons()).observe(streak,{childList:true,characterData:true,subtree:true});}
+  }
+  // 2. Attach optically centered SVG chevron to #levelPill
+  if(pill&&!pill.querySelector('.ios-chev-svg')){
+   pill.insertAdjacentHTML('beforeend','<svg class="ios-chev-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
+  }
+  // 3. Sync real Hero progress & labels into #iosProtoHome
+  const realHero=$('mobileTodayHero');
+  if(realHero){
+   const hTitle=realHero.querySelector('.mobile-hero-top h2')?.textContent?.trim();
+   const hSub=(realHero.querySelector('.overview-lesson')?.textContent||realHero.querySelector('p')?.textContent||'').trim();
+   const hCta=realHero.querySelector('.mobile-hero-cta')?.textContent?.trim();
+   if(hTitle)text($('iosProtoHeroTitle'),hTitle);
+   if(hSub)text($('iosProtoHeroSub'),hSub);
+   if(hCta)text($('iosProtoHeroGo'),hCta);
+   const meter=realHero.querySelector('progress');
+   const ratio=meter&&meter.max>0?Math.max(0,Math.min(1,meter.value/meter.max)):0;
+   $('iosProtoRingFill')?.setAttribute('stroke-dashoffset',(138.2*(1-ratio)).toFixed(1));
+   text($('iosProtoRingPct'),Math.round(ratio*100)+'%');
+  }
+  // 4. Sync real Daily Word from #homeDailyWord
+  const dw=$('homeDailyWord');
+  if(dw){
+   if(!dw.dataset.iosObs){dw.dataset.iosObs='1';new MutationObserver(()=>syncIosVisualIcons()).observe(dw,{childList:true,characterData:true,subtree:true});}
+   const han=dw.querySelector('summary strong')?.textContent?.trim();
+   const spans=[...dw.querySelectorAll('summary span')];
+   const pin=spans[0]?.textContent?.trim()||'';
+   const mean=spans[1]?.textContent?.trim()||'';
+   if(han&&!han.includes('Đang tải')){
+    text($('iosProtoWordHan'),han);
+    text($('iosProtoWordPin'),pin);
+    text($('iosProtoWordMean'),mean);
+    const lv=$('studioLevelText')?.textContent?.trim()||'HSK';
+    text($('iosProtoWordHsk'),/HSK\s*\d/.test(lv)?lv:'HSK');
+   }
+  }
+  // 5. Sync SRS due count & Grouped Plan List
+  const due=$('homeDueBadge')?.textContent?.trim();
+  text($('iosProtoSrsSub'),due&&Number(due)>0?due+' từ':'Ôn thẻ');
+  const planList=$('iosProtoPlanList');
+  if(planList){
+   const realTasks=[...document.querySelectorAll('#planTasks .plan-task')];
+   const rowIcons=[
+    {cls:'is-green',svg:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'},
+    {cls:'is-purple',svg:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>'},
+    {cls:'is-amber',svg:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>'}
+   ];
+   const items=realTasks.length?realTasks.slice(0,4).map((t,i)=>({
+    title:t.querySelector('strong')?.textContent?.trim()||'Nhiệm vụ học',
+    sub:t.querySelector('p')?.textContent?.trim()||'Nhấn để bắt đầu',
+    ic:rowIcons[i%rowIcons.length],
+    act:()=>t.querySelector('button')?.click()
+   })):[
+    {title:'Ôn thẻ đến hạn SRS',sub:(due&&Number(due)>0?due+' từ cần ôn hôm nay':'Luyện ghi nhớ ngắt quãng'),ic:rowIcons[0],act:()=>window.HSKStudio?.navigate('srs')},
+    {title:'Giáo trình & Hội thoại HSK',sub:'Học từ vựng, nghe hội thoại theo bài',ic:rowIcons[1],act:()=>window.HSKStudio?.navigate('lessons')},
+    {title:'Ôn câu hay làm sai',sub:'Tăng độ chính xác khi luyện thi',ic:rowIcons[2],act:()=>window.HSKStudio?.navigate('mistakes')}
+   ];
+   const sig=items.map(x=>x.title+'|'+x.sub).join('||');
+   if(planList.dataset.sig!==sig){
+    planList.dataset.sig=sig;planList.textContent='';
+    items.forEach(item=>{
+     const row=el('button',undefined,'ios-proto-row');row.type='button';
+     row.innerHTML=`<span class="ios-proto-row-ic ${item.ic.cls}">${item.ic.svg}</span><span class="ios-proto-row-copy"><strong></strong><small></small></span>${protoChev}`;
+     text(row.querySelector('strong'),item.title);text(row.querySelector('small'),item.sub);
+     row.addEventListener('click',item.act);planList.append(row);
+    });
+   }
+  }
+ }
+ function syncScrollGlass(){const y=Math.max(main?.scrollTop||0,area?.scrollTop||0,document.scrollingElement?.scrollTop||0,window.scrollY||0);const hdrB=$('studioHeader')?.getBoundingClientRect().bottom||56;const passed=!largeTitleWrap.hidden&&largeTitleWrap.getBoundingClientRect().bottom<hdrB+4;body.classList.toggle('ios-scrolled',media.matches&&(y>22||passed));}
+ document.addEventListener('scroll',syncScrollGlass,{passive:true,capture:true});
+ window.addEventListener('scroll',syncScrollGlass,{passive:true});
+ function preserveMusicMenuGeometry(){
+  const hub=body.dataset.studioHub||'';
+  if(!iosMusic.has(currentRoute)&&!iosMusic.has(hub))return;
+  $('musicMenuLibraryRow')?.style.setProperty('border-radius','var(--radius-none)','important');
+  $('musicMenuSubCancel')?.style.setProperty('border-radius','var(--ios-radius-pill-btn)','important');
+ }
+ const musicMenuSheet=$('musicMenuSheet');
+ if(musicMenuSheet&&!musicMenuSheet.dataset.iosGeometryBound){
+  musicMenuSheet.dataset.iosGeometryBound='1';
+  new MutationObserver(preserveMusicMenuGeometry).observe(musicMenuSheet,{childList:true,subtree:true});
+ }
+ function syncSubpageBar(){
+  syncIosVisualIcons();
+  placeHomeContent();
+  const hub=body.dataset.studioHub||'';
+  const inMusic=iosMusic.has(currentRoute)||iosMusic.has(hub);
+  body.classList.toggle('ios-music-preserve',inMusic);
+  preserveMusicMenuGeometry();
+  const showBack=media.matches&&!body.classList.contains('mobile-focus')&&!iosRoots.has(currentRoute)&&!inMusic;
+  const showLarge=media.matches&&!narrowRail.matches&&!body.classList.contains('mobile-focus')&&iosRoots.has(currentRoute)&&!inMusic&&!body.classList.contains('lesson-focus');
+  hidden(subpageBar,!showBack);
+  hidden(largeTitleWrap,!showLarge);
+  body.classList.toggle('ios-has-large-title',showLarge);
+  if(showBack){const prev=navStack.length>1?navStack[navStack.length-2]:'home';text(backText,iosRouteLabels[prev]||'Quay lại');}
+  if(showLarge){
+   text(largeHeading,iosLargeNames[currentRoute]||$('activeTitle')?.textContent||'Hôm nay');
+   const isHome=currentRoute==='home';hidden(largeDate,!isHome);if(isHome)text(largeDate,formatIosDate());
+  }
+  syncScrollGlass();
  }
  function runNavMotion(dir){
   if(!media.matches||reduce.matches||automated||!main)return;

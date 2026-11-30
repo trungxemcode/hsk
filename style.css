@@ -1013,6 +1013,31 @@
   --ios-radius-drawer:0 24px 24px 0;
   --ios-edge-bg:rgba(255,255,255,.92);
   --ios-edge-shadow:0 6px 20px rgba(0,0,0,.14);
+  --ios-float-glass:rgba(255,255,255,.80);
+  --ios-float-border:rgba(255,255,255,.72);
+  --ios-float-shadow:0 10px 32px rgba(15,23,42,.14),0 1px 2px rgba(15,23,42,.06);
+  --ios-float-active-bg:rgba(91,75,232,.13);
+  --ios-float-active-ink:#5b4be8;
+  --ios-float-idle-ink:rgba(60,60,67,.62);
+  --ios-hero-radius:22px;
+  --ios-hero-shadow:0 12px 28px rgba(79,63,220,.26);
+  --ios-hero-grad:linear-gradient(140deg,#6252ee 0%,#4332c9 60%,#31229e 100%);
+  --ios-hero-cta-ink:#4332c9;
+  --ios-hero-sec-bg:rgba(255,255,255,.18);
+  --ios-ring-track:rgba(255,255,255,.22);
+  --ios-sq-srs-bg:rgba(16,185,129,.14);
+  --ios-sq-srs-fg:#10b981;
+  --ios-sq-quiz-bg:rgba(249,115,22,.14);
+  --ios-sq-quiz-fg:#f97316;
+  --ios-sq-ai-bg:rgba(91,75,232,.14);
+  --ios-sq-ai-fg:#5b4be8;
+  --ios-sq-music-bg:rgba(236,72,153,.14);
+  --ios-sq-music-fg:#ec4899;
+  --ios-row-green:#10b981;
+  --ios-row-purple:#5b4be8;
+  --ios-row-amber:#f59e0b;
+  --ios-radius-sq:13px;
+  --ios-radius-row-ic:8px;
 }
 html[data-theme="dark"]{
   color-scheme:dark;
@@ -1093,6 +1118,15 @@ html[data-theme="dark"]{
   --ios-chevron:rgba(235,235,245,.38);
   --ios-edge-bg:rgba(44,44,46,.94);
   --ios-edge-shadow:0 6px 20px rgba(0,0,0,.45);
+  --ios-float-glass:rgba(32,32,36,.80);
+  --ios-float-border:rgba(255,255,255,.15);
+  --ios-float-shadow:0 14px 36px rgba(0,0,0,.62),inset 0 0.5px 0 rgba(255,255,255,.16);
+  --ios-float-active-bg:rgba(139,125,255,.20);
+  --ios-float-active-ink:#a99eff;
+  --ios-float-idle-ink:rgba(235,235,245,.62);
+  --ios-hero-shadow:0 12px 28px rgba(0,0,0,.45);
+  --ios-sq-ai-bg:rgba(139,125,255,.20);
+  --ios-sq-ai-fg:#a99eff;
 }
 
 

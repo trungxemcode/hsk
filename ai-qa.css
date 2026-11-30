@@ -152,6 +152,13 @@ body.studio-enabled[data-studio-hub=ai-qa] .ai-qa-boundary-note{position:absolut
     translate:none!important;
     transform:none!important;
   }
+  @media(max-height:700px){
+    html body.studio-enabled[data-studio-hub=ai-qa]
+    #aiQaPanel#aiQaPanel#aiQaPanel#aiQaPanel #aiQaEmpty:not([hidden]){
+      max-height:calc(100% - 4px)!important;
+      overflow-y:auto!important;
+    }
+  }
   body.studio-enabled[data-studio-hub=ai-qa] .ai-qa-status{grid-row:3;}
   /* The mobile app shell already ends above the dock, including its safe area. */
   html body.studio-enabled[data-studio-hub=ai-qa]
