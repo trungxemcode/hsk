@@ -408,12 +408,24 @@ $('planForm').addEventListener('submit',()=>{const before=window.HSKPlanner?.pla
  function syncScrollGlass(){const y=Math.max(main?.scrollTop||0,area?.scrollTop||0,document.scrollingElement?.scrollTop||0,window.scrollY||0);const hdrB=$('studioHeader')?.getBoundingClientRect().bottom||56;const passed=!largeTitleWrap.hidden&&largeTitleWrap.getBoundingClientRect().bottom<hdrB+4;body.classList.toggle('ios-scrolled',media.matches&&(y>22||passed));}
  document.addEventListener('scroll',syncScrollGlass,{passive:true,capture:true});
  window.addEventListener('scroll',syncScrollGlass,{passive:true});
+ function preserveMusicMenuGeometry(){
+  const hub=body.dataset.studioHub||'';
+  if(!iosMusic.has(currentRoute)&&!iosMusic.has(hub))return;
+  $('musicMenuLibraryRow')?.style.setProperty('border-radius','var(--radius-none)','important');
+  $('musicMenuSubCancel')?.style.setProperty('border-radius','var(--ios-radius-pill-btn)','important');
+ }
+ const musicMenuSheet=$('musicMenuSheet');
+ if(musicMenuSheet&&!musicMenuSheet.dataset.iosGeometryBound){
+  musicMenuSheet.dataset.iosGeometryBound='1';
+  new MutationObserver(preserveMusicMenuGeometry).observe(musicMenuSheet,{childList:true,subtree:true});
+ }
  function syncSubpageBar(){
   syncIosVisualIcons();
   placeHomeContent();
   const hub=body.dataset.studioHub||'';
   const inMusic=iosMusic.has(currentRoute)||iosMusic.has(hub);
   body.classList.toggle('ios-music-preserve',inMusic);
+  preserveMusicMenuGeometry();
   const showBack=media.matches&&!body.classList.contains('mobile-focus')&&!iosRoots.has(currentRoute)&&!inMusic;
   const showLarge=media.matches&&!narrowRail.matches&&!body.classList.contains('mobile-focus')&&iosRoots.has(currentRoute)&&!inMusic&&!body.classList.contains('lesson-focus');
   hidden(subpageBar,!showBack);
