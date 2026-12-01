@@ -692,7 +692,7 @@
   --rd-ease-out:cubic-bezier(.22,.61,.36,1);
   --rd-dur:.2s;
   --ios-spring:cubic-bezier(.32,.72,0,1);
-  --ios-spring-bounce:cubic-bezier(.22,1.12,.36,1);
+  --ios-spring-bounce:cubic-bezier(.22,1,.36,1);
   --ios-ease-out:cubic-bezier(.22,1,.36,1);
   --ios-press-dur:110ms;
   --ios-release-dur:200ms;

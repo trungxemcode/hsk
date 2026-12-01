@@ -7980,7 +7980,7 @@ html body:not(#_rd).studio-enabled :is(.answers button,.ratings button,.mastery 
 
 /* Bottom dock & navigation icon spring pulse */
 html body:not(#_rd).studio-enabled :is(.bottom-nav button,.side-nav button,.drawer-item) > :is(i,svg){
-  transition:transform .24s var(--ios-spring-bounce,cubic-bezier(.22,1.12,.36,1)), color .18s var(--ios-spring,cubic-bezier(.32,.72,0,1));
+  transition:transform .24s var(--ios-spring-bounce,cubic-bezier(.22,1,.36,1)), color .18s var(--ios-spring,cubic-bezier(.32,.72,0,1));
 }
 html body:not(#_rd).studio-enabled :is(.bottom-nav button,.side-nav button,.drawer-item):not(:disabled):active > :is(i,svg){
   transform:scale(.88);
@@ -8025,98 +8025,494 @@ html body:not(#_rd).studio-enabled .card .inner{
 
 /* 3. PC iOS Liquid Glass & HIG Visual Polish (Layout-preserving: >= 721px only) */
 @media (min-width:721px){
-  /* Frosted iOS Liquid Glass chrome for sidebar, topbar, and nav popovers */
+  /* 3a. Authentic Apple grouped canvas (Light #F2F2F7 / OLED Dark #000000) */
+  html body:not(#_rd).studio-enabled{
+    background:var(--ios-canvas) !important;
+    background-image:none !important;
+  }
+
+  /* 3b. macOS / iPadOS Translucent Vibrancy Sidebar */
   html body:not(#_rd).studio-enabled .sidebar{
-    background:var(--ios-float-glass) !important;
-    backdrop-filter:saturate(185%) blur(26px) !important;
-    -webkit-backdrop-filter:saturate(185%) blur(26px) !important;
+    background:rgba(242,242,247,.82) !important;
+    backdrop-filter:saturate(190%) blur(28px) !important;
+    -webkit-backdrop-filter:saturate(190%) blur(28px) !important;
     border-right:1px solid var(--ios-hairline) !important;
-    box-shadow:inset -1px 0 0 rgba(255,255,255,.70) !important;
+    box-shadow:inset -1px 0 0 rgba(255,255,255,.72) !important;
   }
   html[data-theme="dark"] body:not(#_rd).studio-enabled .sidebar{
-    background:rgba(22,22,32,.80) !important;
-    border-right-color:rgba(255,255,255,.10) !important;
-    box-shadow:inset -1px 0 0 rgba(255,255,255,.04) !important;
+    background:rgba(18,18,20,.82) !important;
+    border-right-color:rgba(255,255,255,.11) !important;
+    box-shadow:inset -1px 0 0 rgba(255,255,255,.05) !important;
   }
 
+  /* Borderless macOS sidebar items + iPadOS Liquid Glass tinted active pill */
+  html body:not(#_rd).studio-enabled .app-shell .sidebar-toggle{
+    background:transparent !important;
+    border-color:transparent !important;
+    box-shadow:none !important;
+    border-radius:10px !important;
+  }
+  @media (hover:hover){
+    html body:not(#_rd).studio-enabled .app-shell .sidebar-toggle:hover:not(:disabled){
+      background:rgba(60,60,67,.07) !important;
+      color:var(--ink-strong) !important;
+    }
+    html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .sidebar-toggle:hover:not(:disabled){
+      background:rgba(255,255,255,.10) !important;
+      color:#ffffff !important;
+    }
+  }
+  html body:not(#_rd).studio-enabled .app-shell .side-nav button:not(.active),
+  html body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary:not(.active){
+    background:transparent !important;
+    border-color:transparent !important;
+    box-shadow:none !important;
+    color:#3c3c43 !important;
+    border-radius:12px !important;
+  }
+  html body:not(#_rd).studio-enabled .app-shell .side-nav button:not(.active) :is(i,svg,span),
+  html body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary:not(.active) :is(i,svg,span){
+    color:inherit !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav button:not(.active),
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary:not(.active){
+    color:#b5b5be !important;
+  }
+  @media (hover:hover){
+    html body:not(#_rd).studio-enabled .app-shell .side-nav button:not(.active):hover,
+    html body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary:not(.active):hover{
+      background:rgba(60,60,67,.06) !important;
+      border-color:transparent !important;
+      color:#1c1c1e !important;
+    }
+    html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav button:not(.active):hover,
+    html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary:not(.active):hover{
+      background:rgba(255,255,255,.08) !important;
+      border-color:transparent !important;
+      color:#ffffff !important;
+    }
+  }
+  html body:not(#_rd).studio-enabled .app-shell .side-nav button.active,
+  html body:not(#_rd).studio-enabled .app-shell .side-nav button.active:is(:hover,:focus-visible,:active),
+  html body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary.active,
+  html body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary.active:is(:hover,:focus-visible,[aria-expanded="true"]){
+    background:rgba(91,75,232,.13) !important;
+    border-color:transparent !important;
+    color:#4332c9 !important;
+    font-weight:650 !important;
+    border-radius:12px !important;
+    box-shadow:inset 0 .5px 0 rgba(255,255,255,.72) !important;
+  }
+  html body:not(#_rd).studio-enabled .app-shell .side-nav button.active :is(i,svg,span),
+  html body:not(#_rd).studio-enabled .app-shell .side-nav button.active:is(:hover,:focus-visible,:active) :is(i,svg,span),
+  html body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary.active :is(i,svg,span),
+  html body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary.active:is(:hover,:focus-visible,[aria-expanded="true"]) :is(i,svg,span){
+    color:#4332c9 !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav button.active,
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav button.active:is(:hover,:focus-visible,:active),
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary.active,
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary.active:is(:hover,:focus-visible,[aria-expanded="true"]){
+    background:rgba(139,125,255,.22) !important;
+    border-color:transparent !important;
+    color:#dfd8ff !important;
+    box-shadow:inset 0 .5px 0 rgba(255,255,255,.14) !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav button.active :is(i,svg,span),
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav button.active:is(:hover,:focus-visible,:active) :is(i,svg,span),
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary.active :is(i,svg,span),
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary.active:is(:hover,:focus-visible,[aria-expanded="true"]) :is(i,svg,span){
+    color:#dfd8ff !important;
+  }
+
+  /* 3c. Translucent Liquid Glass Topbar, Segmented Topbar Capsule & Glass Action Pills */
   html body:not(#_rd).studio-enabled .topbar{
-    background:var(--ios-nav-bg) !important;
-    backdrop-filter:saturate(185%) blur(24px) !important;
-    -webkit-backdrop-filter:saturate(185%) blur(24px) !important;
+    background:rgba(242,242,247,.82) !important;
+    backdrop-filter:saturate(190%) blur(26px) !important;
+    -webkit-backdrop-filter:saturate(190%) blur(26px) !important;
     border-bottom:1px solid var(--ios-hairline) !important;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.72) !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.78) !important;
   }
   html[data-theme="dark"] body:not(#_rd).studio-enabled .topbar{
-    background:rgba(18,18,28,.80) !important;
-    border-bottom-color:rgba(255,255,255,.09) !important;
-    box-shadow:none !important;
+    background:rgba(18,18,20,.82) !important;
+    border-bottom-color:rgba(255,255,255,.11) !important;
+    box-shadow:inset 0 .5px 0 rgba(255,255,255,.06) !important;
+  }
+  html body:not(#_rd).studio-enabled .topbar-title strong{
+    color:var(--ink-strong);
+    font-weight:700;
+    letter-spacing:-.025em;
   }
 
-  html body:not(#_rd).studio-enabled .nav-flyout{
-    background:rgba(255,255,255,.88) !important;
-    backdrop-filter:saturate(185%) blur(24px) !important;
-    -webkit-backdrop-filter:saturate(185%) blur(24px) !important;
-    border:1px solid var(--ios-hairline) !important;
-    box-shadow:0 18px 42px -12px rgba(20,20,43,.18), 0 4px 12px -4px rgba(20,20,43,.08) !important;
-  }
-  html[data-theme="dark"] body:not(#_rd).studio-enabled .nav-flyout{
-    background:rgba(28,28,40,.88) !important;
-    border-color:rgba(255,255,255,.12) !important;
-    box-shadow:0 22px 48px -12px rgba(0,0,0,.55), 0 4px 14px -4px rgba(0,0,0,.35) !important;
-  }
-
-  /* iOS grouped elevated surfaces with hairline borders (geometry untouched) */
-  html body:not(#_rd).studio-enabled :is(
-    .panel-box,.activity-panel,.hub-panel,.side-card,.tool-card,.shortcut,.hub-card,
-    .pathway,.plan-panel,.lesson-content,.lesson-list button,.result-card,.mistake-card,.info-card
-  ){
-    border-color:rgba(60,60,67,.10);
-    box-shadow:0 1px 2px rgba(20,20,43,.04), 0 8px 22px -14px rgba(20,20,43,.14);
-  }
-  html[data-theme="dark"] body:not(#_rd).studio-enabled :is(
-    .panel-box,.activity-panel,.hub-panel,.side-card,.tool-card,.shortcut,.hub-card,
-    .pathway,.plan-panel,.lesson-content,.lesson-list button,.result-card,.mistake-card,.info-card
-  ){
-    border-color:rgba(255,255,255,.09);
-    box-shadow:0 1px 2px rgba(0,0,0,.28), 0 10px 26px -14px rgba(0,0,0,.48);
-  }
-
-  /* Topbar frosted pills & segmented nav track */
-  html body:not(#_rd).studio-enabled .topbar-actions > button:not(.avatar-button):not(#homeStreak){
-    background:rgba(255,255,255,.74) !important;
-    border-color:rgba(60,60,67,.12) !important;
-    backdrop-filter:blur(12px);
-    -webkit-backdrop-filter:blur(12px);
-  }
-  html[data-theme="dark"] body:not(#_rd).studio-enabled .topbar-actions > button:not(.avatar-button):not(#homeStreak){
-    background:rgba(255,255,255,.08) !important;
-    border-color:rgba(255,255,255,.12) !important;
-  }
   html body:not(#_rd).studio-enabled .topbar-nav{
-    background:var(--ios-seg-bg);
-    border:1px solid rgba(60,60,67,.06);
+    background:rgba(118,118,128,.11) !important;
+    border:0.5px solid rgba(60,60,67,.08) !important;
+    border-radius:999px !important;
   }
   html[data-theme="dark"] body:not(#_rd).studio-enabled .topbar-nav{
-    background:var(--ios-seg-bg);
-    border-color:rgba(255,255,255,.08);
+    background:rgba(118,118,128,.22) !important;
+    border-color:rgba(255,255,255,.09) !important;
+  }
+  html body:not(#_rd).studio-enabled #studioHeader .topbar-nav-pill{
+    color:#3c3c43 !important;
+    border-radius:999px !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled #studioHeader .topbar-nav-pill{
+    color:#b5b5be !important;
+  }
+  html body:not(#_rd).studio-enabled #studioHeader .topbar-nav-pill.active,
+  html body:not(#_rd).studio-enabled #studioHeader .topbar-nav-pill.active:is(:hover,:focus-visible,:active,[aria-expanded="true"]){
+    background:#ffffff !important;
+    border-color:transparent !important;
+    color:#4332c9 !important;
+    font-weight:650 !important;
+    box-shadow:0 2px 8px rgba(15,23,42,.10), 0 .5px 1px rgba(15,23,42,.06) !important;
+  }
+  html body:not(#_rd).studio-enabled #studioHeader .topbar-nav-pill.active :is(i,svg,span),
+  html body:not(#_rd).studio-enabled #studioHeader .topbar-nav-pill.active:is(:hover,:focus-visible,:active,[aria-expanded="true"]) :is(i,svg,span){
+    color:#4332c9 !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled #studioHeader .topbar-nav-pill.active,
+  html[data-theme="dark"] body:not(#_rd).studio-enabled #studioHeader .topbar-nav-pill.active:is(:hover,:focus-visible,:active,[aria-expanded="true"]){
+    background:#3a3a3c !important;
+    border-color:transparent !important;
+    color:#ffffff !important;
+    box-shadow:0 2px 8px rgba(0,0,0,.42), inset 0 .5px 0 rgba(255,255,255,.14) !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled #studioHeader .topbar-nav-pill.active :is(i,svg,span),
+  html[data-theme="dark"] body:not(#_rd).studio-enabled #studioHeader .topbar-nav-pill.active:is(:hover,:focus-visible,:active,[aria-expanded="true"]) :is(i,svg,span){
+    color:#ffffff !important;
   }
 
-  /* iOS segmented control tracks */
-  html body:not(#_rd).studio-enabled :is(.auth-tabs,.dictionary-modes){
-    background:var(--ios-seg-bg);
-    border:1px solid rgba(60,60,67,.06);
+  /* Circular & Pill Liquid Glass Topbar Actions */
+  html body:not(#_rd).studio-enabled .topbar-actions > button:not(.avatar-button):not(#homeStreak){
+    border-radius:999px !important;
+    background:rgba(255,255,255,.84) !important;
+    border:1px solid rgba(60,60,67,.10) !important;
+    color:#1c1c1e !important;
+    box-shadow:0 2px 8px rgba(15,23,42,.06), inset 0 .5px 0 rgba(255,255,255,.9) !important;
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
   }
-  html[data-theme="dark"] body:not(#_rd).studio-enabled :is(.auth-tabs,.dictionary-modes){
-    background:var(--ios-seg-bg);
-    border-color:rgba(255,255,255,.08);
+  html body:not(#_rd).studio-enabled .topbar-actions .level-pill{
+    color:#4332c9 !important;
+    font-weight:650 !important;
+  }
+  html body:not(#_rd).studio-enabled .topbar-actions > #headerSearch.active,
+  html body:not(#_rd).studio-enabled .topbar-actions > #headerSearch[aria-current="page"]{
+    background:rgba(91,75,232,.14) !important;
+    border-color:rgba(91,75,232,.24) !important;
+    color:#4332c9 !important;
+  }
+  html body:not(#_rd).studio-enabled .topbar-actions > #headerSearch.active :is(i,svg),
+  html body:not(#_rd).studio-enabled .topbar-actions > #headerSearch[aria-current="page"] :is(i,svg){
+    color:#4332c9 !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .topbar-actions > button:not(.avatar-button):not(#homeStreak){
+    background:rgba(44,44,46,.82) !important;
+    border-color:rgba(255,255,255,.13) !important;
+    color:#f2f2f7 !important;
+    box-shadow:0 2px 10px rgba(0,0,0,.34), inset 0 .5px 0 rgba(255,255,255,.12) !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .topbar-actions .level-pill{
+    color:#dfd8ff !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .topbar-actions > #headerSearch.active,
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .topbar-actions > #headerSearch[aria-current="page"]{
+    background:rgba(139,125,255,.24) !important;
+    border-color:rgba(169,158,255,.32) !important;
+    color:#dfd8ff !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .topbar-actions > #headerSearch.active :is(i,svg),
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .topbar-actions > #headerSearch[aria-current="page"] :is(i,svg){
+    color:#dfd8ff !important;
   }
 
-  /* Soft iOS input focus ring without layout jump */
+  /* Liquid Glass Nav Flyout Popovers */
+  html body:not(#_rd).studio-enabled .nav-flyout{
+    background:rgba(255,255,255,.88) !important;
+    backdrop-filter:saturate(195%) blur(28px) !important;
+    -webkit-backdrop-filter:saturate(195%) blur(28px) !important;
+    border:1px solid rgba(60,60,67,.12) !important;
+    border-radius:18px !important;
+    box-shadow:0 20px 48px -12px rgba(15,23,42,.20), 0 4px 12px -4px rgba(15,23,42,.08), inset 0 .5px 0 rgba(255,255,255,.85) !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .nav-flyout{
+    background:rgba(32,32,36,.88) !important;
+    border-color:rgba(255,255,255,.13) !important;
+    box-shadow:0 24px 54px -12px rgba(0,0,0,.68), inset 0 .5px 0 rgba(255,255,255,.12) !important;
+  }
+  html body:not(#_rd).studio-enabled .nav-flyout .nav-flyout-items button.active,
+  html body:not(#_rd).studio-enabled .nav-flyout .nav-flyout-items button.active:is(:hover,:focus-visible,:active){
+    background:rgba(91,75,232,.13) !important;
+    color:#4332c9 !important;
+  }
+  html body:not(#_rd).studio-enabled .nav-flyout .nav-flyout-items button.active :is(i,svg,span),
+  html body:not(#_rd).studio-enabled .nav-flyout .nav-flyout-items button.active:is(:hover,:focus-visible,:active) :is(i,svg,span){
+    color:#4332c9 !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .nav-flyout .nav-flyout-items button.active,
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .nav-flyout .nav-flyout-items button.active:is(:hover,:focus-visible,:active){
+    background:rgba(139,125,255,.22) !important;
+    color:#dfd8ff !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .nav-flyout .nav-flyout-items button.active :is(i,svg,span),
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .nav-flyout .nav-flyout-items button.active:is(:hover,:focus-visible,:active) :is(i,svg,span){
+    color:#dfd8ff !important;
+  }
+
+  /* 3d. Elevated iOS Inset Surfaces (geometry untouched) */
+  html body:not(#_rd).studio-enabled :is(
+    .panel-box,.activity-panel,.hub-panel,.side-card,.tool-card,.shortcut,.hub-card,
+    .pathway,.plan-panel,.lesson-content,.lesson-list button,.result-card,.mistake-card,.info-card,
+    #placementEntry,#homeDailyWord,.overview-search,.clean-disclosure
+  ){
+    border-color:rgba(60,60,67,.08);
+    box-shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 26px -16px rgba(15,23,42,.11);
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled :is(
+    .panel-box,.activity-panel,.hub-panel,.side-card,.tool-card,.hub-card,
+    .pathway,.plan-panel,.lesson-content,.lesson-list button,.result-card,.mistake-card,.info-card,
+    #placementEntry,#homeDailyWord,.overview-search,.clean-disclosure
+  ),
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .shortcut:not(:active):not(:focus-visible){
+    background:var(--ios-surface) !important;
+    border-color:rgba(255,255,255,.09) !important;
+    box-shadow:inset 0 .5px 0 rgba(255,255,255,.07), 0 12px 30px -14px rgba(0,0,0,.65) !important;
+  }
+
+  /* Hero Card & Crisp White Apple Capsule CTA */
+  html body:not(#_rd).studio-enabled .feature-hero{
+    background-color:#503ee0 !important;
+    background-image:var(--ios-hero-grad) !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22), var(--ios-hero-shadow) !important;
+  }
+  html body:not(#_rd).studio-enabled .app-shell .sidebar-label{
+    color:#5f5f77 !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .sidebar-label{
+    color:rgba(235,235,245,.66) !important;
+  }
+  html body:not(#_rd).studio-enabled .review-reminder small{
+    color:#4a3bb0 !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .review-reminder small{
+    color:#c9c3ec !important;
+  }
+  html body:not(#_rd).studio-enabled .feature-hero button.hero-button:not(.correct):not(.wrong):not(:disabled),
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .feature-hero button.hero-button:not(.correct):not(.wrong):not(:disabled){
+    background-color:#ffffff !important;
+    background-image:none !important;
+    color:#4332c9 !important;
+    border:0 !important;
+    border-radius:999px !important;
+    box-shadow:0 6px 18px rgba(24,16,72,.24) !important;
+  }
+  html body:not(#_rd).studio-enabled .feature-hero button.hero-button:not(.correct):not(.wrong):not(:disabled) :is(span,svg),
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .feature-hero button.hero-button:not(.correct):not(.wrong):not(:disabled) :is(span,svg){
+    color:#4332c9 !important;
+  }
+  @media (hover:hover){
+    html body:not(#_rd).studio-enabled .feature-hero button.hero-button:hover:not(.correct):not(.wrong):not(:disabled),
+    html[data-theme="dark"] body:not(#_rd).studio-enabled .feature-hero button.hero-button:hover:not(.correct):not(.wrong):not(:disabled){
+      background-color:#f5f3ff !important;
+      background-image:none !important;
+      color:#31229e !important;
+    }
+    html body:not(#_rd).studio-enabled .feature-hero button.hero-button:hover:not(.correct):not(.wrong):not(:disabled) :is(span,svg),
+    html[data-theme="dark"] body:not(#_rd).studio-enabled .feature-hero button.hero-button:hover:not(.correct):not(.wrong):not(:disabled) :is(span,svg){
+      color:#31229e !important;
+    }
+  }
+
+  /* Vibrant Apple iOS Shortcut Squircles (both Light and Dark) */
+  html body:not(#_rd).studio-enabled .shortcut:not(:active):not(:focus-visible) .shortcut-icon.mint{
+    background:var(--ios-sq-srs-bg) !important;
+    color:var(--ios-sq-srs-fg) !important;
+  }
+  html body:not(#_rd).studio-enabled .shortcut:not(:active):not(:focus-visible) .shortcut-icon.peach{
+    background:var(--ios-sq-quiz-bg) !important;
+    color:var(--ios-sq-quiz-fg) !important;
+  }
+  html body:not(#_rd).studio-enabled .shortcut:not(:active):not(:focus-visible) .shortcut-icon.indigo{
+    background:var(--ios-sq-ai-bg) !important;
+    color:var(--ios-sq-ai-fg) !important;
+  }
+  html body:not(#_rd).studio-enabled .shortcut:not(:active):not(:focus-visible) .shortcut-icon.sky{
+    background:rgba(14,165,233,.15) !important;
+    color:#0284c7 !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .shortcut:not(:active):not(:focus-visible) .shortcut-icon.sky{
+    background:rgba(56,189,248,.18) !important;
+    color:#38bdf8 !important;
+  }
+
+  /* Daily Word Speaker Squircle */
+  html body:not(#_rd).studio-enabled #homeDailyWord .overview-word-sound{
+    border-left-color:var(--ios-hairline);
+  }
+  html body:not(#_rd).studio-enabled #homeDailyWord .overview-word-sound button:not(:active):not(:focus-visible){
+    background:var(--ios-float-active-bg) !important;
+    color:var(--ios-float-active-ink) !important;
+    border-radius:12px !important;
+    border:0 !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled #homeDailyWord .overview-word-body{
+    background:var(--ios-surface) !important;
+    border-top-color:var(--ios-hairline) !important;
+  }
+
+  /* 3e. True iOS Segmented Controls (Search Tabs, Auth Tabs, Dictionary Modes) */
+  html body:not(#_rd).studio-enabled :is(#searchPanel > .studio-search-tabs,#translatorPanel > .studio-search-tabs,.auth-tabs,.dictionary-modes){
+    background:var(--ios-seg-bg) !important;
+    padding:4px !important;
+    gap:4px !important;
+    border:0 !important;
+    border-bottom:0 !important;
+    border-radius:14px !important;
+    box-shadow:none !important;
+  }
+  html body:not(#_rd).studio-enabled :is(#searchPanel > .studio-search-tabs,#translatorPanel > .studio-search-tabs,.auth-tabs,.dictionary-modes) > button{
+    background:transparent !important;
+    border:0 !important;
+    border-radius:10px !important;
+    box-shadow:none !important;
+    color:var(--sub) !important;
+    font-weight:550 !important;
+  }
+  html body:not(#_rd).studio-enabled :is(#searchPanel > .studio-search-tabs,#translatorPanel > .studio-search-tabs) > button{
+    min-height:44px !important;
+  }
+  html body:not(#_rd).studio-enabled :is(#searchPanel > .studio-search-tabs,#translatorPanel > .studio-search-tabs,.auth-tabs,.dictionary-modes) > button:is(.active,[aria-pressed="true"],[aria-selected="true"]){
+    background:var(--ios-seg-active) !important;
+    color:var(--ink-strong) !important;
+    font-weight:650 !important;
+    box-shadow:var(--ios-shadow-seg) !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled :is(#searchPanel > .studio-search-tabs,#translatorPanel > .studio-search-tabs,.auth-tabs,.dictionary-modes) > button:not(.active):not([aria-pressed="true"]):not([aria-selected="true"]){
+    color:#c9c9de !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled :is(#searchPanel > .studio-search-tabs,#translatorPanel > .studio-search-tabs,.auth-tabs,.dictionary-modes) > button:is(.active,[aria-pressed="true"],[aria-selected="true"]){
+    color:#ffffff !important;
+  }
+
+  /* 3f. iOS Soft-Filled Inputs, Tinted/Filled Buttons & Flashcard Elevation */
+  html body:not(#_rd).studio-enabled main.workspace :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){
+    background:var(--ios-input-bg) !important;
+    border-color:transparent !important;
+    border-radius:12px !important;
+    box-shadow:none;
+  }
   html body:not(#_rd).studio-enabled main.workspace :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea):focus{
+    background:var(--ios-surface) !important;
+    border-color:rgba(91,75,232,.42) !important;
     box-shadow:0 0 0 3.5px rgba(91,75,232,.18) !important;
   }
   html[data-theme="dark"] body:not(#_rd).studio-enabled main.workspace :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea):focus{
+    background:var(--ios-surface-2) !important;
+    border-color:rgba(139,125,255,.5) !important;
     box-shadow:0 0 0 3.5px rgba(124,107,255,.26) !important;
+  }
+
+  /* Tinted Apple pill for secondary callouts & soft gray fill for utility buttons */
+  html body:not(#_rd).studio-enabled :is(#placementEntry > button,.review-reminder):not(:disabled):not(:active):not(:focus-visible){
+    background:var(--ios-float-active-bg) !important;
+    border-color:transparent !important;
+    color:#4332c9 !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled :is(#placementEntry > button,.review-reminder):not(:disabled):not(:active):not(:focus-visible){
+    color:#dfd8ff !important;
+  }
+  html body:not(#_rd).studio-enabled :is(
+    #homeQuickSearch button:not([type=submit]),
+    .overview-search .home-search-actions button,
+    #learnPanel .buttons > button:not(#next),
+    #learnPanel .tool-card button:not(#exampleBtn):not(.primary-wide),
+    .secondary-btn,
+    .quiet-btn
+  ):not(:disabled):not(:active):not(:focus-visible){
+    background:var(--ios-input-bg) !important;
+    border-color:transparent !important;
+    color:var(--ink-strong) !important;
+    border-radius:12px !important;
+    box-shadow:none !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled :is(
+    #homeQuickSearch button:not([type=submit]),
+    .overview-search .home-search-actions button,
+    #learnPanel .buttons > button:not(#next),
+    #learnPanel .tool-card button:not(#exampleBtn):not(.primary-wide),
+    .secondary-btn,
+    .quiet-btn
+  ):not(:disabled):not(:active):not(:focus-visible){
+    background:var(--ios-surface-2) !important;
+    color:#ededf7 !important;
+  }
+
+  /* Primary Apple Indigo CTA pills */
+  html body:not(#_rd).studio-enabled :is(
+    #planGoSetup,#searchForm button[type=submit],#next,#srsStart,#srsReveal,
+    .primary-btn,.primary-wide,#practiceStartModes,#reviewStartModes
+  ):not(:disabled){
+    background:linear-gradient(180deg,#6856f2 0%,#503ee0 100%) !important;
+    border:0 !important;
+    color:#ffffff !important;
+    border-radius:12px !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 6px 16px -6px rgba(80,62,224,.52) !important;
+  }
+
+  /* Flashcard & Practice Picker iOS Polish */
+  html body:not(#_rd).studio-enabled .card .face{
+    background:var(--ios-surface) !important;
+    border:1px solid var(--ios-hairline) !important;
+    box-shadow:0 2px 6px rgba(15,23,42,.04), 0 18px 42px -20px rgba(15,23,42,.15) !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .card .face{
+    background:var(--ios-surface) !important;
+    border-color:rgba(255,255,255,.10) !important;
+    box-shadow:inset 0 .5px 0 rgba(255,255,255,.08), 0 22px 48px -18px rgba(0,0,0,.78) !important;
+  }
+  html body:not(#_rd).studio-enabled .mastery-btn{
+    border-color:transparent !important;
+    border-radius:14px !important;
+  }
+  html body:not(#_rd).studio-enabled #studioPractice .ps-level{
+    background:var(--ios-float-active-bg) !important;
+    color:var(--ios-float-active-ink) !important;
+    border-radius:999px !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled #studioPractice .ps-level{
+    color:#dfd8ff !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled #studioPractice .ps-option{
+    background:var(--ios-surface-2) !important;
+    border-color:rgba(255,255,255,.08) !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled #studioPractice .ps-option.is-selected{
+    background:rgba(139,125,255,.15) !important;
+    border-color:rgba(169,158,255,.45) !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled #studioPractice .ps-option .ps-copy small{
+    color:#b8b8cf !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled #studioPractice .ps-option.is-selected .ps-copy small{
+    color:#d4d2ef !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled #studioPractice :is(.ps-disclosure,.s4-entry,.ai-coach-panel){
+    background:var(--ios-surface-2) !important;
+    border-color:rgba(255,255,255,.08) !important;
+  }
+  html body:not(#_rd).studio-enabled #learnPanel .tool-card button#exampleBtn:not(:disabled):not(:active):not(:focus-visible){
+    background:rgba(91,75,232,.10) !important;
+    border-color:rgba(91,75,232,.18) !important;
+    color:#4332c9 !important;
+    border-radius:12px !important;
+    box-shadow:none !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled #learnPanel .tool-card button#exampleBtn:not(:disabled):not(:active):not(:focus-visible){
+    background:rgba(139,125,255,.18) !important;
+    border-color:rgba(169,158,255,.28) !important;
+    color:#dfd8ff !important;
   }
 }
 
