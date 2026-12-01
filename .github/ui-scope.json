@@ -1,5 +1,5 @@
 {
-  "request": "Cải tiến animation nút bấm và chuyển cảnh chuẩn iOS toàn bộ trang (PC và mobile), đồng thời tinh chỉnh giao diện PC theo phong cách iOS Liquid Glass mà vẫn giữ nguyên layout hiện tại và giữ nguyên giao diện tĩnh trên mobile 390px.",
+  "request": "PR #542: Cải tiến animation nút bấm và chuyển cảnh chuẩn iOS toàn bộ trang (PC và mobile), tinh chỉnh giao diện PC theo phong cách iOS Liquid Glass, giữ nguyên geometry/layout PC và giao diện tĩnh mobile 390px; đồng thời ghi nhận đúng thao tác Đã thuộc từ thanh thẻ mobile vào nhật ký kế hoạch học.",
   "excludedRoutes": [],
   "dataStableRoutes": [
     "home",

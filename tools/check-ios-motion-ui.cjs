@@ -53,7 +53,7 @@ const assert = require('node:assert/strict');
         }, theme);
 
         await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
-        await page.waitForFunction(() => Boolean(window.HSKStudio && window.HSKLessons && document.body.dataset.studioHub === 'home'), {
+        await page.waitForFunction(() => Boolean(window.HSKStudio && window.HSKLessons && document.body.dataset.studioHub === 'home'), undefined, {
           timeout: 60000
         });
         await page.waitForTimeout(150);
@@ -114,8 +114,10 @@ const assert = require('node:assert/strict');
             const kf = anim.effect.getKeyframes();
             const timing = anim.effect.getTiming();
             return {
-              firstTransform: kf[0]?.transform || '',
-              lastTransform: kf.at(-1)?.transform || '',
+              firstClip: kf[0]?.clipPath || '',
+              lastClip: kf.at(-1)?.clipPath || '',
+              panelBounds: (() => {const r=anim.effect.target.getBoundingClientRect(); return [r.x,r.y,r.width,r.height];})(),
+              settledBounds: (() => {const t=anim.currentTime; anim.currentTime=timing.duration; const r=anim.effect.target.getBoundingClientRect(); anim.currentTime=t; return [r.x,r.y,r.width,r.height];})(),
               duration: timing.duration,
               easing: timing.easing
             };
@@ -126,21 +128,24 @@ const assert = require('node:assert/strict');
         await page.waitForTimeout(60);
         const push = await captureTransition('profile');
         assert.ok(push, 'Expected push transition on home -> profile');
-        assert.ok(push.firstTransform.includes('16px'), `Expected +16px push start, got ${push.firstTransform}`);
+        assert.ok(push.firstClip.includes('16px'), `Expected 16px left-edge push reveal, got ${push.firstClip}`);
         assert.equal(push.easing, 'cubic-bezier(0.32, 0.72, 0, 1)');
+        assert.deepEqual(push.panelBounds, push.settledBounds, 'push preserves live panel geometry');
 
         await page.evaluate(() => window.HSKStudio.navigate('lessons'));
         await page.waitForTimeout(60);
         const lateral = await captureTransition('practice');
         assert.ok(lateral, 'Expected lateral transition on lessons -> practice');
-        assert.ok(lateral.firstTransform.includes('8px'), `Expected +8px lateral start, got ${lateral.firstTransform}`);
+        assert.deepEqual(lateral.panelBounds, lateral.settledBounds, 'lateral preserves live panel geometry');
+        assert.ok(lateral.firstClip.includes('8px'), `Expected 8px top-edge lateral reveal, got ${lateral.firstClip}`);
 
         const deeperPush = await captureTransition('learn');
-        assert.ok(deeperPush && deeperPush.firstTransform.includes('16px'), 'Expected push on practice -> learn');
+        assert.ok(deeperPush && deeperPush.firstClip.includes('16px'), 'Expected push on practice -> learn');
 
         const pop = await captureTransition('practice');
         assert.ok(pop, 'Expected pop transition on learn -> practice');
-        assert.ok(pop.firstTransform.includes('-14px'), `Expected -14px pop start, got ${pop.firstTransform}`);
+        assert.deepEqual(pop.panelBounds, pop.settledBounds, 'pop preserves live panel geometry');
+        assert.ok(pop.firstClip.includes('14px'), `Expected -14px pop start, got ${pop.firstClip}`);
 
         for (const r of ['home', 'lessons', 'practice', 'search', 'learn', 'account', 'profile']) {
           await page.evaluate((route) => window.HSKStudio.navigate(route), r);

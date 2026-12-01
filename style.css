@@ -698,6 +698,28 @@
   --ios-release-dur:200ms;
   --ios-view-dur:300ms;
   --ios-sheet-dur:360ms;
+  /* Desktop Liquid Glass presentation tokens. */
+  --ios-pc-shadow-1:inset -1px 0 0 rgba(255,255,255,.72);
+  --ios-pc-shadow-2:inset -1px 0 0 rgba(255,255,255,.05);
+  --ios-pc-shadow-3:inset 0 1px 0 rgba(255,255,255,.78);
+  --ios-pc-shadow-4:0 18px 42px -12px rgba(20,20,43,.18), 0 4px 12px -4px rgba(20,20,43,.08);
+  --ios-pc-shadow-5:0 22px 48px -12px rgba(0,0,0,.55), 0 4px 14px -4px rgba(0,0,0,.35);
+  --ios-pc-shadow-6:0 1px 2px rgba(20,20,43,.04), 0 8px 22px -14px rgba(20,20,43,.14);
+  --ios-pc-shadow-7:0 1px 2px rgba(0,0,0,.28), 0 10px 26px -14px rgba(0,0,0,.48);
+  --ios-pc-shadow-8:0 0 0 3.5px rgba(91,75,232,.18);
+  --ios-pc-shadow-9:0 0 0 3.5px rgba(124,107,255,.26);
+  --ios-pc-color-10:rgba(18,18,20,.82);
+  --ios-pc-color-11:rgba(255,255,255,.11);
+  --ios-pc-color-12:rgba(18,18,20,.82);
+  --ios-pc-color-13:rgba(255,255,255,.11);
+  --ios-pc-color-14:rgba(255,255,255,.88);
+  --ios-pc-color-15:rgba(28,28,40,.88);
+  --ios-pc-color-16:rgba(255,255,255,.12);
+  --ios-pc-color-17:rgba(60,60,67,.10);
+  --ios-pc-color-18:rgba(255,255,255,.84);
+  --ios-pc-color-19:rgba(60,60,67,.10);
+  --ios-pc-color-20:rgba(255,255,255,.08);
+  --ios-pc-color-21:rgba(60,60,67,.06);
   --rd-static-color-001:#EDEAFF;
   --rd-static-color-002:rgba(237,234,255,0);
   --rd-static-color-003:#E8F4FF;
