@@ -4660,9 +4660,11 @@ html[data-theme="dark"] body:not(#_rd).studio-enabled .ratings button[data-ratin
   color:var(--legacy-hex-c9c0ff) !important;
   border-color:var(--legacy-hex-44405c) !important;
 }
-html[data-theme="dark"] body:not(#_rd).studio-enabled .shortcut:hover .shortcut-icon.indigo{
-  background:var(--legacy-hex-363050) !important;
-  color:var(--rd-static-color-111) !important;
+@media (hover:hover){
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .shortcut:hover .shortcut-icon.indigo{
+    background:var(--legacy-hex-363050) !important;
+    color:var(--rd-static-color-111) !important;
+  }
 }
 
 /* ==========================================================================
@@ -7488,19 +7490,35 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     align-self:stretch !important;
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut-arrow{display:none !important;}
-  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut:is(:hover,:active,:focus-visible){
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut:is(:active,:focus-visible){
     background:var(--press-active-bg) !important;
     color:var(--palette-white) !important;
   }
-  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut:is(:hover,:active,:focus-visible) :is(strong,small,span){
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut:is(:active,:focus-visible) :is(strong,small,span){
     color:var(--palette-white) !important;
   }
-  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut:is(:hover,:active,:focus-visible) .shortcut-icon{
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut:is(:active,:focus-visible) .shortcut-icon{
     background:var(--press-active-bg) !important;
   }
-  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut:is(:hover,:active,:focus-visible) svg{
+  html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut:is(:active,:focus-visible) svg{
     color:var(--palette-white) !important;
     stroke:currentColor !important;
+  }
+  @media (hover:hover){
+    html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut:hover{
+      background:var(--press-active-bg) !important;
+      color:var(--palette-white) !important;
+    }
+    html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut:hover :is(strong,small,span){
+      color:var(--palette-white) !important;
+    }
+    html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut:hover .shortcut-icon{
+      background:var(--press-active-bg) !important;
+    }
+    html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .ios-proto-shortcuts .shortcut:hover svg{
+      color:var(--palette-white) !important;
+      stroke:currentColor !important;
+    }
   }
   @media(max-width:360px){
     html body:not(#_rd).studio-enabled.mobile-ux:not(.mobile-mini-rail) #iosProtoHome .shortcut-grid.ios-proto-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
@@ -7880,6 +7898,236 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   }
 }
 #iosProtoHome{display:none}
+
+/* ============================================================================
+   iOS MOTION SYSTEM (ALL ROUTES, PC + MOBILE) & PC LIQUID GLASS HIG POLISH
+   Mobile static layout & resting 390px pixels remain identical to baseline;
+   PC visual polish (>=721px) preserves exact desktop layout geometry.
+   ========================================================================= */
+
+@keyframes ios-popover-top-in{
+  from{ opacity:0; transform:translate3d(0,-6px,0) scale(.95); }
+  to{ opacity:1; transform:translate3d(0,0,0) scale(1); }
+}
+@keyframes ios-popover-side-in{
+  from{ opacity:0; transform:translate3d(-6px,0,0) scale(.95); }
+  to{ opacity:1; transform:translate3d(0,0,0) scale(1); }
+}
+@keyframes ios-sheet-in{
+  from{ opacity:0; }
+  to{ opacity:1; }
+}
+@keyframes ios-disclosure-in{
+  from{ opacity:.72; }
+  to{ opacity:1; }
+}
+
+/* 1. Global iOS spring button & control transitions (resting visuals unchanged) */
+html body:not(#_rd).studio-enabled :is(button,summary,a,[role="button"]){
+  -webkit-tap-highlight-color:var(--palette-clear);
+  transition:
+    transform var(--ios-release-dur,.2s) var(--ios-spring,cubic-bezier(.32,.72,0,1)),
+    background-color .18s var(--ios-spring,cubic-bezier(.32,.72,0,1)),
+    border-color .18s var(--ios-spring,cubic-bezier(.32,.72,0,1)),
+    color .16s var(--ios-spring,cubic-bezier(.32,.72,0,1)),
+    box-shadow .2s var(--ios-spring,cubic-bezier(.32,.72,0,1)),
+    opacity .16s var(--ios-spring,cubic-bezier(.32,.72,0,1)) !important;
+}
+
+/* Keep sidebar collapse width/padding/gap transitions smooth alongside spring press */
+html body:not(#_rd).studio-enabled .app-shell .side-nav button,
+html body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary{
+  transition:
+    transform var(--ios-release-dur,.2s) var(--ios-spring,cubic-bezier(.32,.72,0,1)),
+    background-color .2s var(--ios-spring,cubic-bezier(.32,.72,0,1)),
+    border-color .2s var(--ios-spring,cubic-bezier(.32,.72,0,1)),
+    color .18s var(--ios-spring,cubic-bezier(.32,.72,0,1)),
+    box-shadow .2s var(--ios-spring,cubic-bezier(.32,.72,0,1)),
+    padding .26s var(--ios-spring,cubic-bezier(.32,.72,0,1)),
+    gap .26s var(--ios-spring,cubic-bezier(.32,.72,0,1)),
+    width .26s var(--ios-spring,cubic-bezier(.32,.72,0,1)) !important;
+}
+
+/* Standard tactile press-in (110ms press, 200ms spring release) */
+html body:not(#_rd).studio-enabled :is(button,summary,a,[role="button"]):not(:disabled):not(.card):not(.inner):not(.search-master-item):active{
+  transform:scale(.965) !important;
+  transition-duration:var(--ios-press-dur,.11s), .12s, .12s, .12s, .12s, .1s !important;
+}
+
+/* Circular / icon buttons: crisp iOS icon detent */
+html body:not(#_rd).studio-enabled :is(
+  .icon-button,.theme-button,.menu-button,#headerSearch,#themeToggle,#headerInfo,
+  .avatar-button,.drawer-close,.sidebar-toggle,.sound-button,.search-hero-icon,.pw-toggle,
+  .ios-proto-ico-btn,.ios-back-btn
+):not(:disabled):active{
+  transform:scale(.91) !important;
+  opacity:.85 !important;
+}
+
+/* Large widget cards & list rows: weighty iOS card press */
+html body:not(#_rd).studio-enabled :is(
+  .shortcut,.hub-card,.lesson-list button,.lesson-row,.side-card.today-card,
+  .review-reminder,.home-music-chill,.home-music-entry,.path-step,.result-card,
+  .ios-proto-sq,.ios-proto-row
+):not(:disabled):active{
+  transform:scale(.98) !important;
+}
+
+/* Quiz, SRS, and mastery buttons */
+html body:not(#_rd).studio-enabled :is(.answers button,.ratings button,.mastery button):not(:disabled):active{
+  transform:scale(.97) !important;
+}
+
+/* Bottom dock & navigation icon spring pulse */
+html body:not(#_rd).studio-enabled :is(.bottom-nav button,.side-nav button,.drawer-item) > :is(i,svg){
+  transition:transform .24s var(--ios-spring-bounce,cubic-bezier(.22,1.12,.36,1)), color .18s var(--ios-spring,cubic-bezier(.32,.72,0,1));
+}
+html body:not(#_rd).studio-enabled :is(.bottom-nav button,.side-nav button,.drawer-item):not(:disabled):active > :is(i,svg){
+  transform:scale(.88);
+  transition-duration:90ms;
+}
+
+/* 2. iOS Drawers, Flyouts, Dialogs, Disclosures, Toasts & Flashcard Flip */
+html body:not(#_rd).studio-enabled .drawer{
+  transition:transform var(--ios-sheet-dur,.36s) var(--ios-spring,cubic-bezier(.32,.72,0,1)) !important;
+}
+html body:not(#_rd).studio-enabled .drawer-scrim{
+  transition:opacity .26s var(--ios-spring,cubic-bezier(.32,.72,0,1)) !important;
+}
+html body:not(#_rd).studio-enabled.drawer-open .drawer-scrim{
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+}
+html body:not(#_rd).studio-enabled .nav-flyout-top{
+  animation:ios-popover-top-in .24s var(--ios-spring,cubic-bezier(.32,.72,0,1)) both;
+}
+html body:not(#_rd).studio-enabled .nav-flyout-side{
+  animation:ios-popover-side-in .24s var(--ios-spring,cubic-bezier(.32,.72,0,1)) both;
+}
+html body:not(#_rd).studio-enabled dialog[open]{
+  animation:ios-sheet-in .28s var(--ios-spring,cubic-bezier(.32,.72,0,1));
+}
+html body:not(#_rd).studio-enabled .hsk-loading-card{
+  transition:transform .28s var(--ios-spring,cubic-bezier(.32,.72,0,1));
+}
+html body:not(#_rd).studio-enabled .toast{
+  transition:opacity .26s var(--ios-spring,cubic-bezier(.32,.72,0,1)), transform .3s var(--ios-spring,cubic-bezier(.32,.72,0,1));
+}
+html body:not(#_rd).studio-enabled details > summary::after{
+  transition:transform .26s var(--ios-spring,cubic-bezier(.32,.72,0,1));
+}
+html body:not(#_rd).studio-enabled details[open] > :not(summary){
+  animation:ios-disclosure-in .2s var(--ios-spring,cubic-bezier(.32,.72,0,1));
+}
+
+/* 3. PC iOS Liquid Glass & HIG Visual Polish (Layout-preserving: >= 721px only) */
+@media (min-width:721px){
+  /* Frosted iOS Liquid Glass chrome for sidebar, topbar, and nav popovers */
+  html body:not(#_rd).studio-enabled .sidebar{
+    background:var(--ios-float-glass) !important;
+    backdrop-filter:saturate(185%) blur(26px) !important;
+    -webkit-backdrop-filter:saturate(185%) blur(26px) !important;
+    border-right:1px solid var(--ios-hairline) !important;
+    box-shadow:var(--ios-pc-shadow-1) !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .sidebar{
+    background:var(--ios-pc-color-10) !important;
+    border-right-color:var(--ios-pc-color-11) !important;
+    box-shadow:var(--ios-pc-shadow-2) !important;
+  }
+
+  html body:not(#_rd).studio-enabled .topbar{
+    background:var(--ios-nav-bg) !important;
+    backdrop-filter:saturate(185%) blur(24px) !important;
+    -webkit-backdrop-filter:saturate(185%) blur(24px) !important;
+    border-bottom:1px solid var(--ios-hairline) !important;
+    box-shadow:var(--ios-pc-shadow-3) !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .topbar{
+    background:var(--ios-pc-color-12) !important;
+    border-bottom-color:var(--ios-pc-color-13) !important;
+    box-shadow:none !important;
+  }
+
+  html body:not(#_rd).studio-enabled .nav-flyout{
+    background:var(--ios-pc-color-14) !important;
+    backdrop-filter:saturate(185%) blur(24px) !important;
+    -webkit-backdrop-filter:saturate(185%) blur(24px) !important;
+    border:1px solid var(--ios-hairline) !important;
+    box-shadow:var(--ios-pc-shadow-4) !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .nav-flyout{
+    background:var(--ios-pc-color-15) !important;
+    border-color:var(--ios-pc-color-16) !important;
+    box-shadow:var(--ios-pc-shadow-5) !important;
+  }
+
+  /* iOS grouped elevated surfaces with hairline borders (geometry untouched) */
+  html body:not(#_rd).studio-enabled :is(
+    .panel-box,.activity-panel,.hub-panel,.side-card,.tool-card,.shortcut,.hub-card,
+    .pathway,.plan-panel,.lesson-content,.lesson-list button,.result-card,.mistake-card,.info-card
+  ){
+    border-color:var(--ios-pc-color-17);
+    box-shadow:var(--ios-pc-shadow-6);
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled :is(
+    .panel-box,.activity-panel,.hub-panel,.side-card,.tool-card,.shortcut,.hub-card,
+    .pathway,.plan-panel,.lesson-content,.lesson-list button,.result-card,.mistake-card,.info-card
+  ){
+    border-color:var(--ios-pc-color-13);
+    box-shadow:var(--ios-pc-shadow-7);
+  }
+
+  /* Topbar frosted pills & segmented nav track */
+  html body:not(#_rd).studio-enabled .topbar-actions > button:not(.avatar-button):not(#homeStreak){
+    background:var(--ios-pc-color-18) !important;
+    border-color:var(--ios-pc-color-19) !important;
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .topbar-actions > button:not(.avatar-button):not(#homeStreak){
+    background:var(--ios-pc-color-20) !important;
+    border-color:var(--ios-pc-color-16) !important;
+  }
+  html body:not(#_rd).studio-enabled .topbar-nav{
+    background:var(--ios-seg-bg);
+    border:1px solid var(--ios-pc-color-21);
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .topbar-nav{
+    background:var(--ios-seg-bg);
+    border-color:var(--ios-pc-color-20);
+  }
+
+  /* iOS segmented control tracks */
+  html body:not(#_rd).studio-enabled :is(.auth-tabs,.dictionary-modes){
+    background:var(--ios-seg-bg);
+    border:1px solid var(--ios-pc-color-21);
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled :is(.auth-tabs,.dictionary-modes){
+    background:var(--ios-seg-bg);
+    border-color:var(--ios-pc-color-20);
+  }
+
+  /* Soft iOS input focus ring without layout jump */
+  html body:not(#_rd).studio-enabled main.workspace :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea):focus{
+    box-shadow:var(--ios-pc-shadow-8) !important;
+  }
+  html[data-theme="dark"] body:not(#_rd).studio-enabled main.workspace :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea):focus{
+    box-shadow:var(--ios-pc-shadow-9) !important;
+  }
+}
+
+/* 4. Reduced motion guard */
+@media (prefers-reduced-motion:reduce){
+  html body:not(#_rd).studio-enabled :is(button,summary,a,[role="button"],.drawer,.drawer-scrim,.nav-flyout,.hsk-loading-card,.toast,.card .inner,details > summary::after,details[open] > :not(summary)),
+  html body:not(#_rd).studio-enabled :is(.bottom-nav button,.side-nav button,.drawer-item) > :is(i,svg){
+    animation:none !important;
+    transition:none !important;
+  }
+  html body:not(#_rd).studio-enabled :is(button,summary,a,[role="button"]):active{
+    transform:none !important;
+  }
+}
 
 
 

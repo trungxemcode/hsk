@@ -22,6 +22,18 @@ function scope(config) {
     assert.equal(config.excludedRoutes.length,0,'Mobile-only visual scope routes must remain visually protected on desktop');
     assert.ok(!config.sharedHeaderOnly&&!config.sharedSidebarOnly&&!config.sharedQuickNavOnly&&!config.sharedMobileDrawerOnly&&!config.sharedNavigationOnly&&!config.sharedPracticeNavigation,'Mobile-only visual scope cannot be combined with narrower shared scopes');
   }else assert.equal(mobileUnchangedRoutes.length,0,'mobileUnchangedRoutes requires mobileOnly:true');
+  assert.ok(config.desktopOnly===undefined||typeof config.desktopOnly==='boolean','Desktop-only visual scope must be boolean');
+  const desktopUnchangedRoutes=config.desktopUnchangedRoutes||[];
+  assert.ok(Array.isArray(desktopUnchangedRoutes),'desktopUnchangedRoutes must be an array');
+  assert.equal(new Set(desktopUnchangedRoutes).size,desktopUnchangedRoutes.length,'Duplicate desktop-unchanged route');
+  for(const route of desktopUnchangedRoutes){
+    assert.ok(ROUTES.includes(route),'Unknown desktop-unchanged route: '+route);
+    assert.ok(!config.excludedRoutes.includes(route),'Desktop-unchanged routes must remain protected');
+  }
+  if(config.desktopOnly===true){
+    assert.equal(config.excludedRoutes.length,0,'Desktop-only visual scope routes must remain visually protected on mobile');
+    assert.ok(!config.mobileOnly&&!config.sharedHeaderOnly&&!config.sharedSidebarOnly&&!config.sharedQuickNavOnly&&!config.sharedMobileDrawerOnly&&!config.sharedNavigationOnly&&!config.sharedPracticeNavigation,'Desktop-only visual scope cannot be combined with mobile or narrower shared scopes');
+  }else assert.equal(desktopUnchangedRoutes.length,0,'desktopUnchangedRoutes requires desktopOnly:true');
   const dataStableRoutes=config.dataStableRoutes||[];
   assert.ok(Array.isArray(dataStableRoutes),'dataStableRoutes must be an array');
   assert.equal(new Set(dataStableRoutes).size,dataStableRoutes.length,'Duplicate data-stable route');

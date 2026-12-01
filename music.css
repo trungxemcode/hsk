@@ -223,9 +223,14 @@ html[data-theme=dark] body.studio-enabled .home-music-grid :is(.home-music-entry
 html[data-theme=dark] body.studio-enabled .home-music-grid :is(.home-music-entry,.home-music-chill):not(.correct):not(.wrong) strong{color:var(--legacy-hex-f6f5fc)}
 html[data-theme=dark] body.studio-enabled .home-music-grid :is(.home-music-entry,.home-music-chill):not(.correct):not(.wrong) small{color:var(--palette-dark-muted)}
 html[data-theme=dark] body.studio-enabled .home-music-grid :is(.home-music-entry,.home-music-chill):not(.correct):not(.wrong)>span:first-child{background:var(--legacy-hex-363050);color:var(--legacy-hex-c9c0ff)}
-html body.studio-enabled .home-music-grid :is(.home-music-entry,.home-music-chill):not(.correct):not(.wrong):is(:hover,:active,:focus-visible,.active,[aria-pressed=true]){background:var(--button-active-bg)!important;color:var(--button-active-text)!important;border-color:var(--button-active-bg)!important}
-html body.studio-enabled .home-music-grid :is(.home-music-entry,.home-music-chill):not(.correct):not(.wrong):is(:hover,:active,:focus-visible,.active,[aria-pressed=true]) :is(strong,small,span,svg){color:var(--button-active-text)!important}
-html body.studio-enabled .home-music-grid :is(.home-music-entry,.home-music-chill):not(.correct):not(.wrong):is(:hover,:active,:focus-visible,.active,[aria-pressed=true])>span:first-child{background:var(--legacy-rgb-11)!important;color:var(--button-active-text)!important}
+html body.studio-enabled .home-music-grid :is(.home-music-entry,.home-music-chill):not(.correct):not(.wrong):is(:active,:focus-visible,.active,[aria-pressed=true]){background:var(--button-active-bg)!important;color:var(--button-active-text)!important;border-color:var(--button-active-bg)!important}
+html body.studio-enabled .home-music-grid :is(.home-music-entry,.home-music-chill):not(.correct):not(.wrong):is(:active,:focus-visible,.active,[aria-pressed=true]) :is(strong,small,span,svg){color:var(--button-active-text)!important}
+html body.studio-enabled .home-music-grid :is(.home-music-entry,.home-music-chill):not(.correct):not(.wrong):is(:active,:focus-visible,.active,[aria-pressed=true])>span:first-child{background:var(--legacy-rgb-11)!important;color:var(--button-active-text)!important}
+@media (hover:hover){
+  html body.studio-enabled .home-music-grid :is(.home-music-entry,.home-music-chill):not(.correct):not(.wrong):hover{background:var(--button-active-bg)!important;color:var(--button-active-text)!important;border-color:var(--button-active-bg)!important}
+  html body.studio-enabled .home-music-grid :is(.home-music-entry,.home-music-chill):not(.correct):not(.wrong):hover :is(strong,small,span,svg){color:var(--button-active-text)!important}
+  html body.studio-enabled .home-music-grid :is(.home-music-entry,.home-music-chill):not(.correct):not(.wrong):hover>span:first-child{background:var(--legacy-rgb-11)!important;color:var(--button-active-text)!important}
+}
 @media(max-width:720px){
   .home-music-grid{gap:8px;margin:6px 0}
   .home-music-entry,.home-music-chill{grid-template-columns:30px minmax(0,1fr);padding:8px 10px;min-height:50px;gap:8px}

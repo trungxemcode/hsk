@@ -48,6 +48,32 @@ test('mobile-only iOS scope captures every mobile route, compares music, and kee
   reports=>reports[0].results[0].mobilePresentation.dockBlur='none'
  ]){const reports=make();change(reports);assert.throws(()=>verifyVisual(reports,'b','h',changed,config));}
 });
+test('desktop-only iOS scope captures every desktop route and keeps every mobile route pixel-strict',()=>{
+ const {ROUTES}=require('./ui-outside-scope-core.cjs');
+ const config={request:'PC iOS glass polish preserving layout',excludedRoutes:[],desktopOnly:true,desktopUnchangedRoutes:['admin']};
+ const changed=['style.css','redesign.css','.github/ui-scope.json','tools/ui-outside-scope-core.cjs'];
+ const make=()=>[390,1440].flatMap(width=>['light','dark'].map(theme=>({
+  baseSHA:'b',headSHA:'h',changed,scope:config,selectedScenarios:[{width,theme}],
+  result:width===1440?'PASS: declared desktop-only iOS refresh captured; mobile routes pixel-compared':'PASS: protected entry-page states unchanged',
+  results:ROUTES.map(route=>{
+   const inScope=width===1440&&!config.desktopUnchangedRoutes.includes(route);
+   return inScope?{
+    key:route+'-'+width+'-'+theme,pass:true,desktopScope:true,baselineCompared:false,headCaptured:true,
+    geometryElements:12,screenshotCount:1,
+    desktopPresentation:{iosSpring:'cubic-bezier(.32,.72,0,1)',sidebarBlur:'saturate(1.85) blur(26px)',topbarBlur:'saturate(1.85) blur(24px)',sidebarWidth:264,overflow:false}
+   }:{key:route+'-'+width+'-'+theme,pass:true,geometryEqual:true,imageCountEqual:true,changedPixels:0};
+  })
+ })));
+ assert.equal(verifyVisual(make(),'b','h',changed,config),ROUTES.length*4);
+ for(const change of [
+  reports=>reports[2].results[0].desktopScope=false,
+  reports=>reports[2].results.find(x=>x.key==='admin-1440-light').desktopScope=true,
+  reports=>reports[0].results[0].desktopScope=true,
+  reports=>reports[2].results.pop(),
+  reports=>reports[0].results[0].changedPixels=1,
+  reports=>reports[2].results[0].desktopPresentation.sidebarBlur='none'
+ ]){const reports=make();change(reports);assert.throws(()=>verifyVisual(reports,'b','h',changed,config));}
+});
 test('scenario selection rejects incomplete and unknown matrix inputs',()=>{
  const {scenarios}=require('./ui-outside-scope-core.cjs');assert.equal(scenarios().length,4);
  assert.deepEqual(scenarios('390','dark'),[{width:390,theme:'dark'}]);

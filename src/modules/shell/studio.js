@@ -302,9 +302,28 @@ renderIcons();
   if(tool==='vocabulary'&&!$('handwritingPanel').hidden)$('handwritingClose').click();
   if(tool==='image')document.querySelector('.ocr-panel').open=true;
   title(tool==='translate'||tool==='image'?'translator':'search',true);
-  if(alreadyOnRoute&&previousTool!==tool)animateWorkspace();
+  if(alreadyOnRoute&&previousTool!==tool)animateWorkspace('lateral');
  }
- let pageMotion=null,dockRefreshFrame=0,activatingDockCore=false;
+ let pageMotion=null,sceneMotion=null,dockRefreshFrame=0,activatingDockCore=false;
+ const ROUTE_DEPTH={
+  home:0,lessons:0,practice:0,notebook:0,search:0,
+  'music-play':1,music:1,'real-reading':1,'ai-qa':1,'sentence-editor':1,profile:1,account:1,
+  learn:2,quiz:2,srs:2,mistakes:2,compare:2,'match-game':2,'sentence-game':2,exam:2,study4:2,translator:2,podcast:2,writing:2,placement:2,about:2,admin:2
+ };
+ function routeDepth(name){return Object.prototype.hasOwnProperty.call(ROUTE_DEPTH,name)?ROUTE_DEPTH[name]:1;}
+ function activeScenePanel(){
+  const hub=document.body.dataset.studioHub;
+  if(hub){
+   const hubPanel=main.querySelector(`[data-studio-hub-panel="${hub}"]:not([hidden])`);
+   if(hubPanel&&!(hubPanel.id==='musicPanel'&&(hubPanel.classList.contains('music-player-expanded')||route==='music-play')))return hubPanel;
+   return null;
+  }
+  for(const id of ['lessonsPanel','learnPanel','quizPanel','srsPanel','mistakesPanel','comparePanel','searchPanel','translatorPanel','accountPanel','aboutPanel','adminPanel']){
+   const el=$(id);
+   if(el&&!el.hidden&&getComputedStyle(el).display!=='none')return el;
+  }
+  return null;
+ }
  function activateCoreTab(trigger,fromMobileDock){
   if(!fromMobileDock){trigger.click();return;}
   activatingDockCore=true;
@@ -319,11 +338,23 @@ renderIcons();
    dockRefreshFrame=requestAnimationFrame(()=>{dockRefreshFrame=0;refresh();});
   });
  }
- function animateWorkspace(){
+ function animateWorkspace(direction='lateral'){
   pageMotion?.cancel();
+  sceneMotion?.cancel();
   if(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches||typeof main.animate!=='function')return;
   pageMotion=main.animate([{opacity:.86},{opacity:1}],{
    duration:180,easing:'cubic-bezier(.22,1,.36,1)',id:'studio-route-transition'
+  });
+  const panel=activeScenePanel();
+  if(!panel||typeof panel.animate!=='function')return;
+  const presets={
+   push:{frames:[{opacity:.72,clipPath:'inset(0 0 0 16px)'},{opacity:1,clipPath:'inset(0 0 0 0)'}],duration:280},
+   pop:{frames:[{opacity:.76,clipPath:'inset(0 14px 0 0)'},{opacity:1,clipPath:'inset(0 0 0 0)'}],duration:260},
+   lateral:{frames:[{opacity:.78,clipPath:'inset(8px 0 0 0)'},{opacity:1,clipPath:'inset(0 0 0 0)'}],duration:220}
+  };
+  const spec=presets[direction]||presets.lateral;
+  sceneMotion=panel.animate(spec.frames,{
+   duration:spec.duration,easing:'cubic-bezier(0.32, 0.72, 0, 1)',id:'ios-scene-transition'
   });
  }
  let pendingMusic='',musicWaitTimer=0,musicWaitControls=[],routeChosenBeforeReady=false;
@@ -358,7 +389,8 @@ renderIcons();
   if(musicRoute&&!window.HSKMusic){clearMusicWait();pendingMusic=name;document.querySelectorAll('[data-studio-go="'+name+'"]').forEach(node=>{const small=node.querySelector('small');musicWaitControls.push([node,small,small?.textContent||'']);node.setAttribute('aria-busy','true');node.classList.add('music-entry-pending');if(small)small.textContent='Đang mở trình phát…';});musicWaitTimer=setTimeout(()=>clearMusicWait(true),20000);window.HSKMusicLoad?.start();return;}
   clearMusicWait();
   if(name==='review')name='practice';
-  const routeChanged=route!==name,fromMobileDock=options.fromMobileDock===true;
+  const prevRoute=route;
+  const routeChanged=prevRoute!==name,fromMobileDock=options.fromMobileDock===true;
   const featureGate=window.HSKResourceSync?.checkFeature?.(name);
   if(featureGate&&!featureGate.allowed){window.HSKResourceSync.notifyBlocked(featureGate,labels[name]||'Tính năng này');return;}
   if(!ready&&!['writing','placement','profile','account','translator','about','admin','music','music-play','podcast'].includes(name))return;
@@ -375,8 +407,12 @@ renderIcons();
   closeDrawer();
   main.scrollTop=0;
   window.scrollTo({top:0,behavior:'instant'});
-  if(fromMobileDock)pageMotion?.cancel();
-  else if(routeChanged)animateWorkspace();
+  if(fromMobileDock){pageMotion?.cancel();sceneMotion?.cancel();}
+  else if(routeChanged){
+   const prevDepth=routeDepth(prevRoute),nextDepth=routeDepth(name);
+   const direction=!prevRoute?'lateral':nextDepth>prevDepth?'push':nextDepth<prevDepth?'pop':'lateral';
+   animateWorkspace(direction);
+  }
   refreshAfterNavigation(fromMobileDock);if(name==='ai-qa')window.dispatchEvent(new Event('hsk-ai-qa-open'));if(name==='exam')window.dispatchEvent(new Event('hsk-exam-open'));if(name==='match-game'||name==='sentence-game')window.HSKPracticeGames?.start(name);if(name==='study4')window.HSKStudy4?.open(options?.level?{level:options.level}:undefined);if(name==='real-reading')window.HSKRealReading?.enter();if(name==='music'||name==='music-play'){window.HSKMusic?.enter(name==='music-play'?'chill':'study');$('musicPanel')?.querySelector('.music-stage')?.scrollTo({top:0,behavior:'instant'});}if(name==='podcast')window.HSKPodcast?.enter?.();window.HSKPracticeSelection?.onNavigate?.(name);
  }
  window.addEventListener('hsk-lesson-context',()=>refresh());

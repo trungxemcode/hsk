@@ -18,6 +18,16 @@ test('mobile-only visual scope keeps every desktop route protected and names mob
   assert.throws(()=>scope({request:'Bad mobile scope',excludedRoutes:[],mobileUnchangedRoutes:['music']}),/requires mobileOnly:true/);
   assert.throws(()=>scope({...config,sharedHeaderOnly:true}),/cannot be combined/);
 });
+test('desktop-only visual scope keeps every mobile route protected and validates desktopUnchangedRoutes',()=>{
+  const config={request:'PC iOS glass polish preserving layout',excludedRoutes:[],desktopOnly:true,desktopUnchangedRoutes:['admin']};
+  assert.deepEqual(scope(config),ROUTES);
+  assert.throws(()=>scope({...config,excludedRoutes:['about']}),/must remain visually protected/);
+  assert.throws(()=>scope({...config,desktopOnly:'true'}),/must be boolean/);
+  assert.throws(()=>scope({...config,desktopUnchangedRoutes:['admin','admin']}),/Duplicate desktop-unchanged route/);
+  assert.throws(()=>scope({...config,desktopUnchangedRoutes:['unknown']}),/Unknown desktop-unchanged route/);
+  assert.throws(()=>scope({request:'Bad desktop scope',excludedRoutes:[],desktopUnchangedRoutes:['admin']}),/requires desktopOnly:true/);
+  assert.throws(()=>scope({...config,mobileOnly:true}),/cannot be combined/);
+});
 test('new AI Q&A navigation is declared and its real page is captured, never silently excluded',()=>{
   const {addedRoutesFromNavigation}=require('./ui-outside-scope-core.cjs');
   const base='<button data-studio-go="search"></button>';

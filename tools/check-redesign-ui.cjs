@@ -13,7 +13,7 @@ const fs=require('node:fs'),http=require('node:http'),path=require('node:path'),
    const page=await browser.newPage({viewport:{width,height:900},serviceWorkers:'block'}),errors=[];
    page.on('pageerror',e=>errors.push(e.message));await page.route('https://**/*',r=>r.abort());
    await page.route('**/account-config.json',r=>r.fulfill({json:{enabled:false}}));
-   await page.goto('http://127.0.0.1:'+server.address().port+'/app-hoc-hsk.html');
+   await page.goto('http://127.0.0.1:'+server.address().port+'/app-hoc-hsk.html',{waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>window.HSKStudio&&window.HSKLessons&&document.querySelectorAll('.path-step[data-rd-enhanced="1"]').length===3);
    await page.evaluate(()=>document.fonts.ready);
    assert(await page.evaluate(()=>Array.from(document.fonts).filter(f=>f.family==='HSK Sans'&&f.status==='loaded').length>=2),'local Latin and Vietnamese font subsets load');
@@ -44,6 +44,7 @@ const fs=require('node:fs'),http=require('node:http'),path=require('node:path'),
      // another 8px inset inside each panel, shrinking the reading area.
      for(const [route,selector] of [['lessons','#lessonsPanel'],['quiz','#quizPanel'],['compare','#comparePanel']]){
       await page.evaluate(r=>HSKStudio.navigate(r),route);
+      await page.waitForTimeout(320); // Wait for the 280ms maximum route reveal and 260ms mobile push/pop cleanup before measuring settled geometry.
       const dims=await page.locator(selector).evaluate(n=>{
        const rect=n.getBoundingClientRect(),style=getComputedStyle(n);
        return {x:rect.x,right:rect.right,padLeft:parseFloat(style.paddingLeft),padRight:parseFloat(style.paddingRight)};
