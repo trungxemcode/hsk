@@ -8042,7 +8042,7 @@ html body:not(#_rd).studio-enabled details[open] > :not(summary){
     box-shadow:var(--ios-pc-shadow-2) !important;
   }
 
-  /* Borderless macOS sidebar items + iPadOS Liquid Glass tinted active pill */
+  /* Sidebar styling yields to the shared keyboard focus state on group disclosures. */
   html body:not(#_rd).studio-enabled .app-shell .sidebar-toggle{
     background:var(--palette-clear) !important;
     border-color:var(--palette-clear) !important;
@@ -8060,7 +8060,7 @@ html body:not(#_rd).studio-enabled details[open] > :not(summary){
     }
   }
   html body:not(#_rd).studio-enabled .app-shell .side-nav button:not(.active),
-  html body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary:not(.active){
+  html body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary:not(.active):where(:not(:focus-visible)){
     background:var(--palette-clear) !important;
     border-color:var(--palette-clear) !important;
     box-shadow:none !important;
@@ -8068,22 +8068,22 @@ html body:not(#_rd).studio-enabled details[open] > :not(summary){
     border-radius:var(--radius-btn) !important;
   }
   html body:not(#_rd).studio-enabled .app-shell .side-nav button:not(.active) :is(i,svg,span),
-  html body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary:not(.active) :is(i,svg,span){
+  html body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary:not(.active):where(:not(:focus-visible)) :is(i,svg,span){
     color:inherit !important;
   }
   html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav button:not(.active),
-  html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary:not(.active){
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary:not(.active):where(:not(:focus-visible)){
     color:var(--ios-pc-color-26) !important;
   }
   @media (hover:hover){
     html body:not(#_rd).studio-enabled .app-shell .side-nav button:not(.active):hover,
-    html body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary:not(.active):hover{
+    html body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary:not(.active):where(:not(:focus-visible)):hover{
       background:var(--ios-pc-color-21) !important;
       border-color:var(--palette-clear) !important;
       color:var(--ios-pc-color-27) !important;
     }
     html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav button:not(.active):hover,
-    html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary:not(.active):hover{
+    html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary:not(.active):where(:not(:focus-visible)):hover{
       background:var(--ios-pc-color-20) !important;
       border-color:var(--palette-clear) !important;
       color:var(--palette-white) !important;
@@ -8091,8 +8091,8 @@ html body:not(#_rd).studio-enabled details[open] > :not(summary){
   }
   html body:not(#_rd).studio-enabled .app-shell .side-nav button.active,
   html body:not(#_rd).studio-enabled .app-shell .side-nav button.active:is(:hover,:focus-visible,:active),
-  html body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary.active,
-  html body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary.active:is(:hover,:focus-visible,[aria-expanded="true"]){
+  html body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary.active:where(:not(:focus-visible)),
+  html body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary.active:where(:not(:focus-visible)):is(:hover,[aria-expanded="true"]){
     background:var(--ios-pc-color-28) !important;
     border-color:var(--palette-clear) !important;
     color:var(--ios-pc-color-29) !important;
@@ -8102,14 +8102,14 @@ html body:not(#_rd).studio-enabled details[open] > :not(summary){
   }
   html body:not(#_rd).studio-enabled .app-shell .side-nav button.active :is(i,svg,span),
   html body:not(#_rd).studio-enabled .app-shell .side-nav button.active:is(:hover,:focus-visible,:active) :is(i,svg,span),
-  html body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary.active :is(i,svg,span),
-  html body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary.active:is(:hover,:focus-visible,[aria-expanded="true"]) :is(i,svg,span){
+  html body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary.active:where(:not(:focus-visible)) :is(i,svg,span),
+  html body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary.active:where(:not(:focus-visible)):is(:hover,[aria-expanded="true"]) :is(i,svg,span){
     color:var(--ios-pc-color-29) !important;
   }
   html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav button.active,
   html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav button.active:is(:hover,:focus-visible,:active),
-  html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary.active,
-  html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary.active:is(:hover,:focus-visible,[aria-expanded="true"]){
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary.active:where(:not(:focus-visible)),
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary.active:where(:not(:focus-visible)):is(:hover,[aria-expanded="true"]){
     background:var(--ios-pc-color-31) !important;
     border-color:var(--palette-clear) !important;
     color:var(--ios-pc-color-32) !important;
@@ -8117,8 +8117,8 @@ html body:not(#_rd).studio-enabled details[open] > :not(summary){
   }
   html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav button.active :is(i,svg,span),
   html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav button.active:is(:hover,:focus-visible,:active) :is(i,svg,span),
-  html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary.active :is(i,svg,span),
-  html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary.active:is(:hover,:focus-visible,[aria-expanded="true"]) :is(i,svg,span){
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary.active:where(:not(:focus-visible)) :is(i,svg,span),
+  html[data-theme="dark"] body:not(#_rd).studio-enabled .app-shell .side-nav .nav-group > summary.active:where(:not(:focus-visible)):is(:hover,[aria-expanded="true"]) :is(i,svg,span){
     color:var(--ios-pc-color-32) !important;
   }
 
