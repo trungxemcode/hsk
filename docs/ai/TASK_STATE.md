@@ -1,11 +1,13 @@
-## 2026-12-01 — Animation iOS toàn trang & giao diện PC phong cách iOS Liquid Glass (Bản 5.5.8)
+## 2026-12-01 — Animation iOS toàn trang & giao diện PC phong cách iOS Liquid Glass (Bản 5.5.8-r3)
 
 - **Phạm vi & Tuyên bố bố cục:**
-  - Toàn app (PC + mobile): thêm token chuyển động iOS (`--ios-spring`, `--ios-press-dur: 110ms`, `--ios-release-dur: 200ms`), hiệu ứng nhấn spring trên nút/thẻ/icon/tab/disclosure/dialog/drawer/flashcard, và chuyển cảnh phân hướng thuần `translate3d` + `opacity` (`ios-scene-transition`: `push` / `pop` / `lateral`) kết hợp fade `180ms` của `studio-route-transition` trên `.workspace`; tắt hoàn toàn dưới `prefers-reduced-motion: reduce`.
-  - PC (`@media (min-width: 721px)`): áp dụng chất liệu kính mờ Liquid Glass (`.sidebar`, `.topbar`, `.nav-flyout`), bề mặt thẻ hairline nổi nhẹ, pill topbar, segmented track và vòng focus dịu theo token `--ios-*` **trong khi giữ nguyên 100% layout PC và giữ nguyên hoàn toàn giao diện tĩnh trên mobile 390px**.
-  - Cô lập `:hover` vào `@media (hover:hover)` cho `.home-music-chill`/`.home-music-entry` (`music.css`) và `.shortcut`/`.ios-proto-shortcuts` (`redesign.css`) để không dính hover trên màn hình cảm ứng.
-  - Khai báo `desktopOnly: true` trong `.github/ui-scope.json` và bộ guard `tools/ui-outside-scope-core.cjs`, `tools/check-ui-outside-scope.cjs`, `tools/ci-sharding-core.cjs` (kèm unit tests).
-- **Kiểm thử:** `check-ios-motion-ui.cjs`, `check-search-tabs-ui.cjs`, `check-press-shape-ui.cjs`, `check-desktop-layout-polish-ui.cjs`, `check-mobile-grouped-menu-ui.cjs`, `check-mobile-dock.cjs`, `test_ui_scope_ruleset.py`, `check-pwa-release.py --base origin/main` (`5.5.8`), `check-feature-preservation.py --base origin/main` đều PASS.
+  - Toàn app (PC + mobile): giữ bộ token chuyển động iOS và phản hồi nhấn trên nút/thẻ/icon/tab/disclosure/dialog/drawer/flashcard; chuyển cảnh được kiểm soát để giữ nguyên bounding box và geometry của nội dung, tắt chuyển động dưới `prefers-reduced-motion: reduce`.
+  - PC (`@media (min-width: 721px)`): đồng bộ Apple grouped canvas, sidebar macOS, topbar capsule, Liquid Glass flyout, thẻ OLED, squircle shortcut, segmented control, input soft-filled và CTA; tinh chỉnh bằng design tokens, không đổi kích thước hay vị trí bố cục hiện có.
+  - Mobile: giữ nguyên giao diện tĩnh ở 390px; chỉ bổ sung phản hồi chạm/chuyển cảnh. Các thao tác trong `.mobile-card-actions` (bao gồm trạng thái Đã thuộc/Chưa thuộc) được tính vào nhật ký hoạt động của kế hoạch học.
+  - Cô lập `:hover` vào `@media (hover:hover)` để không giữ trạng thái hover trên màn hình cảm ứng.
+  - Khai báo phạm vi trong `.github/ui-scope.json` và giữ bộ guard ngoài phạm vi giao diện; không thay baseline để che regression.
+- **Kiểm thử đã xác nhận:** `check-ios-motion-ui.cjs`, `check-pwa-release.py --base origin/main` (PWA `5.5.8-r3`) và `check-feature-preservation.py --base origin/main` đều PASS.
+- **Kiểm thử tích hợp:** `check-studio-ui.cjs` đang được chạy lại sau khi sửa điều kiện chờ `HSKLessons`, bộ lọc nội dung thực sự hiển thị trong kiểm tra tương phản, và chờ hoàn tất luồng sinh bài thích ứng trước khi xác nhận màn thi. Chỉ ghi PASS sau khi lượt chạy đầy đủ hoàn tất.
 
 ## 2026-11-29 — Ôn luyện & Thi HSK và chuyển động giao diện
 

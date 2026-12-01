@@ -53,7 +53,7 @@ const assert = require('node:assert/strict');
         }, theme);
 
         await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
-        await page.waitForFunction(() => Boolean(window.HSKStudio && window.HSKLessons && document.body.dataset.studioHub === 'home'), {
+        await page.waitForFunction(() => Boolean(window.HSKStudio && window.HSKLessons && document.body.dataset.studioHub === 'home'), undefined, {
           timeout: 60000
         });
         await page.waitForTimeout(150);
