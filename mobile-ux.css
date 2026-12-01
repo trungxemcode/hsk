@@ -199,7 +199,7 @@ body.studio-enabled #aboutPanel .mobile-home-stats{display:block;margin-top:16px
 @keyframes hsk-loader-spin{to{transform:rotate(360deg)}}
 @keyframes hsk-loader-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 @keyframes hsk-loader-fade{0%,100%{opacity:.28}50%{opacity:.78}}
-@keyframes hsk-stage-fade{from{opacity:.78;transform:translate3d(0,8px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes hsk-stage-fade{from{opacity:.78}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.hsk-loading-screen,.hsk-loading-card,.hsk-loading-spinner,.hsk-loading-glyph,.hsk-loading-bar-fill,.hsk-stage-enter{animation:none!important;transition:none!important}}
 
 /* Mobile reading and focus layout. Existing controls keep their handlers and IDs. */

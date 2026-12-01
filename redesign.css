@@ -7914,17 +7914,17 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   to{ opacity:1; transform:translate3d(0,0,0) scale(1); }
 }
 @keyframes ios-sheet-in{
-  from{ opacity:0; transform:translate3d(0,12px,0) scale(.965); }
-  to{ opacity:1; transform:translate3d(0,0,0) scale(1); }
+  from{ opacity:0; }
+  to{ opacity:1; }
 }
 @keyframes ios-disclosure-in{
-  from{ opacity:.72; transform:translate3d(0,-4px,0); }
-  to{ opacity:1; transform:translate3d(0,0,0); }
+  from{ opacity:.72; }
+  to{ opacity:1; }
 }
 
 /* 1. Global iOS spring button & control transitions (resting visuals unchanged) */
 html body:not(#_rd).studio-enabled :is(button,summary,a,[role="button"]){
-  -webkit-tap-highlight-color:transparent;
+  -webkit-tap-highlight-color:var(--palette-clear);
   transition:
     transform var(--ios-release-dur,.2s) var(--ios-spring,cubic-bezier(.32,.72,0,1)),
     background-color .18s var(--ios-spring,cubic-bezier(.32,.72,0,1)),
@@ -8019,9 +8019,6 @@ html body:not(#_rd).studio-enabled details > summary::after{
 html body:not(#_rd).studio-enabled details[open] > :not(summary){
   animation:ios-disclosure-in .2s var(--ios-spring,cubic-bezier(.32,.72,0,1));
 }
-html body:not(#_rd).studio-enabled .card .inner{
-  transition:transform .52s var(--ios-spring,cubic-bezier(.32,.72,0,1));
-}
 
 /* 3. PC iOS Liquid Glass & HIG Visual Polish (Layout-preserving: >= 721px only) */
 @media (min-width:721px){
@@ -8031,12 +8028,12 @@ html body:not(#_rd).studio-enabled .card .inner{
     backdrop-filter:saturate(185%) blur(26px) !important;
     -webkit-backdrop-filter:saturate(185%) blur(26px) !important;
     border-right:1px solid var(--ios-hairline) !important;
-    box-shadow:inset -1px 0 0 rgba(255,255,255,.70) !important;
+    box-shadow:var(--ios-pc-shadow-1) !important;
   }
   html[data-theme="dark"] body:not(#_rd).studio-enabled .sidebar{
-    background:rgba(22,22,32,.80) !important;
-    border-right-color:rgba(255,255,255,.10) !important;
-    box-shadow:inset -1px 0 0 rgba(255,255,255,.04) !important;
+    background:var(--ios-pc-color-10) !important;
+    border-right-color:var(--ios-pc-color-11) !important;
+    box-shadow:var(--ios-pc-shadow-2) !important;
   }
 
   html body:not(#_rd).studio-enabled .topbar{
@@ -8044,25 +8041,25 @@ html body:not(#_rd).studio-enabled .card .inner{
     backdrop-filter:saturate(185%) blur(24px) !important;
     -webkit-backdrop-filter:saturate(185%) blur(24px) !important;
     border-bottom:1px solid var(--ios-hairline) !important;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.72) !important;
+    box-shadow:var(--ios-pc-shadow-3) !important;
   }
   html[data-theme="dark"] body:not(#_rd).studio-enabled .topbar{
-    background:rgba(18,18,28,.80) !important;
-    border-bottom-color:rgba(255,255,255,.09) !important;
+    background:var(--ios-pc-color-12) !important;
+    border-bottom-color:var(--ios-pc-color-13) !important;
     box-shadow:none !important;
   }
 
   html body:not(#_rd).studio-enabled .nav-flyout{
-    background:rgba(255,255,255,.88) !important;
+    background:var(--ios-pc-color-14) !important;
     backdrop-filter:saturate(185%) blur(24px) !important;
     -webkit-backdrop-filter:saturate(185%) blur(24px) !important;
     border:1px solid var(--ios-hairline) !important;
-    box-shadow:0 18px 42px -12px rgba(20,20,43,.18), 0 4px 12px -4px rgba(20,20,43,.08) !important;
+    box-shadow:var(--ios-pc-shadow-4) !important;
   }
   html[data-theme="dark"] body:not(#_rd).studio-enabled .nav-flyout{
-    background:rgba(28,28,40,.88) !important;
-    border-color:rgba(255,255,255,.12) !important;
-    box-shadow:0 22px 48px -12px rgba(0,0,0,.55), 0 4px 14px -4px rgba(0,0,0,.35) !important;
+    background:var(--ios-pc-color-15) !important;
+    border-color:var(--ios-pc-color-16) !important;
+    box-shadow:var(--ios-pc-shadow-5) !important;
   }
 
   /* iOS grouped elevated surfaces with hairline borders (geometry untouched) */
@@ -8070,53 +8067,53 @@ html body:not(#_rd).studio-enabled .card .inner{
     .panel-box,.activity-panel,.hub-panel,.side-card,.tool-card,.shortcut,.hub-card,
     .pathway,.plan-panel,.lesson-content,.lesson-list button,.result-card,.mistake-card,.info-card
   ){
-    border-color:rgba(60,60,67,.10);
-    box-shadow:0 1px 2px rgba(20,20,43,.04), 0 8px 22px -14px rgba(20,20,43,.14);
+    border-color:var(--ios-pc-color-17);
+    box-shadow:var(--ios-pc-shadow-6);
   }
   html[data-theme="dark"] body:not(#_rd).studio-enabled :is(
     .panel-box,.activity-panel,.hub-panel,.side-card,.tool-card,.shortcut,.hub-card,
     .pathway,.plan-panel,.lesson-content,.lesson-list button,.result-card,.mistake-card,.info-card
   ){
-    border-color:rgba(255,255,255,.09);
-    box-shadow:0 1px 2px rgba(0,0,0,.28), 0 10px 26px -14px rgba(0,0,0,.48);
+    border-color:var(--ios-pc-color-13);
+    box-shadow:var(--ios-pc-shadow-7);
   }
 
   /* Topbar frosted pills & segmented nav track */
   html body:not(#_rd).studio-enabled .topbar-actions > button:not(.avatar-button):not(#homeStreak){
-    background:rgba(255,255,255,.74) !important;
-    border-color:rgba(60,60,67,.12) !important;
+    background:var(--ios-pc-color-18) !important;
+    border-color:var(--ios-pc-color-19) !important;
     backdrop-filter:blur(12px);
     -webkit-backdrop-filter:blur(12px);
   }
   html[data-theme="dark"] body:not(#_rd).studio-enabled .topbar-actions > button:not(.avatar-button):not(#homeStreak){
-    background:rgba(255,255,255,.08) !important;
-    border-color:rgba(255,255,255,.12) !important;
+    background:var(--ios-pc-color-20) !important;
+    border-color:var(--ios-pc-color-16) !important;
   }
   html body:not(#_rd).studio-enabled .topbar-nav{
     background:var(--ios-seg-bg);
-    border:1px solid rgba(60,60,67,.06);
+    border:1px solid var(--ios-pc-color-21);
   }
   html[data-theme="dark"] body:not(#_rd).studio-enabled .topbar-nav{
     background:var(--ios-seg-bg);
-    border-color:rgba(255,255,255,.08);
+    border-color:var(--ios-pc-color-20);
   }
 
   /* iOS segmented control tracks */
   html body:not(#_rd).studio-enabled :is(.auth-tabs,.dictionary-modes){
     background:var(--ios-seg-bg);
-    border:1px solid rgba(60,60,67,.06);
+    border:1px solid var(--ios-pc-color-21);
   }
   html[data-theme="dark"] body:not(#_rd).studio-enabled :is(.auth-tabs,.dictionary-modes){
     background:var(--ios-seg-bg);
-    border-color:rgba(255,255,255,.08);
+    border-color:var(--ios-pc-color-20);
   }
 
   /* Soft iOS input focus ring without layout jump */
   html body:not(#_rd).studio-enabled main.workspace :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea):focus{
-    box-shadow:0 0 0 3.5px rgba(91,75,232,.18) !important;
+    box-shadow:var(--ios-pc-shadow-8) !important;
   }
   html[data-theme="dark"] body:not(#_rd).studio-enabled main.workspace :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea):focus{
-    box-shadow:0 0 0 3.5px rgba(124,107,255,.26) !important;
+    box-shadow:var(--ios-pc-shadow-9) !important;
   }
 }
 

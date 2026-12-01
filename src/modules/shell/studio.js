@@ -348,9 +348,9 @@ renderIcons();
   const panel=activeScenePanel();
   if(!panel||typeof panel.animate!=='function')return;
   const presets={
-   push:{frames:[{opacity:.72,transform:'translate3d(16px,0,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],duration:280},
-   pop:{frames:[{opacity:.76,transform:'translate3d(-14px,0,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],duration:260},
-   lateral:{frames:[{opacity:.78,transform:'translate3d(0,8px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],duration:220}
+   push:{frames:[{opacity:.72,clipPath:'inset(0 0 0 16px)'},{opacity:1,clipPath:'inset(0 0 0 0)'}],duration:280},
+   pop:{frames:[{opacity:.76,clipPath:'inset(0 14px 0 0)'},{opacity:1,clipPath:'inset(0 0 0 0)'}],duration:260},
+   lateral:{frames:[{opacity:.78,clipPath:'inset(8px 0 0 0)'},{opacity:1,clipPath:'inset(0 0 0 0)'}],duration:220}
   };
   const spec=presets[direction]||presets.lateral;
   sceneMotion=panel.animate(spec.frames,{
