@@ -195,11 +195,11 @@ body.studio-enabled #aboutPanel .mobile-home-stats{display:block;margin-top:16px
 .hsk-loading-sub{font-size:13px;line-height:1.45;color:var(--sub);overflow-wrap:anywhere}
 .hsk-loading-bar{width:100%;height:4px;margin-top:4px;background:var(--accent-light);border-radius:var(--radius-pill);overflow:hidden}
 .hsk-loading-bar-fill{display:block;width:100%;height:100%;background:var(--accent);border-radius:var(--radius-pill);opacity:.4;animation:hsk-loader-fade 1.6s ease-in-out infinite}
-.hsk-stage-enter{animation:hsk-stage-fade 180ms ease-out}
+.hsk-stage-enter{animation:hsk-stage-fade 240ms cubic-bezier(.32,.72,0,1)}
 @keyframes hsk-loader-spin{to{transform:rotate(360deg)}}
 @keyframes hsk-loader-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 @keyframes hsk-loader-fade{0%,100%{opacity:.28}50%{opacity:.78}}
-@keyframes hsk-stage-fade{from{opacity:.82}to{opacity:1}}
+@keyframes hsk-stage-fade{from{opacity:.78;transform:translate3d(0,8px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 @media(prefers-reduced-motion:reduce){.hsk-loading-screen,.hsk-loading-card,.hsk-loading-spinner,.hsk-loading-glyph,.hsk-loading-bar-fill,.hsk-stage-enter{animation:none!important;transition:none!important}}
 
 /* Mobile reading and focus layout. Existing controls keep their handlers and IDs. */

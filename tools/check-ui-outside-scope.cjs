@@ -182,6 +182,22 @@ function serve(root){
     assert.ok(mobilePresentation.dockBlur.includes('22px'),'Translucent iOS tab bar missing: '+route);
     assert.equal(mobilePresentation.metaThemeColor,canvas,'Browser chrome must match the mobile canvas: '+route);
    }
+   const desktopPresentation=width===1440?await page.evaluate(()=>{
+    const root=getComputedStyle(document.documentElement),sidebar=document.querySelector('.sidebar'),header=document.getElementById('studioHeader');
+    return {
+     iosSpring:root.getPropertyValue('--ios-spring').trim(),
+     sidebarBlur:sidebar?getComputedStyle(sidebar).backdropFilter||getComputedStyle(sidebar).webkitBackdropFilter:'',
+     topbarBlur:header?getComputedStyle(header).backdropFilter||getComputedStyle(header).webkitBackdropFilter:'',
+     sidebarWidth:sidebar?Math.round(sidebar.getBoundingClientRect().width):0,
+     overflow:document.documentElement.scrollWidth>window.innerWidth+1
+    };
+   }):null;
+   if(config.desktopOnly===true&&width===1440&&!(config.desktopUnchangedRoutes||[]).includes(route)){
+    assert.equal(desktopPresentation.iosSpring,'cubic-bezier(.32,.72,0,1)','iOS spring motion token missing: '+route);
+    assert.ok(desktopPresentation.sidebarBlur.includes('blur('),'Translucent iOS PC sidebar missing: '+route);
+    assert.ok(desktopPresentation.topbarBlur.includes('blur('),'Translucent iOS PC topbar missing: '+route);
+    assert.equal(desktopPresentation.overflow,false,'Unexpected desktop horizontal overflow: '+route);
+   }
    if(config.sharedSidebarOnly||config.sharedNavigationOnly)await page.addStyleTag({content:'.sidebar{visibility:hidden!important}'});
    // The shortened quick menu shares available header width with the route title.
    // Keep the title's text, styles and box in the comparison at the existing minimum width.
@@ -207,7 +223,7 @@ function serve(root){
     await page.waitForTimeout(50);
     const file=prefix+'-'+i+'.png';await page.screenshot({path:file,fullPage:true,animations:'disabled'});images.push(file);
    }
-   return {title,geometry,images,contentTextFixture,mobilePresentation};
+   return {title,geometry,images,contentTextFixture,mobilePresentation,desktopPresentation};
   }finally{await page.close();}
  }
  try{
@@ -223,6 +239,15 @@ function serve(root){
     if(!result.pass)failures++;
     report.results.push(result);save();
     console.log((result.pass?'PASS ':'FAIL ')+key+' declared mobile-only scope captured='+result.screenshotCount);
+    continue;
+   }
+   const desktopScoped=config.desktopOnly===true&&width===1440&&!(config.desktopUnchangedRoutes||[]).includes(route);
+   if(desktopScoped){
+    const b=await capture(headServer,route,width,theme,path.join(out,key+'-after'));
+    const result={key,title:b.title,desktopScope:true,baselineCompared:false,headCaptured:true,geometryElements:b.geometry.length,screenshotCount:b.images.length,desktopPresentation:b.desktopPresentation,pass:b.geometry.length>0&&b.images.length>0};
+    if(!result.pass)failures++;
+    report.results.push(result);save();
+    console.log((result.pass?'PASS ':'FAIL ')+key+' declared desktop-only scope captured='+result.screenshotCount);
     continue;
    }
    if((config.newRoutes||[]).includes(route)){
@@ -277,6 +302,6 @@ function serve(root){
    result.captureAttempts=attempt;
    if(!result.pass)failures++;report.results.push(result);save();console.log((result.pass?'PASS ':'FAIL ')+key+' pixels='+result.changedPixels+' geometry='+result.geometryEqual);
   }
-  report.result=failures?'FAIL: '+failures+' outside-scope states changed':config.mobileOnly===true&&report.selectedScenarios[0]?.width===390?'PASS: declared mobile-only iOS refresh captured; unchanged mobile routes compared':approval?'PASS: owner-approved global UI unchanged on all protected states':'PASS: protected entry-page states unchanged';save();assert.equal(failures,0,report.result);
+  report.result=failures?'FAIL: '+failures+' outside-scope states changed':config.mobileOnly===true&&report.selectedScenarios[0]?.width===390?'PASS: declared mobile-only iOS refresh captured; unchanged mobile routes compared':config.desktopOnly===true&&report.selectedScenarios[0]?.width===1440?'PASS: declared desktop-only iOS refresh captured; mobile routes pixel-compared':approval?'PASS: owner-approved global UI unchanged on all protected states':'PASS: protected entry-page states unchanged';save();assert.equal(failures,0,report.result);
  }finally{await browser.close();for(const {server} of servers)server.close();if(approvedBefore)execFileSync('git',['-C',after,'worktree','remove','--force',approvedBefore]);}
 })().catch(e=>{report.error=e.stack;save();console.error(e);process.exitCode=1;});

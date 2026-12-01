@@ -691,6 +691,13 @@
   --rd-ease:cubic-bezier(.32,.72,0,1);
   --rd-ease-out:cubic-bezier(.22,.61,.36,1);
   --rd-dur:.2s;
+  --ios-spring:cubic-bezier(.32,.72,0,1);
+  --ios-spring-bounce:cubic-bezier(.22,1.12,.36,1);
+  --ios-ease-out:cubic-bezier(.22,1,.36,1);
+  --ios-press-dur:110ms;
+  --ios-release-dur:200ms;
+  --ios-view-dur:300ms;
+  --ios-sheet-dur:360ms;
   --rd-static-color-001:#EDEAFF;
   --rd-static-color-002:rgba(237,234,255,0);
   --rd-static-color-003:#E8F4FF;

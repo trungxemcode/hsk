@@ -1,5 +1,5 @@
 {
-  "request": "Áp dụng iOS Liquid Glass Overhaul (Floating Liquid Glass Tab Bar bỏ cục tím đặc, Large Title Header tự thu gọn khi cuộn, căn chuẩn tâm quang học toàn bộ icon SVG, làm gọn Trang chủ & Hồ sơ chuẩn App iOS) cho giao diện mobile đến 720px; giữ nguyên toàn bộ route trên desktop, giữ nguyên giao diện Music/Music Play trên mobile và giữ nguyên mini-rail landscape.",
+  "request": "Cải tiến animation nút bấm và chuyển cảnh chuẩn iOS toàn bộ trang (PC và mobile), đồng thời tinh chỉnh giao diện PC theo phong cách iOS Liquid Glass mà vẫn giữ nguyên layout hiện tại và giữ nguyên giao diện tĩnh trên mobile 390px.",
   "excludedRoutes": [],
   "dataStableRoutes": [
     "home",
@@ -52,9 +52,5 @@
   "sharedContentOverrides": {
     "SMALL.studio-filter-count": "textContent"
   },
-  "mobileOnly": true,
-  "mobileUnchangedRoutes": [
-    "music",
-    "music-play"
-  ]
+  "desktopOnly": true
 }

@@ -146,7 +146,7 @@ $('planForm').addEventListener('submit',()=>{const before=window.HSKPlanner?.pla
  function renderLoadingState(label,sub){clearTimeout(hideTimer);hideTimer=0;const formatted=formatLoadLabel(label);text(loadingTitle,formatted);text(loadingSub,sub||'Đang chuẩn bị nội dung...');loadingScreen.hidden=false;attr(loadingScreen,'data-active','true');body.dataset.hskLoading=formatted;promoteLoading();}
  function settleLoading(immediate=false){if(activeLoads.size||flashTimer)return;clearTimeout(hideTimer);delete body.dataset.hskLoading;attr(loadingScreen,'data-active','false');const finish=()=>{if(activeLoads.size||flashTimer)return;loadingScreen.hidden=true;try{if(typeof loadingScreen.hidePopover==='function'&&loadingScreen.matches?.(':popover-open'))loadingScreen.hidePopover();}catch{}};if(immediate||reduce.matches||automated)finish();else hideTimer=setTimeout(finish,180);}
  const stageAnimations=new WeakMap();
- function animateStage(target){const node=typeof target==='string'?document.querySelector(target):target;if(!node||reduce.matches)return;stageAnimations.get(node)?.cancel();node.classList.remove('hsk-stage-enter');if(typeof node.animate==='function')stageAnimations.set(node,node.animate([{opacity:.82},{opacity:1}],{duration:180,easing:'ease-out'}));else requestAnimationFrame(()=>node.classList.add('hsk-stage-enter'));}
+  function animateStage(target){const node=typeof target==='string'?document.querySelector(target):target;if(!node||reduce.matches)return;stageAnimations.get(node)?.cancel();node.classList.remove('hsk-stage-enter');if(typeof node.animate==='function')stageAnimations.set(node,node.animate([{opacity:.78,transform:'translate3d(0,8px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:240,easing:'cubic-bezier(0.32,0.72,0,1)'}));else requestAnimationFrame(()=>node.classList.add('hsk-stage-enter'));}
  const HSKLoading={
   formatLabel:formatLoadLabel,
   show(feature,sub='Vui lòng đợi trong giây lát...',options={}){
@@ -444,6 +444,7 @@ $('planForm').addEventListener('submit',()=>{const before=window.HSKPlanner?.pla
  }
  function runNavMotion(dir){
   if(!media.matches||reduce.matches||automated||!main)return;
+  main.getAnimations?.({subtree:true}).forEach(a=>{if(a.id==='ios-scene-transition')a.cancel();});
   clearTimeout(navMotionTimer);main.classList.remove('ios-nav-push','ios-nav-pop');
   void main.offsetWidth;main.classList.add(dir==='pop'?'ios-nav-pop':'ios-nav-push');
   navMotionTimer=setTimeout(()=>{main.classList.remove('ios-nav-push','ios-nav-pop');navMotionTimer=0;},260);

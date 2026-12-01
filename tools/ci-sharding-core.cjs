@@ -36,6 +36,7 @@ function verifyVisual(reports,base,head,changed,config,approval=null){
     const result=r.results[i],route=routes[i];
     assert.equal(result.pass,true);
     const mobileScoped=config.mobileOnly===true&&width===390&&!(config.mobileUnchangedRoutes||[]).includes(route);
+    const desktopScoped=config.desktopOnly===true&&width===1440&&!(config.desktopUnchangedRoutes||[]).includes(route);
     if(mobileScoped){
       assert.equal(result.mobileScope,true,'Declared mobile routes must be explicitly labelled as in-scope');
       assert.equal(result.baselineCompared,false,'Do not claim a baseline comparison for an intentional mobile redesign');
@@ -51,6 +52,18 @@ function verifyVisual(reports,base,head,changed,config,approval=null){
       assert.ok(typeof p.headerBlur==='string'&&p.headerBlur.includes('20px'));
       assert.ok(typeof p.dockBlur==='string'&&p.dockBlur.includes('22px'));
       assert.equal(p.metaThemeColor,canvas);
+    }else if(desktopScoped){
+      assert.equal(result.desktopScope,true,'Declared desktop routes must be explicitly labelled as in-scope');
+      assert.equal(result.baselineCompared,false,'Do not claim a baseline comparison for an intentional desktop refresh');
+      assert.equal(result.headCaptured,true,'Every in-scope desktop route must be captured');
+      assert.ok(result.geometryElements>0,'In-scope desktop route missing DOM geometry');
+      assert.ok(result.screenshotCount>0,'In-scope desktop route missing screenshot');
+      const d=result.desktopPresentation;
+      assert.ok(d&&typeof d==='object','Desktop presentation evidence missing');
+      assert.equal(d.iosSpring,'cubic-bezier(.32,.72,0,1)');
+      assert.ok(typeof d.sidebarBlur==='string'&&d.sidebarBlur.includes('blur('));
+      assert.ok(typeof d.topbarBlur==='string'&&d.topbarBlur.includes('blur('));
+      assert.equal(d.overflow,false);
     }else if((config.newRoutes||[]).includes(route)){
       assert.equal(result.newRoute,true,'New page must be explicitly labelled as head-only');
       assert.equal(result.baselineAvailable,false,'New page must not pretend to have a baseline');
@@ -59,6 +72,7 @@ function verifyVisual(reports,base,head,changed,config,approval=null){
       assert.ok(result.screenshotCount>0,'New page missing screenshot');
     }else{
       assert.equal(result.mobileScope,undefined,'Only declared mobile routes may skip before/after comparison');
+      assert.equal(result.desktopScope,undefined,'Only declared desktop routes may skip before/after comparison');
       assert.equal(result.newRoute,undefined,'Existing protected page cannot use head-only verification');
       assert.equal(result.geometryEqual,true);
       assert.equal(result.imageCountEqual,true);
@@ -75,7 +89,7 @@ function verifyVisual(reports,base,head,changed,config,approval=null){
     }
     count++;
   }
-  const expectedResult=!needsVisualComparison(changed)?'Not applicable: no app or visual-guard changes':config.mobileOnly===true&&width===390?'PASS: declared mobile-only iOS refresh captured; unchanged mobile routes compared':approval?'PASS: owner-approved global UI unchanged on all protected states':'PASS: protected entry-page states unchanged';
+  const expectedResult=!needsVisualComparison(changed)?'Not applicable: no app or visual-guard changes':config.mobileOnly===true&&width===390?'PASS: declared mobile-only iOS refresh captured; unchanged mobile routes compared':config.desktopOnly===true&&width===1440?'PASS: declared desktop-only iOS refresh captured; mobile routes pixel-compared':approval?'PASS: owner-approved global UI unchanged on all protected states':'PASS: protected entry-page states unchanged';
   assert.equal(r.result,expectedResult);
  }
  return count;
