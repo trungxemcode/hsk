@@ -772,7 +772,16 @@
   async function refresh(user,config,options={}){
     const nextUid=user?.uid||'guest';
     if(config?.endpoint)lastConfig=config;
-    if(nextUid!==uid){uid=nextUid;selected=readSaved();selectedFostaModel=readSavedFostaModel();availability=readCachedAvailability(nextUid);}
+    if(nextUid!==uid){
+      const prevUnverified=uid==='guest'?unverifiedSelection:'';
+      uid=nextUid;
+      let hasStored=false;
+      try{hasStored=Boolean(localStorage.getItem(storeKey(nextUid)));}catch{}
+      selected=readSaved();
+      if(!hasStored&&prevUnverified&&selected==='auto'){selected=prevUnverified;unverifiedSelection=prevUnverified;}
+      selectedFostaModel=readSavedFostaModel();
+      availability=readCachedAvailability(nextUid);
+    }
     else{
       if(!selected)selected=readSaved();
       if(!availability)availability=readCachedAvailability(nextUid);
