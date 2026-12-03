@@ -370,4 +370,22 @@ test('ai-qa medium/high thinking raises maxOutputTokens and falls back across Ge
  assert.equal(calls.at(-1).body.generationConfig.maxOutputTokens,4096);
 });
 
+test('CORS allows GitHub Pages, hskfreelearningai.pages.dev and preview subdomains while rejecting untrusted origins',async()=>{
+ const handler=createHandler(async()=>{throw Error('should not contact upstream');},()=>now);
+ const restrictedEnv={...env,ALLOWED_ORIGINS:'https://trungxemcode.github.io'};
+ for(const allowedOrigin of ['https://trungxemcode.github.io','https://hskfreelearningai.pages.dev','https://preview-123.hskfreelearningai.pages.dev']){
+  const opt=await handler(new Request('https://worker.test/ai-providers',{method:'OPTIONS',headers:{Origin:allowedOrigin}}),restrictedEnv);
+  assert.equal(opt.status,204);
+  assert.equal(opt.headers.get('Access-Control-Allow-Origin'),allowedOrigin);
+  const post=await handler(new Request('https://worker.test/ai-providers',{method:'POST',headers:{Origin:allowedOrigin},body:'{}'}),restrictedEnv);
+  assert.equal(post.status,401);
+  assert.equal(post.headers.get('Access-Control-Allow-Origin'),allowedOrigin);
+ }
+ for(const blockedOrigin of ['https://evil.example','https://hskfreelearningai.pages.dev.evil.com','']){
+  const res=await handler(new Request('https://worker.test/ai-providers',{method:'OPTIONS',headers:blockedOrigin?{Origin:blockedOrigin}:{}}),restrictedEnv);
+  assert.equal(res.status,403);
+  assert.equal(res.headers.get('Access-Control-Allow-Origin'),null);
+ }
+});
+
 

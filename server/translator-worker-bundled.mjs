@@ -5211,7 +5211,7 @@ async function readBody(request,limit=20000){
  const bytes=new Uint8Array(size);let n=0;for(const p of parts){bytes.set(p,n);n+=p.length;}return JSON.parse(new TextDecoder().decode(bytes));
 }
 function claims(token){try{return JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));}catch{return null;}}
-export const WORKER_REVISION='hsk-qa-thinking-r2-ai-stability';
+export const WORKER_REVISION='hsk-qa-thinking-r3-pages-cors';
 const QA_THINKING_MODELS=new Map([['low','gemini-3.1-flash-lite'],['medium','gemini-3.5-flash'],['high','gemini-3.8-flash'],['xhigh','gemini-3.8-flash']]);const QA_PROVIDER_TIER_MODELS={'chatgpt-cookie':{low:'gpt-4o-mini',medium:'gpt-4o',high:'o3-mini'},'muse-cookie':{low:'muse-spark-fast',medium:'muse-spark',high:'muse-spark-thinking'},openai:{low:'gpt-4o-mini',medium:'gpt-4o',high:'o3-mini'},deepseek:{low:'deepseek-chat',medium:'deepseek-chat',high:'deepseek-reasoner'},claude:{low:'claude-3-5-haiku-latest',medium:'claude-3-7-sonnet-latest',high:'claude-sonnet-4-20250514'},fosta:{low:'gpt-6-luna:low',medium:'gpt-6-luna:medium',high:'gpt-6-luna:high',xhigh:'gpt-6-luna:xhigh'},gemini:{low:'gemini-2.5-flash-lite',medium:'gemini-2.5-flash',high:'gemini-2.5-pro'}};
 export function buildCorsHeaders(request,env={}){const origin=request.headers.get('Origin')||'*';return {'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, Authorization, X-Requested-With','Access-Control-Max-Age':'86400','Access-Control-Expose-Headers':'X-HSK-Worker-Version, X-HSK-AI-Provider, X-HSK-AI-Cache, X-HSK-Image-Remaining','Vary':'Origin'};}
 function jsonWithCors(value,status,request,env){return new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json; charset=utf-8',...buildCorsHeaders(request,env)}});}
@@ -5873,12 +5873,15 @@ export function createHandler(providerFetch=fetch,now=()=>Date.now()){
   const rawFetchFn=new URL(request.url).pathname==='/voice-precache'?providerFetch:createGeminiModelFallback(providerFetch,env,{state:resilienceState,now,onResult:entry=>console.info('hsk-ai-provider-result',entry)});
   const keyFetch=createGeminiKeyFetch(rawFetchFn,env,{now,state:geminiState,onAttempt:entry=>timings.push(entry)});
   let fetchFn=createAiFailoverFetch(keyFetch,env,{timeoutMs:new URL(request.url).pathname==='/reading-next'?AI_TIMEOUTS.reading:AI_TIMEOUTS.text});
-  const origin=request.headers.get('Origin')||'',allowed=(env.ALLOWED_ORIGINS||'https://trungxemcode.github.io').split(',').map(s=>s.trim());
+  const origin=request.headers.get('Origin')||'';
+  const envAllowed=String(env.ALLOWED_ORIGINS||'').split(',').map(s=>s.trim()).filter(Boolean);
+  const allowed=new Set(['https://trungxemcode.github.io','https://hskfreelearningai.pages.dev',...envAllowed]);
+  const originAllowed=Boolean(origin)&&(allowed.has(origin)||/^https:\/\/[a-z0-9-]+\.hskfreelearningai\.pages\.dev$/i.test(origin));
   const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Vary':'Origin','X-HSK-Worker-Version':WORKER_REVISION};
   const reply=(value,status=200)=>{responseStatus=status;return new Response(JSON.stringify(value),{status,headers});};
   // Server-to-server only: verified Google Apps Script identity, no browser CORS.
   if(new URL(request.url).pathname==='/voice-precache')return createVoicePrecacheHandler(rawFetchFn,keyFetch,now)(request,env);
-  if(!allowed.includes(origin))return reply({error:'Nguồn truy cập không được phép.'},403);
+  if(!originAllowed)return reply({error:'Nguồn truy cập không được phép.'},403);
   Object.assign(headers,{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Expose-Headers':'X-HSK-Worker-Version, X-HSK-AI-Provider, X-HSK-AI-Cache, X-HSK-Image-Remaining'});
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
   if(new URL(request.url).pathname==='/reading-library'){

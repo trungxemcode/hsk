@@ -45,18 +45,21 @@ jobs:
         run: |
           set -euo pipefail
           base='https://hsk-vietnamese-translator.trung-hsk668.workers.dev'
-          for route in /account-role /admin/accounts /admin/account-role; do
-            success=0
-            for attempt in 1 2 3 4 5 6; do
-              status=$(curl -sS --max-time 12 -o /tmp/hsk-role-response.json -w '%{http_code}' -X POST "$base$route" -H 'Origin: https://trungxemcode.github.io' -H 'Content-Type: application/json' --data '{}')
-              if [[ "$status" == 401 ]]; then success=1; break; fi
-              sleep 3
+          for origin in https://trungxemcode.github.io https://hskfreelearningai.pages.dev; do
+            for route in /ai-providers /account-role /admin/accounts /admin/account-role; do
+              if [[ "$origin" == https://hskfreelearningai.pages.dev && "$route" == /admin/* ]]; then continue; fi
+              success=0
+              for attempt in 1 2 3 4 5 6; do
+                status=$(curl -sS --max-time 12 -o /tmp/hsk-role-response.json -w '%{http_code}' -X POST "$base$route" -H "Origin: $origin" -H 'Content-Type: application/json' --data '{}')
+                if [[ "$status" == 401 ]]; then success=1; break; fi
+                sleep 3
+              done
+              if [[ "$success" != 1 ]]; then
+                echo "::error::Route $route from $origin returned HTTP $status (expected unauthenticated 401; never 403/404)"
+                exit 1
+              fi
+              echo "PASS $route ($origin) HTTP 401 (route exists & CORS allowed; token authentication still enforced)"
             done
-            if [[ "$success" != 1 ]]; then
-              echo "::error::Role endpoint $route returned HTTP $status (expected unauthenticated 401; never 404)"
-              exit 1
-            fi
-            echo "PASS $route HTTP 401 (route exists; token authentication still enforced)"
           done
       - name: Confirm original reading route exists without AI requests
         shell: bash
