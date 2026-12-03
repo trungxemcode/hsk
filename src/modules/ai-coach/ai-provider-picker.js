@@ -81,7 +81,7 @@
   const cipherKey=(targetUid,prov)=>`hsk-personal-ai-cipher-v1:${cleanUid(targetUid)}${prov?':'+prov:''}`;
   const controls=['aiQaThinking','qaProjectThinking','sentenceAiThinking'].map(id=>document.getElementById(id)).filter(Boolean);
   if(!controls.length)return;
-  let uid='guest',selected='auto',selectedFostaModel='',unverifiedSelection='',availability=null,openPicker=null,cryptoKeyPromise=null;
+  let uid='guest',selected='auto',selectedFostaModel='',unverifiedSelection='',availability=null,openPicker=null,cryptoKeyPromise=null,lastConfig=null;
   const picks=[],availabilityCache=new Map(),inflight=new Map(),directKeys=new Map();
 
   const stripFostaEffort=model=>String(model||'').replace(/:(low|medium|high|xhigh)$/i,'').trim();
@@ -215,10 +215,13 @@
   function items(){
     const a=availability,p=a?.personal||{};
     const known=Boolean(a);
+    const signedIn=Boolean(window.HSKAccountDashboard?.user?.uid);
+    const checking=inflight.has(cleanUid(uid));
+    const unknownText=checking?'Đang kiểm tra…':!signedIn?'Đăng nhập để kiểm tra':'Chưa kiểm tra được';
     const list=[{group:'Hệ thống'},
       {id:'auto',value:'auto',label:'Tự động',sub:'Hệ thống chọn giúp bạn',locked:false},
-      {id:'system-gemini',value:'system-gemini',label:'Gemini',sub:a?.system?.gemini?.available?'Key mặc định của hệ thống':known?'Hệ thống chưa sẵn sàng':'Chưa kiểm tra được',locked:!a?.system?.gemini?.available},
-      {id:'system-chatgpt',value:'system-chatgpt',label:'ChatGPT',sub:a?.system?.chatgpt?.available?'2 mức: Bình thường & Suy luận':known?'Admin chưa cài cookie':'Chưa kiểm tra được',locked:!a?.system?.chatgpt?.available},
+      {id:'system-gemini',value:'system-gemini',label:'Gemini',sub:a?.system?.gemini?.available?'Key mặc định của hệ thống':known?'Hệ thống chưa sẵn sàng':unknownText,locked:!a?.system?.gemini?.available},
+      {id:'system-chatgpt',value:'system-chatgpt',label:'ChatGPT',sub:a?.system?.chatgpt?.available?'2 mức: Bình thường & Suy luận':known?'Admin chưa cài cookie':unknownText,locked:!a?.system?.chatgpt?.available},
       {group:'Của bạn'}];
     for(const [provider,label] of PERSONAL){
       const provData=p.providers?.[provider]||(p.provider===provider?p:null);
@@ -226,7 +229,7 @@
       const ready=mine&&provData.enabled===true;
       const cookieTier=provider==='chatgpt-cookie'&&mine?(provData.planType==='plus'?'TK Plus':provData.planType==='free'?'TK Thường':''):'';
       list.push({id:`personal:${provider}`,value:'personal',label,locked:!ready,
-        sub:ready?(cookieTier?`${cookieTier} · ${provData.model||'gpt-4o-mini'}`:(provData.model||'API riêng của bạn')):mine&&provData.configured?'Đang tắt trong Cài đặt':known?'Thêm trong Cài đặt → API riêng':'Chưa kiểm tra được'});
+        sub:ready?(cookieTier?`${cookieTier} · ${provData.model||'gpt-4o-mini'}`:(provData.model||'API riêng của bạn')):mine&&provData.configured?'Đang tắt trong Cài đặt':known?'Thêm trong Cài đặt → API riêng':unknownText});
     }
     return list;
   }
@@ -407,14 +410,21 @@
         if(item.locked)row.insertAdjacentHTML('beforeend',LOCK);
         else if(item.id===selected)row.insertAdjacentHTML('beforeend','<svg class="qa-provider-check" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>');
         row.addEventListener('click',event=>{
-          if(item.locked){event.preventDefault();event.stopPropagation();return;}
+          if(item.locked){
+            event.preventDefault();event.stopPropagation();
+            if(!availability&&window.HSKAccountDashboard?.user?.uid)void retryAvailability({force:true});
+            return;
+          }
           selected=item.id;unverifiedSelection='';save();closeAll();renderAll();
         });
         menu.append(row);
       }
     }
-    function open(){closeAll();fill();menu.hidden=false;place();button.setAttribute('aria-expanded','true');openPicker=api;
-      (menu.querySelector('[aria-checked="true"]')||menu.querySelector('.qa-provider-item'))?.focus();}
+    function open(){
+      closeAll();fill();menu.hidden=false;place();button.setAttribute('aria-expanded','true');openPicker=api;
+      if(!availability&&window.HSKAccountDashboard?.user?.uid&&!inflight.has(cleanUid(uid)))void retryAvailability({force:true});
+      (menu.querySelector('[aria-checked="true"]')||menu.querySelector('.qa-provider-item'))?.focus();
+    }
     function close(){menu.hidden=true;button.setAttribute('aria-expanded','false');}
     const api={close,render(){
       const item=current();label.textContent=item.label;
@@ -680,6 +690,7 @@
     effortPicks.push(buildEffort(control));
   }
   window.addEventListener('hsk-ai-thinking-state',renderEffortAll);
+  window.addEventListener('online',()=>{if(!availability)void retryAvailability({force:true});});
   document.addEventListener('pointerdown',event=>{if(openPicker&&!openPicker.menu.contains(event.target)&&!openPicker.button.contains(event.target))closeAll();});
   window.addEventListener('resize',closeAll);
   window.addEventListener('scroll',event=>{
@@ -748,8 +759,19 @@
     }
   }
 
+  async function retryAvailability({force=true}={}){
+    const user=window.HSKAccountDashboard?.user;
+    if(!user?.uid)return;
+    let cfg=lastConfig;
+    if(!cfg?.endpoint){
+      try{cfg=await window.HSKAIConfig?.loadTranslationConfig?.();}catch{}
+    }
+    if(cfg?.endpoint)return refresh(user,cfg,{force});
+  }
+
   async function refresh(user,config,options={}){
     const nextUid=user?.uid||'guest';
+    if(config?.endpoint)lastConfig=config;
     if(nextUid!==uid){uid=nextUid;selected=readSaved();selectedFostaModel=readSavedFostaModel();availability=readCachedAvailability(nextUid);}
     else{
       if(!selected)selected=readSaved();
@@ -760,16 +782,33 @@
     if(!options.force&&availability)return;
     const key=cleanUid(nextUid);
     if(inflight.has(key))return inflight.get(key);
+    const url=new URL('/ai-providers',config.endpoint);
+    const fetchOnce=authToken=>fetch(url,{method:'POST',headers:{Authorization:`Bearer ${authToken}`,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(15000)});
     const task=(async()=>{
       try{
-        const token=await user.getIdToken();
-        const response=await fetch(new URL('/ai-providers',config.endpoint),{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(8000)});
-        const data=response.ok?await response.json():null;
+        let token=await user.getIdToken();
+        let response=null;
+        try{
+          response=await fetchOnce(token);
+        }catch{
+          await new Promise(r=>setTimeout(r,600));
+          token=await user.getIdToken().catch(()=>token);
+          response=await fetchOnce(token);
+        }
+        if(response.status===401){
+          token=await user.getIdToken(true);
+          response=await fetchOnce(token);
+        }else if(response.status>=500){
+          await new Promise(r=>setTimeout(r,600));
+          response=await fetchOnce(token);
+        }
+        const data=response.ok?await response.json().catch(()=>null):null;
         if(validAvailability(data))applyAvailability(nextUid,data);
       }catch{}
       finally{inflight.delete(key);if(uid===nextUid)renderAll();}
     })();
     inflight.set(key,task);
+    if(uid===nextUid)renderAll();
     return task;
   }
 
@@ -804,6 +843,7 @@ Tạo 1 đến tối đa 3 câu hỏi ngắn, mỗi câu mở một hướng kh�
   }
   async function tryDirectAsk({uid:targetUid,aiProvider,thinking,aiModel,question,hsk,lesson,history,signal}={}){
     if(aiProvider&&aiProvider!=='auto'&&aiProvider!=='personal')return null;
+    if(!availability)return null;
     if(availability?.personal&&(availability.personal.configured===false||availability.personal.enabled===false))return null;
     const info=activeProviderInfo();
     const cred=await loadDirectCred(targetUid,info?.kind);
@@ -821,7 +861,7 @@ Tạo 1 đến tối đa 3 câu hỏi ngắn, mỗi câu mở một hướng kh�
       url+=encodeURIComponent(chosenModel)+':generateContent';
       headers['x-goog-api-key']=cred.apiKey;
       const contents=[...(Array.isArray(history)?history:[]).map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:String(m.text||'')}]})) ,{role:'user',parts:[{text:String(question||'').trim()}]}];
-      body={systemInstruction:{parts:[{text:instruction}]},contents,generationConfig:{temperature:0.25,maxOutputTokens:1800,responseMimeType:'application/json',responseSchema:DIRECT_SCHEMA}};
+      body={systemInstruction:{parts:[{text:instruction}]},contents,generationConfig:{temperature:0.25,maxOutputTokens:3000,responseMimeType:'application/json',responseSchema:DIRECT_SCHEMA}};
     }else{
       headers.Authorization='Bearer '+cred.apiKey;
       let fostaModel=chosenModel,fostaEffort=undefined;
@@ -851,8 +891,12 @@ Tạo 1 đến tối đa 3 câu hỏi ngắn, mỗi câu mở một hướng kh�
     }
     const payload=await response.json().catch(()=>null);
     const answerText=(cred.provider==='gemini'?(payload?.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought&&typeof p.text==='string').map(p=>p.text).join(''):payload?.choices?.[0]?.message?.content||'').trim();
-    if(!answerText)throw Error('API riêng không trả về phản hồi hợp lệ. Hãy thử lại.');
-    return window.HSKAIQACore.normalizeAiQaResponse(answerText,{rejectMalformedJson:true,incompleteError:'Gia sư AI trả về dữ liệu chưa đầy đủ. Hãy thử lại.'});
+    if(!answerText)return null;
+    try{
+      return window.HSKAIQACore.normalizeAiQaResponse(answerText,{rejectMalformedJson:true,incompleteError:'Gia sư AI trả về dữ liệu chưa đầy đủ. Hãy thử lại.'});
+    }catch{
+      return null;
+    }
   }
 
   function getActiveAiParams(preferredControl){

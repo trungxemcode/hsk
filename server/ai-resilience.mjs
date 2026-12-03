@@ -10,7 +10,7 @@ export async function aiErrorKind(response){
  if([401,403].includes(response.status))return 'key';
  return 'input';
 }
-const supported=new Set(['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3.1-flash-lite','gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash']);
+const supported=new Set(['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3.1-flash-lite','gemini-3.5-flash','gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash']);
 const synthetic=kind=>Response.json({error:{status:kind==='region'?'FAILED_PRECONDITION':'NOT_FOUND',message:kind==='region'?'User location is not supported for the API use.':'Configured model is temporarily not available.'}},{status:kind==='region'?400:404});
 export function createGeminiModelFallback(fetchFn,env,{state=new Map(),now=()=>Date.now(),wait=abortableWait,onResult=()=>{}}={}){
  return async function resilient(url,init={}){

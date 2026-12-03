@@ -69,12 +69,12 @@ async function sendQuestion(question){
  try{
   const token=await user.getIdToken();if(current!==serial)return;
   const response=await fetch(config.endpoint.replace(/\/translate$/,'/lesson-ask'),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({question,hsk:context.hsk,lesson:wireContext,history:history.slice(-8),...(activeParams?.thinking?{thinking:activeParams.thinking}:{}),...(activeParams?.aiModel?{aiModel:activeParams.aiModel}:{}),...(activeParams?.aiProvider?{aiProvider:activeParams.aiProvider}:{}),...(activeParams?.personalProvider?{personalProvider:activeParams.personalProvider}:{})}),signal:controller.signal});
-  const data=await response.json();if(current!==serial)return;
+  const data=await response.json().catch(()=>({}));if(current!==serial)return;
   if(!response.ok)throw Error(response.status===404?'Dịch vụ hỏi đáp bài học chưa được kích hoạt.':data.error||'AI chưa trả lời được. Hãy thử lại.');
   if(typeof data.answer!=='string'||!data.answer.trim()||data.answer.length>5000)throw Error('Câu trả lời chưa đầy đủ. Hãy thử lại.');
   if(cacheKey){musicAnswers.set(cacheKey,data.answer);if(musicAnswers.size>32)musicAnswers.delete(musicAnswers.keys().next().value);}
   history.push({role:'user',text:question},{role:'assistant',text:data.answer});history=history.slice(-8);message('assistant',data.answer);status.textContent='';
- }catch(error){if(current===serial)status.textContent=error.name==='AbortError'?'Hỏi đáp quá lâu. Hãy thử lại.':error.message;}
+ }catch(error){if(current===serial)status.textContent=error.name==='AbortError'?'Hỏi đáp quá lâu. Hãy thử lại.':error instanceof TypeError?'Không kết nối được dịch vụ AI. Kiểm tra mạng rồi thử lại.':error.message;}
  finally{stopLoading?.();clearTimeout(timer);if(current===serial){pending=null;send.disabled=false;input.disabled=false;}}
 }
 window.addEventListener('hsk-lesson-context',event=>{const next=event.detail;if(!next&&dictionaryIsVisible()&&dictionaryContext){syncDictionaryContext();return;}const changed=next?.id!==lesson?.id;lesson=next;if(changed){reset();close();hideSelectionPrompt();}syncLauncher();title.textContent=lesson?'Bài '+lesson.number+' · '+lesson.vi:'Hỏi đáp bài học';if(!lesson)close();});

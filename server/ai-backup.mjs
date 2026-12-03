@@ -21,7 +21,16 @@ export async function requestBackupJSON({fetchFn,env,signal,instruction,prompt,m
  if(payload?.choices?.[0]?.finish_reason&&payload.choices[0].finish_reason!=='stop')return {ok:false,status:502};
  const content=payload?.choices?.[0]?.message?.content;
  if(typeof content!=='string'||content.length>50000)return {ok:false,status:502};
- try{return {ok:true,data:JSON.parse(content)}}catch{return {ok:false,status:502}}
+ let clean=content.replace(/<(?:think|thought|reasoning)>[\s\S]*?<\/(?:think|thought|reasoning)>/gi,'').trim();
+ const fenced=clean.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+ if(fenced)clean=fenced[1].trim();
+ try{return {ok:true,data:JSON.parse(clean)}}catch{
+  const first=clean.indexOf('{'),last=clean.lastIndexOf('}');
+  if(first!==-1&&last>first){
+   try{return {ok:true,data:JSON.parse(clean.slice(first,last+1))}}catch{}
+  }
+  return {ok:false,status:502};
+ }
 }
 
 // Server-owned routing: callers cannot select providers or bypass budget/auth gates.
@@ -40,6 +49,7 @@ export function aiTaskRole(route,body={}){
 }
 function aiSchemaMatches(value,s){
  if(!s)return !!value&&typeof value==='object';
+ if(value===null)return s.nullable===true;
  const type=String(s.type||'').toUpperCase();
  if(type==='OBJECT')return !!value&&typeof value==='object'&&!Array.isArray(value)&&(s.required||[]).every(k=>Object.hasOwn(value,k))&&Object.entries(s.properties||{}).every(([k,v])=>!Object.hasOwn(value,k)||aiSchemaMatches(value[k],v));
  if(type==='ARRAY')return Array.isArray(value)&&(s.minItems==null||value.length>=s.minItems)&&(s.maxItems==null||value.length<=s.maxItems)&&value.every(v=>aiSchemaMatches(v,s.items));

@@ -164,7 +164,7 @@ async function readBody(request,limit=20000){
  const bytes=new Uint8Array(size);let n=0;for(const p of parts){bytes.set(p,n);n+=p.length;}return JSON.parse(new TextDecoder().decode(bytes));
 }
 function claims(token){try{return JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));}catch{return null;}}
-export const WORKER_REVISION='hsk-qa-thinking-r1-sentence-review-stream';
+export const WORKER_REVISION='hsk-qa-thinking-r2-ai-stability';
 const QA_THINKING_MODELS=new Map([['low','gemini-3.1-flash-lite'],['medium','gemini-3.5-flash'],['high','gemini-3.8-flash'],['xhigh','gemini-3.8-flash']]);const QA_PROVIDER_TIER_MODELS={'chatgpt-cookie':{low:'gpt-4o-mini',medium:'gpt-4o',high:'o3-mini'},'muse-cookie':{low:'muse-spark-fast',medium:'muse-spark',high:'muse-spark-thinking'},openai:{low:'gpt-4o-mini',medium:'gpt-4o',high:'o3-mini'},deepseek:{low:'deepseek-chat',medium:'deepseek-chat',high:'deepseek-reasoner'},claude:{low:'claude-3-5-haiku-latest',medium:'claude-3-7-sonnet-latest',high:'claude-sonnet-4-20250514'},fosta:{low:'gpt-6-luna:low',medium:'gpt-6-luna:medium',high:'gpt-6-luna:high',xhigh:'gpt-6-luna:xhigh'},gemini:{low:'gemini-2.5-flash-lite',medium:'gemini-2.5-flash',high:'gemini-2.5-pro'}};
 export function buildCorsHeaders(request,env={}){const origin=request.headers.get('Origin')||'*';return {'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, Authorization, X-Requested-With','Access-Control-Max-Age':'86400','Access-Control-Expose-Headers':'X-HSK-Worker-Version, X-HSK-AI-Provider, X-HSK-AI-Cache, X-HSK-Image-Remaining','Vary':'Origin'};}
 function jsonWithCors(value,status,request,env){return new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json; charset=utf-8',...buildCorsHeaders(request,env)}});}
@@ -223,6 +223,14 @@ async function geminiFailure(response,model,env,operation='existing'){
  return {error:locationRejected?(operation==='handwriting'?'Google từ chối khu vực của kết nối máy chủ AI cho nhận dạng chữ. Cần kiểm tra vị trí chạy Cloudflare Worker và quyền khu vực của dự án Gemini.':'Google từ chối khu vực của kết nối máy chủ AI. Cả hỏi đáp, dịch và đọc ảnh đang tạm ngừng. Cần kiểm tra vị trí chạy Cloudflare Worker và quyền khu vực của dự án Gemini.'):message,code:locationRejected?'AI_LOCATION_UNSUPPORTED':'AI_PROVIDER_ERROR',providerStatus,model,workerRevision:WORKER_REVISION};
 }
 const SENTENCE_EDITOR_FALLBACK_MODEL='gemini-3.1-flash-lite';
+function withGeminiThinkingConfig(body,targetModel,disableThinking){
+ if(!disableThinking||!body||typeof body!=='object')return body;
+ const gc={...(body.generationConfig||{})};
+ if(/^gemini-3[.-]/i.test(String(targetModel||'')))gc.thinkingConfig={thinkingLevel:'minimal'};
+ else if(/^gemini-2\.5/i.test(String(targetModel||'')))gc.thinkingConfig={thinkingBudget:0};
+ else delete gc.thinkingConfig;
+ return {...body,generationConfig:gc};
+}
 function extractCandidateText(payload){
  return (payload?.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought&&typeof p.text==='string').map(p=>p.text).join('').replace(/<\/?escape>/gi,'').trim();
 }
@@ -235,7 +243,7 @@ async function runSentenceEditorGeminiFallback({fetchFn,env,providerBody,signal,
   method:'POST',
   headers:{'Content-Type':'application/json','x-goog-api-key':geminiKey},
   signal,
-  body:JSON.stringify(providerBody)
+  body:JSON.stringify(withGeminiThinkingConfig(providerBody,SENTENCE_EDITOR_FALLBACK_MODEL,true))
  });
 }
 const PODCAST_CHANNELS={
@@ -950,8 +958,20 @@ export function createHandler(providerFetch=fetch,now=()=>Date.now()){
      if(env.AI_CONTROL){
       personal=await personalAiCall(env,uid,'personal-ai-read');
       if(personal?.enabled){
-       const full=await personalAiCall(env,uid,'personal-ai-use').catch(()=>null);
-       if(full?.apiKey)personal={...personal,...await probePersonalAiCapabilities(full,{env,fetchFn:providerFetch,signal:controller.signal,now})};
+       const probeController=new AbortController();
+       const onParentAbort=()=>probeController.abort();
+       const probeTimer=setTimeout(()=>probeController.abort(),2500);
+       if(controller.signal.aborted)probeController.abort();
+       else controller.signal.addEventListener('abort',onParentAbort,{once:true});
+       try{
+        const full=await personalAiCall(env,uid,'personal-ai-use').catch(()=>null);
+        if(full?.apiKey&&!probeController.signal.aborted){
+         personal={...personal,...await probePersonalAiCapabilities(full,{env,fetchFn:providerFetch,signal:probeController.signal,now})};
+        }
+       }catch{}finally{
+        clearTimeout(probeTimer);
+        controller.signal.removeEventListener('abort',onParentAbort);
+       }
       }
      }
     }catch{personal=null;}
@@ -1407,7 +1427,8 @@ Dữ liệu bài học JSON: ${JSON.stringify(body.lesson)}`;
      catch(e){return reply({error:e.message||'Không nhận được hình gốc để AI phân tích.',code:'EXAM_IMAGE_UNAVAILABLE'},422);}
     }
     const contents=[...body.history.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.text}]})),{role:'user',parts:[{text:isPodcastSubtitles?podcastInputText:body.question.trim()},...examImageParts]}];
-    const providerBody={systemInstruction:{parts:[{text:instruction}]},contents,generationConfig:{temperature:isAITeacher?0.35:isAiQa?0.25:isUnifiedPractice||isMicroTutorPack?0.45:0.2,maxOutputTokens:isPodcastSubtitles?6144:isSentenceEditor?(body.question.length>500?4096:1800):isSentenceAiDetect?2200:isWrongExam?1900:isAITeacher?1600:isAiQa?1800:isUnifiedPractice||isMicroTutorPack?3000:900,...(isSentenceEditor||isSentenceAiDetect||isPodcastSubtitles?{thinkingConfig:{thinkingBudget:0}}:{}),responseMimeType:'application/json',responseSchema:isSentenceEditor?sentenceReviewSchema:isSentenceAiDetect?sentenceAiDetectSchema:isPodcastSubtitles?podcastSubtitlesSchema:isAiQa?aiQaAnswerSchema:teacherAnswerSchema}};
+    const aiQaMaxTokens=thinking==='high'||thinking==='xhigh'?4096:thinking==='medium'?3200:1800;
+    const providerBody={systemInstruction:{parts:[{text:instruction}]},contents,generationConfig:{temperature:isAITeacher?0.35:isAiQa?0.25:isUnifiedPractice||isMicroTutorPack?0.45:0.2,maxOutputTokens:isPodcastSubtitles?6144:isSentenceEditor?(body.question.length>500?4096:1800):isSentenceAiDetect?2200:isWrongExam?1900:isAITeacher?1600:isAiQa?aiQaMaxTokens:isUnifiedPractice||isMicroTutorPack?3000:900,responseMimeType:'application/json',responseSchema:isSentenceEditor?sentenceReviewSchema:isSentenceAiDetect?sentenceAiDetectSchema:isPodcastSubtitles?podcastSubtitlesSchema:isAiQa?aiQaAnswerSchema:teacherAnswerSchema}};
     let response,reviewModel,sentenceFallbackUsed=false,sentenceFallbackFrom='';
     const isSentenceMode=isSentenceEditor||isSentenceAiDetect||isPodcastSubtitles;
     const usePersonalCookie=usePersonalAi&&personalAi.provider==='chatgpt-cookie';
@@ -1458,11 +1479,11 @@ Dữ liệu bài học JSON: ${JSON.stringify(body.lesson)}`;
      }
     }else{
      // Rotate keys without switching the chosen chat model or provider.
-     const generate=isAiQa?createGeminiKeyFetch(providerFetch,env,{now,state:geminiState}):fetchFn;
+     const generate=isAiQa?createGeminiKeyFetch(rawFetchFn,env,{now,state:geminiState}):fetchFn;
      if(isAiQa)headers['X-HSK-AI-Provider']='gemini';
      const targetModel=isSentenceMode?((isAdmin||verifiedRole==='vip')&&(body.thinking||requestedAiModel)?systemGeminiModel:SENTENCE_EDITOR_FALLBACK_MODEL):model;
      const geminiKey=configuredGeminiKeys(env)[0]||env.GEMINI_API_KEY;
-     response=await generate('https://generativelanguage.googleapis.com/v1beta/models/'+targetModel+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':geminiKey},signal:controller.signal,body:JSON.stringify(providerBody)});
+     response=await generate('https://generativelanguage.googleapis.com/v1beta/models/'+targetModel+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':geminiKey},signal:controller.signal,body:JSON.stringify(withGeminiThinkingConfig(providerBody,targetModel,isSentenceMode))});
     }
     if(!response.ok)return reply(await (isAiQa?geminiFailure(response,model,env):providerFailure(response,model,env)),response.status===429?429:502);
     const payload=await response.json(),candidate=payload.candidates?.[0];

@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {createAiFailoverFetch,AI_TIMEOUTS} from './ai-backup.mjs';
+import {createAiFailoverFetch,requestBackupJSON,AI_TIMEOUTS} from './ai-backup.mjs';
 import {createHandler} from './translator-worker-bundled.mjs';
 const env={AI_BACKUP_ENABLED:'true',SECONDARY_AI_PROVIDER:'xkiro',SECONDARY_AI_API_KEY:'test-only-not-a-real-key-12345',SECONDARY_AI_MODEL:'text-model'};
 const url='https://generativelanguage.googleapis.com/v1beta/models/test:generateContent';
@@ -47,4 +47,17 @@ test('authenticated dictionary route reaches backup through bundled handler; inv
  const configured={...env,GEMINI_API_KEY:'fake',FIREBASE_API_KEY:'fake'};
  assert.equal((await handler(request(false),configured)).status,401);assert.equal(calls.length,0);
  const r=await handler(request(true),configured);assert.equal(r.status,200);assert.equal((await r.json()).terms[0].han,'你好');assert.equal(calls.length,3);
+});
+test('requestBackupJSON strips think tags and markdown fences; aiSchemaMatches allows nullable fields',async()=>{
+ const wrapped='<think>reasoning</think>\n```json\n{"answer":"Giải thích hợp lệ","optionalMicroCheck":null}\n```';
+ const parsed=await requestBackupJSON({fetchFn:async()=>Response.json({choices:[{finish_reason:'stop',message:{content:wrapped}}]}),env,signal:new AbortController().signal,instruction:'test',prompt:'test'});
+ assert.equal(parsed.ok,true);
+ assert.equal(parsed.data.answer,'Giải thích hợp lệ');
+ assert.equal(parsed.data.optionalMicroCheck,null);
+ const nullableSchema={type:'OBJECT',properties:{answer:{type:'STRING'},optionalMicroCheck:{type:'OBJECT',nullable:true,properties:{prompt:{type:'STRING'}}}},required:['answer']};
+ const failover=createAiFailoverFetch(async u=>u===url?new Response('',{status:503}):Response.json({choices:[{finish_reason:'stop',message:{content:wrapped}}]}),env);
+ const res=await failover(url,{body:JSON.stringify({systemInstruction:{parts:[{text:'guide'}]},contents:[{role:'user',parts:[{text:'hi'}]}],generationConfig:{responseSchema:nullableSchema}})});
+ assert.equal(res.status,200);
+ const body=await res.json();
+ assert.equal(JSON.parse(body.candidates[0].content.parts[0].text).optionalMicroCheck,null);
 });

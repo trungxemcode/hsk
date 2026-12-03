@@ -193,6 +193,13 @@ export async function personalAiGenerate(config,requestBody,fetchFn,signal,optio
  if(provider==='gemini'){
   url+=encodeURIComponent(model)+':generateContent';
   headers['x-goog-api-key']=apiKey;
+  if(options.sentenceReview){
+   const gc={...(requestBody.generationConfig||{})};
+   if(/^gemini-3[.-]/i.test(String(model||'')))gc.thinkingConfig={thinkingLevel:'minimal'};
+   else if(/^gemini-2\.5/i.test(String(model||'')))gc.thinkingConfig={thinkingBudget:0};
+   else delete gc.thinkingConfig;
+   body={...requestBody,generationConfig:gc};
+  }
  }else{
   const system=requestBody.systemInstruction.parts[0].text;
   const messages=requestBody.contents.map(message=>({

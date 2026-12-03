@@ -120,14 +120,14 @@
    const missed=Array.isArray(shared?.sessionMissedWords)?shared.sessionMissedWords:[];
    const body={hsk:current.hsk,genre:current.genre,lessonId:current.lessonId,lessonWords:C.requestWords([...missed,...(lesson?.words||[])]),sourceId:pick.source.id,topic:pick.topic,angle:pick.angle,excludeIds:C.stats(history,current).opened?history.entries.slice(-25).map(x=>x.id):[],excludeSources:history.entries.slice(-8).map(x=>x.sourceKey)};
    const response=await fetch(config.endpoint.replace(/\/translate$/,'/reading-next'),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(body),signal:controller.signal});
-   const result=await response.json();if(request!==controller||owner()!==requestOwner||controller.signal.aborted)return;if(!response.ok)throw Error(result.error||'Chưa tải được bài đọc mới.');
+   const result=await response.json().catch(()=>({}));if(request!==controller||owner()!==requestOwner||controller.signal.aborted)return;if(!response.ok)throw Error(result.error||'Chưa tải được bài đọc mới.');
    if(!acceptServerStory(result.story))throw Error('Dữ liệu bài đọc chưa hợp lệ.');
    result.story.variantKey=pick.variantKey;result.story.angle=pick.angle;
    if(!C.isNovel(result.story,history).ok)throw Error('AI trả bài giống nội dung đã đọc. Hãy thử lại sau hoặc chọn chủ đề khác.');
    cached.push(result.story);cached=cached.slice(-18);persist(cacheKey,cached);
    if(request!==controller)return;
    openStory(result.story);setState(C.GENRES[current.genre]+' mới · '+result.story.source.site+'.');
-  }catch(error){if(request===controller)setState(error.name==='AbortError'?'Tải bài quá lâu. Thử lại khi mạng ổn định.':error.message);}
+  }catch(error){if(request===controller)setState(error.name==='AbortError'?'Tải bài quá lâu. Thử lại khi mạng ổn định.':error instanceof TypeError?'Không kết nối được dịch vụ AI. Kiểm tra mạng rồi thử lại.':error.message);}
   finally{clearTimeout(timeout);if(request===controller){request=null;newButton.disabled=false;cancelButton.hidden=true;panel.removeAttribute('aria-busy');}}
  }
  function cancel(){request?.abort();request=null;newButton.disabled=false;cancelButton.hidden=true;panel.removeAttribute('aria-busy');setState('');window.HSKSpeech?.stop?.();}

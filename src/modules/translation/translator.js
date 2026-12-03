@@ -40,11 +40,11 @@ async function translate(event){
  try{
   const token=await user.getIdToken();if(current!==serial)return;
   const response=await fetch(config.endpoint,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({text,hsk,direction:translationDirection}),signal:controller.signal});
-  const data=await response.json();if(current!==serial)return;if(!response.ok)throw Error(typeof data.error==='string'?data.error:'Dịch chưa thành công. Hãy thử lại.');
+  const data=await response.json().catch(()=>({}));if(current!==serial)return;if(!response.ok)throw Error(typeof data.error==='string'?data.error:'Dịch chưa thành công. Hãy thử lại.');
   if(data.hsk!==hsk||!['chinese','pinyin','explanation','note'].every(k=>typeof data[k]==='string')||!Array.isArray(data.outOfVocabulary)||!data.outOfVocabulary.every(v=>typeof v==='string'))throw Error('Kết quả chưa đúng định dạng.');
   if(translationDirection==='zh-vi'&&(data.direction!=='zh-vi'||typeof data.vietnamese!=='string'||!data.vietnamese.trim()))throw Error('Máy chủ chưa hỗ trợ Trung → Việt. Cần cập nhật mã Cloudflare mới.');
   cache.set(key,data);if(cache.size>30)cache.delete(cache.keys().next().value);render(data);status.textContent='Đã dịch. Bạn có thể hỏi AI về từ, ngữ pháp và cách dùng trong câu này.';
- }catch(error){if(current===serial)status.textContent=error.name==='AbortError'?'Dịch quá lâu hoặc đã bị hủy. Hãy thử lại.':error.message;}
+ }catch(error){if(current===serial)status.textContent=error.name==='AbortError'?'Dịch quá lâu hoặc đã bị hủy. Hãy thử lại.':error instanceof TypeError?'Không kết nối được dịch vụ AI. Kiểm tra mạng rồi thử lại.':error.message;}
  finally{stopLoading?.();clearTimeout(timer);if(current===serial){button.disabled=false;pending=null;}}
 }
 async function ask(event){
@@ -56,9 +56,9 @@ async function ask(event){
  try{
   const token=await user.getIdToken();const endpoint=config.endpoint.replace(/\/translate$/,'/ask');
   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({question,hsk:currentTranslation.hsk,translation:{vietnamese:currentTranslation.direction==='zh-vi'?currentTranslation.vietnamese:lastText,chinese:currentTranslation.chinese,pinyin:currentTranslation.pinyin,explanation:currentTranslation.explanation},history:conversation.slice(-8)}),signal:controller.signal});
-  const data=await response.json();if(!response.ok)throw Error(typeof data.error==='string'?data.error:'AI chưa trả lời được. Hãy thử lại.');if(typeof data.answer!=='string'||!data.answer.trim())throw Error('Câu trả lời chưa đúng định dạng.');
+  const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(typeof data.error==='string'?data.error:'AI chưa trả lời được. Hãy thử lại.');if(typeof data.answer!=='string'||!data.answer.trim())throw Error('Câu trả lời chưa đúng định dạng.');
   conversation.push({role:'user',text:question},{role:'assistant',text:data.answer});addMessage('user',question);addMessage('model',data.answer);askInput.value='';askStatus.textContent='';
- }catch(error){askStatus.textContent=error.name==='AbortError'?'Hỏi đáp quá lâu. Hãy thử lại.':error.message;}
+ }catch(error){askStatus.textContent=error.name==='AbortError'?'Hỏi đáp quá lâu. Hãy thử lại.':error instanceof TypeError?'Không kết nối được dịch vụ AI. Kiểm tra mạng rồi thử lại.':error.message;}
  finally{stopLoading?.();clearTimeout(timer);askButton.disabled=false;askInput.disabled=false;askPending=null;}
 }
 form.addEventListener('submit',translate);askForm.addEventListener('submit',ask);
