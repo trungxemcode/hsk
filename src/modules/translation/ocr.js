@@ -39,12 +39,12 @@ async function read(fast=false){
  try{
   const token=await user.getIdToken();if(id!==serial)return;
   const response=await fetch(config.endpoint.replace(/\/translate\/?$/,'/ocr'),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({image:prepared,...(fast?{translate:true,hsk}:{})}),signal:current.signal});
-  const data=await response.json();if(id!==serial)return;
+  const data=await response.json().catch(()=>({}));if(id!==serial)return;
   if(!response.ok)throw Error(response.status===404?'Máy chủ chưa hỗ trợ nhận dạng ảnh. Cần triển khai bản máy chủ mới.':data.error||'Chưa nhận dạng được ảnh. Hãy thử lại.');
   if(typeof data.text!=='string'||data.text.length>10000||typeof data.note!=='string')throw Error('Kết quả nhận dạng không hợp lệ.');
   if(!data.text.trim()){status.textContent='Không tìm thấy chữ Trung rõ trong ảnh. Hãy chọn vùng có chữ hoặc chụp gần hơn.';return;}
   show(data);cache.set(key,data);if(cache.size>3)cache.delete(cache.keys().next().value);
- }catch(error){if(id===serial)status.textContent=error.name==='AbortError'?'AI chưa trả lời sau 2 phút. Hãy chọn riêng vùng chữ Trung rồi thử lại.':error.message;}
+ }catch(error){if(id===serial)status.textContent=error.name==='AbortError'?'AI chưa trả lời sau 2 phút. Hãy chọn riêng vùng chữ Trung rồi thử lại.':error instanceof TypeError?'Không kết nối được dịch vụ AI. Kiểm tra mạng rồi thử lại.':error.message;}
  finally{stopLoading?.();clearTimeout(timer);clearInterval(progress);if(id===serial){controller=null;busy=false;buttons();}}
 }
 choose.addEventListener('click',()=>file.click());camera.addEventListener('click',()=>capture.click());file.addEventListener('change',pick);capture.addEventListener('change',pick);run.addEventListener('click',()=>read(false));fastButton.addEventListener('click',()=>read(true));remove.addEventListener('click',reset);

@@ -321,4 +321,53 @@ test('dictionary-examples validates senses and filters generated sentences conta
  assert.equal(bad.status,400);
 });
 
+test('sentence-editor, sentence-ai-detect and podcast-subtitles send thinkingLevel minimal (not thinkingBudget) to Gemini 3',async()=>{
+ const review={summary:'Đặt cụm chỉ người trước động từ.',suggestions:[{kind:'fix',original:'讨论了这个话题跟同学们',replacement:'跟同学们讨论了这个话题',reason:'Đặt 跟同学们 trước 讨论.'}]};
+ const {run,calls}=setup(()=>Response.json({modelVersion:'gemini-3.1-flash-lite',candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify(review)}]}}]}));
+ const res=await run('/lesson-ask',{hsk:3,question:'昨天，我讨论了这个话题跟同学们。',history:[],lesson:{id:'sentence-editor',title:'Sửa câu tiếng Trung',words:[],content:{mode:'sentence-editor'}}});
+ assert.equal(res.status,200);
+ assert.deepEqual(calls.at(-1).body.generationConfig.thinkingConfig,{thinkingLevel:'minimal'});
+ assert.equal('thinkingBudget' in calls.at(-1).body.generationConfig.thinkingConfig,false);
+
+ const detectPayload={aiProbability:20,verdict:'human',confidence:'Cao',summary:'Tự nhiên.',metrics:{naturalness:85,templateDensity:15,burstiness:80},signals:['Câu tự nhiên.'],flaggedSpans:[]};
+ const detect=setup(()=>Response.json({modelVersion:'gemini-3.1-flash-lite',candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify(detectPayload)}]}}]}));
+ const detectRes=await detect.run('/lesson-ask',{hsk:3,question:'我今天去学校学习汉语。',history:[],lesson:{id:'sentence-editor',title:'AI detect',words:[],content:{mode:'sentence-ai-detect'}}});
+ assert.equal(detectRes.status,200);
+ assert.deepEqual(detect.calls.at(-1).body.generationConfig.thinkingConfig,{thinkingLevel:'minimal'});
+
+ const podPayload={titleVi:'Podcast',summaryVi:'Tóm tắt',cues:[{start:0,end:2,zh:'你好',pinyin:'nǐ hǎo',vi:'Xin chào',en:'Hello'}]};
+ const pod=setup(()=>Response.json({modelVersion:'gemini-3.1-flash-lite',candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify(podPayload)}]}}]}));
+ const podRes=await pod.run('/lesson-ask',{hsk:2,question:'00:00 Hello',history:[],lesson:{id:'podcast-subtitles',title:'Podcast',words:[],content:{mode:'podcast-subtitles'}}});
+ assert.equal(podRes.status,200);
+ assert.deepEqual(pod.calls.at(-1).body.generationConfig.thinkingConfig,{thinkingLevel:'minimal'});
+});
+
+test('ai-qa medium/high thinking raises maxOutputTokens and falls back across Gemini models on 503',async()=>{
+ const calls=[];
+ const handler=createHandler(async(url,req)=>{
+  const body=JSON.parse(req.body);
+  calls.push({url:String(url),body});
+  if(String(url).includes('identitytoolkit'))return Response.json({users:[{localId:OWNER_UID_FOR_TEST}]});
+  if(String(url).includes('gemini-3.5-flash:generateContent'))return new Response('',{status:503});
+  return answerResponse();
+ },()=>now);
+ const OWNER_UID_FOR_TEST='BIvUyItDYJWcLvlhhtYFyj5csBH2';
+ const ownerClaims={aud:project,iss:'https://securetoken.google.com/'+project,sub:OWNER_UID_FOR_TEST,exp:Math.floor(now/1000)+3600};
+ const ownerToken='header.'+Buffer.from(JSON.stringify(ownerClaims)).toString('base64url')+'.signature';
+ const qaEnv={...env,ADMIN_UIDS:OWNER_UID_FOR_TEST,AI_MODEL_FAILOVER_ENABLED:'true',AI_GEMINI_FALLBACK_MODELS:'gemini-3.6-flash'};
+ const req=thinking=>new Request('https://worker.test/lesson-ask',{method:'POST',headers:{Origin:origin,Authorization:'Bearer '+ownerToken},body:JSON.stringify({hsk:3,question:'Giải thích 把',thinking,lesson:{id:'ai-qa',title:'Hỏi đáp AI',words:[],content:{mode:'ai-qa',learning_snapshot:{}}},history:[]})});
+ const med=await handler(req('medium'),qaEnv);
+ assert.equal(med.status,200);
+ const gemCalls=calls.filter(c=>c.url.includes('generativelanguage'));
+ assert.equal(gemCalls.length,2);
+ assert.match(gemCalls[0].url,/gemini-3\.5-flash:generateContent$/);
+ assert.equal(gemCalls[0].body.generationConfig.maxOutputTokens,3200);
+ assert.match(gemCalls[1].url,/gemini-3\.6-flash:generateContent$/);
+
+ const high=await handler(req('high'),qaEnv);
+ assert.equal(high.status,200);
+ assert.match(calls.at(-1).url,/gemini-3\.8-flash:generateContent$/);
+ assert.equal(calls.at(-1).body.generationConfig.maxOutputTokens,4096);
+});
+
 

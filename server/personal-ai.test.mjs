@@ -601,3 +601,33 @@ test('/ai-providers and /account-role return consistent personal provider capabi
  assert.deepEqual(roleData.providers,providersData);
  assert.deepEqual(providersData.personal.models,['gpt-6-luna','gpt-6-astra','gpt-6.1-sol','gpt-6.2-sol','gpt-6.2-astra']);
 });
+
+test('/ai-providers returns configured personal provider promptly even if capability probe hangs',async()=>{
+ const hangingWorker=createHandler(async(url,init)=>{
+  if(String(url).includes('identitytoolkit')){
+   const token=JSON.parse(init.body).idToken;
+   const claims=JSON.parse(Buffer.from(token.split('.')[1],'base64url').toString());
+   return Response.json({users:[{localId:claims.sub}]});
+  }
+  return new Promise((_,reject)=>{
+   init?.signal?.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError')),{once:true});
+  });
+ });
+ const callHanging=(uid,path,body)=>{
+  const claims={aud:'hsk-flashcards-44631',iss:'https://securetoken.google.com/hsk-flashcards-44631',sub:uid,exp:Math.floor(Date.now()/1000)+3600};
+  const token='header.'+Buffer.from(JSON.stringify(claims)).toString('base64url')+'.signature';
+  return hangingWorker(new Request('https://worker.test'+path,{method:'POST',headers:{Origin:origin,Authorization:'Bearer '+token},body:JSON.stringify(body)}),{...env,GEMINI_API_KEY:'fake-gemini'});
+ };
+ const saveRes=await callHanging('hanging-probe-user',settingsPath,{op:'save',settings:{provider:'openai',model:'gpt-4o-mini',enabled:true,apiKey:'sk-hanging-test-key'}});
+ assert.equal(saveRes.status,200);
+ const started=Date.now();
+ const providersRes=await callHanging('hanging-probe-user','/ai-providers',{});
+ const elapsed=Date.now()-started;
+ assert.equal(providersRes.status,200);
+ assert.ok(elapsed<5000,'must bound hanging probe and return quickly, took '+elapsed+'ms');
+ const data=await providersRes.json();
+ assert.equal(data.system.gemini.available,true);
+ assert.equal(data.personal.configured,true);
+ assert.equal(data.personal.enabled,true);
+ assert.equal(data.personal.provider,'openai');
+});

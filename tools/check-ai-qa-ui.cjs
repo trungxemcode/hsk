@@ -584,6 +584,27 @@ assert.ok(await page.evaluate(()=>window.__qaWrites.length>=1),'chat is written 
   await page.evaluate(()=>window.HSKAiProviderPicker.setSelectionFromSelect('personal:fosta'));
   await page.waitForFunction(()=>document.querySelector('#aiQaThinking')?.getAttribute('aria-label')==='Chọn mức độ mạnh hoặc model cho Fosta');
   let directAuth=null,directModel=null;await page.route('https://codex.fosta.app/v1/chat/completions',r=>{directAuth=r.request().headers()['authorization'];directModel=r.request().postDataJSON().model;return r.fulfill({json:{choices:[{message:{content:JSON.stringify({answer:'Trả lời trực tiếp từ PWA',explanationStrategyUsed:'direct_explanation',suggestedQuestions:[],memoryCandidates:[]})}}]}});});const directReply=await page.evaluate(()=>window.HSKAiProviderPicker.tryDirectAsk({uid:'qa-user',aiProvider:'auto',aiModel:'gpt-6.2-astra',question:'Xin chào',hsk:3,lesson:{content:{}},history:[]}));assert.equal(directAuth,'Bearer fake-test-key-only');assert.equal(directModel,'gpt-6.2-astra');assert.equal(directReply.answer,'Trả lời trực tiếp từ PWA');assert.equal(await thinking.getAttribute('aria-label'),'Chọn mức độ mạnh hoặc model cho Fosta');
+  // Verify provider picker retries when opening after an initial /ai-providers failure.
+  let failProviders=true;
+  await page.unroute('https://ai.test/ai-providers');
+  await page.route('https://ai.test/ai-providers',route=>{
+    if(failProviders)return route.fulfill({status:503,json:{error:'Tạm thời bận'}});
+    return route.fulfill({json:{system:{gemini:{available:true},chatgpt:{available:false}},personal:{configured:false,enabled:false}}});
+  });
+  await page.evaluate(async()=>{
+    window.HSKAccountDashboard.user={uid:'retry-qa-user',getIdToken:async()=>'retry-token'};
+    await window.HSKAiProviderPicker.refresh(window.HSKAccountDashboard.user,{endpoint:'https://ai.test/translate'},{force:true});
+    window.HSKStudio.navigate('ai-qa');
+  });
+  await page.locator('#aiQaPanel').waitFor({state:'visible'});
+  await page.locator('#aiQaForm .qa-provider-btn').click();
+  await page.locator('#aiQaForm .qa-provider-menu [data-provider="system-gemini"][aria-disabled="true"]').waitFor();
+  await page.waitForFunction(()=>/Chưa kiểm tra được/.test(document.querySelector('#aiQaForm .qa-provider-menu [data-provider="system-gemini"]')?.innerText||''),null,{timeout:10000});
+  await page.locator('#aiQaForm .qa-provider-btn').click();
+  failProviders=false;
+  await page.locator('#aiQaForm .qa-provider-btn').click();
+  await page.locator('#aiQaForm .qa-provider-menu [data-provider="system-gemini"]:not([aria-disabled])').waitFor({timeout:10000});
+  await page.locator('#aiQaForm .qa-provider-btn').click();
 assert.deepEqual(errors,[]);console.log('PASS AI Q&A',width,'realtime sync, chat layout, history menu, bounded snapshot, request, response');await page.close();
  }}finally{await browser?.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
