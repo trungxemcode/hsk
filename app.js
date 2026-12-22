@@ -130,7 +130,7 @@ function updateCard() {
  window.dispatchEvent(new Event('hsk-flashcard-change'));
  window.HSKSpeech?.stop();
  document.querySelectorAll('#flashcard .speech-button').forEach(b=>b.remove());
- $('flashcard').classList.remove('flipped'); $('example').classList.remove('show'); $('jumpStatus').textContent='';
+ $('flashcard').classList.remove('flipped'); setFlashcardExamples(false); $('jumpStatus').textContent='';
  const empty=!currentWords.length;
  for(const id of ['prev','next','shuffle','exampleBtn','jumpBtn','jumpInput'])$(id).disabled=empty;
  document.querySelectorAll('#flashcard .mastery-tools,#flashcard .status-label').forEach(e=>e.remove());
@@ -143,7 +143,7 @@ function updateCard() {
  $('exCn').textContent=w.practice?'':w.exCn||''; $('exPin').textContent=w.practice?'':w.originalExampleMetadata.pin||''; $('exVi').textContent=w.practice?'':w.exVi||'';
  renderDictionaryExample($('dictionaryExamples'),w);
  renderCardRelations(w);
- $('exampleBtn').hidden=!(w.exCn||w.exVi||w.dictionary);
+ $('exampleBtn').hidden=!(w.exCn||w.exVi||w.dictionary||w.practice?.examples?.length);
  $('progress').textContent=`Thẻ: ${index+1} / ${currentWords.length}`;
  $('jumpInput').max=currentWords.length;
  document.querySelectorAll('#flashcard .front,#flashcard .back').forEach(face=>{const b=window.HSKSpeech?.button(w.han,'Nghe phát âm '+w.han);if(b){b.classList.add('card-speech');face.append(b);}});
@@ -1455,7 +1455,27 @@ $('flashcard').onclick=e=>{if(currentWords.length&&!e.target.closest('button'))$
 $('flashcard').onkeydown=e=>{if(e.target===$('flashcard')&&['Enter',' '].includes(e.key)){e.preventDefault();$('flashcard').click();}};
 $('next').onclick=()=>{index++;updateCard();};$('prev').onclick=()=>{index--;updateCard();};
 $('shuffle').onclick=()=>{if(currentWords.length>1){index=(index+1+Math.floor(Math.random()*(currentWords.length-1)))%currentWords.length;}updateCard();};
-$('exampleBtn').onclick=()=>$('example').classList.toggle('show');
+function setFlashcardExamples(open){
+ const panel=$('example'),button=$('exampleBtn');
+ const wasOpen=panel.classList.contains('show');
+ panel.classList.toggle('show',open);
+ button.setAttribute('aria-controls',panel.id);
+ button.setAttribute('aria-expanded',String(open));
+ button.textContent=open?'Thu gọn ví dụ':'Ví dụ';
+ if(open===wasOpen||!document.body.classList.contains('mobile-card-mode'))return;
+ const scroll={block:'start',behavior:'instant'};
+ if(!open){
+  $('flashcard').scrollIntoView(scroll);
+  return;
+ }
+ button.scrollIntoView(scroll);
+ const first=$('exCn').textContent.trim()?$('exCn'):panel.querySelector('.dictionary-cn');
+ const footer=document.querySelector('.mobile-card-actions:not([hidden])');
+ if(first&&first.getBoundingClientRect().bottom>(footer?.getBoundingClientRect().top??innerHeight)){
+  (first.closest('.practice-example')||first).scrollIntoView(scroll);
+ }
+}
+$('exampleBtn').onclick=()=>setFlashcardExamples(!$('example').classList.contains('show'));
 $('reset').title='Trở về bộ thẻ ban đầu; giữ tiến độ học và lịch SRS';
 $('reset').onclick=()=>{$('masteryFilter').value='all';document.querySelector('[data-filter="all"]').click();};
 function jumpToCard(){const n=Number($('jumpInput').value);if(!Number.isInteger(n)||n<1||n>currentWords.length){$('jumpStatus').textContent=`Nhập số nguyên từ 1 đến ${currentWords.length}.`;return;}index=n-1;updateCard();$('jumpStatus').textContent=`Đã nhảy đến thẻ số ${n}.`;$('jumpInput').value='';}

@@ -20,7 +20,16 @@ const pushSettings=document.querySelector('.update-push-settings');if(pushSettin
 if(statsDetails){text(statsDetails.querySelector('summary'),'Kho dữ liệu học tập');$('aboutPanel').append(statsDetails);}
 function disclosure(node,label,id){if(!node)return null;const box=el('details',undefined,'clean-disclosure');if(id)box.id=id;box.append(el('summary',label));node.before(box);box.append(node);return box;}
 const passiveDisclosure=disclosure($('passiveControls'),'Học rảnh tay · tự lật và phát âm','passiveDisclosure');if(passiveDisclosure){const note=$('passiveControls').lastElementChild;if(note?.matches('p.hint'))$('passiveSettings').append(note);passiveDisclosure.addEventListener('toggle',()=>{if(!passiveDisclosure.open&&window.HSKPassive?.state.running)window.HSKPassive.pause('Đã tạm dừng học rảnh tay.');});}
-const cardOptions=el('details',undefined,'clean-disclosure');cardOptions.id='cardOptions';cardOptions.append(el('summary','Tùy chọn thẻ'),$('shuffle'),$('reset'));$('learnPanel').querySelector('.buttons').after(cardOptions);text($('prev'),'Trước');text($('next'),'Tiếp');text($('exampleBtn'),'Ví dụ');text($('shuffle'),'Thẻ ngẫu nhiên');text($('reset'),'Về bộ thẻ ban đầu');
+const cardOptions=el('details',undefined,'clean-disclosure');cardOptions.id='cardOptions';cardOptions.append(el('summary','Tùy chọn thẻ'),$('shuffle'),$('reset'));$('learnPanel').querySelector('.buttons').after(cardOptions);text($('prev'),'Trước');text($('next'),'Tiếp');text($('shuffle'),'Thẻ ngẫu nhiên');text($('reset'),'Về bộ thẻ ban đầu');
+const flashExamples=$('example'),exampleHome=document.createComment('flashcard examples');
+flashExamples.before(exampleHome);
+function placeExamples(){
+ if(media.matches){
+  if(flashExamples.nextElementSibling!==cardOptions)cardOptions.before(flashExamples);
+ }else if(exampleHome.nextSibling!==flashExamples)exampleHome.after(flashExamples);
+}
+placeExamples();
+media.addEventListener('change',placeExamples);
 const extraTools=el('details',undefined,'clean-disclosure');extraTools.id='cardExtraTools';extraTools.append(el('summary','Tìm thẻ & từ liên quan'));for(const card of [...document.querySelectorAll('.flash-tools>.tool-card')])if(['Di chuyển nhanh','Từ liên quan'].includes(card.querySelector('h3')?.textContent))extraTools.append(card);document.querySelector('.flash-tools').append(extraTools);
 const coach=disclosure(document.querySelector('.ai-coach-panel'),'AI phân tích lỗi','coachDisclosure');if(coach)$('studioPractice').append(coach);
 text(document.querySelector('#studioHome .feature-copy h3'),'Bài học HSK 1–6');text(document.querySelector('#studioHome .feature-copy p'),'Từ vựng, ngữ pháp và bài tập theo bài.');text(document.querySelector('#studioHome .dashboard-primary>.section-row h3'),'Luyện nhanh');
