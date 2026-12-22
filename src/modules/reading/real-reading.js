@@ -29,7 +29,7 @@
  function loadHistory(){history=read(historyKey,{version:1,entries:[]});cached=read(cacheKey,[]);openedOwner=owner();}
  function scope(){return {hsk:Number(level.value),genre:genre.value,lessonId:lesson?.id||null,topics:topic.value?[topic.value]:C.TOPICS};}
  function studyGoal(){const id=owner();let value=window.HSKPlanner?.plan?.target;try{if(value==null)value=JSON.parse(localStorage.getItem('hsk-studio-target-v1:'+id)||'null');}catch{}const n=Number(value);return n>=1&&n<=6?n:3;}
- function caption(){const s=C.stats(history,scope());$('rrStats').textContent='Đã mở '+s.opened+' bài · Hoàn thành '+s.completed+' bài'+(lesson?' trong bài học này':'');$('rrLevel').textContent='HSK '+level.value;$('rrContext').textContent=lesson?'Bài đọc bổ trợ cho bài học '+(lesson.number||lesson.id)+'.':'Chọn loại bài bạn muốn đọc.';}
+ function caption(){const s=C.stats(history,scope());if(lesson)panel.dataset.fromLesson='1';else delete panel.dataset.fromLesson;$('rrStats').textContent='Đã mở '+s.opened+' bài · Hoàn thành '+s.completed+' bài'+(lesson?' trong bài học này':'');$('rrLevel').textContent='HSK '+level.value;$('rrContext').textContent=lesson?'Bài đọc bổ trợ cho bài học '+(lesson.number||lesson.id)+'.':'Chọn loại bài bạn muốn đọc.';}
  function setState(text){status.textContent=text;}
  function controlButton(text,fn,cls='rr-secondary'){const b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls;b.onclick=fn;return b;}
  function make(tag,text,cls){const el=document.createElement(tag);if(cls)el.className=cls;if(text!=null)el.textContent=text;return el;}
@@ -148,5 +148,5 @@
  document.querySelectorAll('[data-studio-go]').forEach(b=>b.addEventListener('click',()=>{if(!b.closest('#realReadingPanel'))cancel();}));
  window.HSKAIConfig?.loadTranslationConfig?.().then(c=>{if(c)config=c;});
  loadHistory();level.value=String(studyGoal());caption();sourceList();
- window.HSKRealReading={lastLesson:null,enter,leaveLesson(){cancel();lesson=null;},openFromLesson(context){cancel();lesson=context||this.lastLesson;level.value=String(lesson?.hsk||studyGoal());window.HSKStudio?.navigate('real-reading')},get story(){return story},get history(){return history},cancel};
+ window.HSKRealReading={lastLesson:null,enter,leaveLesson(){cancel();lesson=null;delete panel.dataset.fromLesson;},openFromLesson(context){cancel();lesson=context||this.lastLesson;if(lesson)panel.dataset.fromLesson='1';else delete panel.dataset.fromLesson;level.value=String(lesson?.hsk||studyGoal());window.HSKStudio?.navigate('real-reading')},get story(){return story},get history(){return history},cancel};
 })();

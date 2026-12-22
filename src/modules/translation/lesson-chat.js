@@ -19,7 +19,7 @@ function syncLauncher(){
  const music=lesson?.id.startsWith('music-');
  const iconOnly=Boolean(dictionary||reading||music);
  launcher.toggleAttribute('data-chat-icon-only',iconOnly);
- const caption=!iconOnly&&document.body.classList.contains('mobile-ux')?'✨ Hỏi AI bài này':'💬';
+ const caption=!iconOnly&&document.body.classList.contains('mobile-ux')?'✨ Hỏi AI':'💬';
  if(launcher.textContent!==caption)launcher.textContent=caption;
  const label=dictionary?'Hỏi AI về từ '+lesson.title:reading?'Hỏi AI về bài đọc':music?'Hỏi AI về lời bài hát':originalChatLabel;
  launcher.setAttribute('aria-label',label);
@@ -30,13 +30,15 @@ function syncLauncher(){
  input.placeholder=dictionary?'Bạn muốn hỏi gì về từ này?':'Bạn thắc mắc gì trong bài này?';
 }
 function dictionaryIsVisible(){return searchPanel&&!searchPanel.hidden&&document.body.dataset.searchTool!=='handwriting';}
+function normalizeNewlines(s){return typeof s==='string'?s.replace(/\\\\|\\r\\n|\\n|\\r|\\t/g,m=>m==='\\\\'?'\\\\':m==='\\t'?' ':m==='\\r'?'':'\n').replace(/\r\n?/g,'\n'):'';}
+function setSubtitle(text){const value=String(text||'').trim();title.textContent=value&&value!==heading.textContent.trim()?value:'';title.hidden=!title.textContent;}
 function syncDictionaryContext(){
  const next=dictionaryIsVisible()?dictionaryContext:null;
  if(!next&&lesson?.scope!=='dictionary')return;
  if(next?.id===lesson?.id){lesson=next;return;}
  lesson=next;
  reset();close();hideSelectionPrompt();
- title.textContent=next?next.words.map(w=>[w.han,w.pin].filter(Boolean).join(' · ')).join(''):'Hỏi đáp bài học';
+ setSubtitle(next?next.words.map(w=>[w.han,w.pin].filter(Boolean).join(' · ')).join(''):'');
 }
 window.addEventListener('hsk-dictionary-chat-context',event=>{dictionaryContext=event.detail||null;syncDictionaryContext();});
 if(searchPanel){
@@ -52,10 +54,10 @@ window.visualViewport?.addEventListener('resize',fitViewport);
 window.visualViewport?.addEventListener('scroll',fitViewport);
 window.addEventListener('resize',fitViewport);
 function reset(){panel.removeAttribute('aria-busy');++serial;pending?.abort();pending=null;history=[];messages.replaceChildren();input.value='';input.disabled=false;send.disabled=false;status.textContent=lesson?.scope==='dictionary'?'Hỏi thêm về nghĩa, sắc thái hoặc cách dùng của từ đang tra.':'Hỏi về từ vựng, ngữ pháp, bài đọc hoặc hội thoại của bài này.';}
-function message(role,text){const row=document.createElement('div');row.className='lesson-chat-message '+role;const label=document.createElement('strong'),body=document.createElement('p');label.textContent=role==='user'?'Bạn':'AI';body.textContent=text;row.append(label,body);messages.append(row);messages.scrollTop=messages.scrollHeight;}
+function message(role,text){const row=document.createElement('div');row.className='lesson-chat-message '+role;const label=document.createElement('strong'),body=document.createElement('p');label.textContent=role==='user'?'Bạn':'AI';body.textContent=role==='user'?String(text??''):normalizeNewlines(text);row.append(label,body);messages.append(row);messages.scrollTop=messages.scrollHeight;}
 function hideSelectionPrompt(){selectionPrompt.hidden=true;selectedText='';}
 function positionSelectionPrompt(rect){const width=Math.min(310,window.innerWidth-24),left=Math.max(12,Math.min(window.innerWidth-width-12,rect.left+(rect.width-width)/2));selectionPrompt.style.left=left+'px';selectionPrompt.style.top='0px';selectionPrompt.hidden=false;const height=selectionPrompt.getBoundingClientRect().height,top=rect.bottom+height+12<window.innerHeight?rect.bottom+8:Math.max(12,rect.top-height-8);selectionPrompt.style.top=top+'px';}
-function inspectSelection(){clearTimeout(selectionTimer);selectionTimer=setTimeout(()=>{const selection=window.getSelection(),text=selection?.toString().replace(/\s+/g,' ').trim(),node=selection?.anchorNode,section=node?.parentElement?.closest('#lessonsContent .lesson-section');if(!text||text.length<2||!section||!lesson){if(!selectionPrompt.contains(document.activeElement))hideSelectionPrompt();return;}selectedText=text.slice(0,280);positionSelectionPrompt(selection.getRangeAt(0).getBoundingClientRect());},180);}
+function inspectSelection(){clearTimeout(selectionTimer);selectionTimer=setTimeout(()=>{if(document.querySelector('dialog.guided-presentation[open]')){hideSelectionPrompt();return;}const selection=window.getSelection(),text=selection?.toString().replace(/\s+/g,' ').trim(),node=selection?.anchorNode,section=node?.parentElement?.closest('#lessonsContent .lesson-section');if(!text||text.length<2||!section||!lesson){if(!selectionPrompt.contains(document.activeElement))hideSelectionPrompt();return;}selectedText=text.slice(0,280);positionSelectionPrompt(selection.getRangeAt(0).getBoundingClientRect());},180);}
 function ask(question){if(!question||!lesson||pending)return;open();input.value='';sendQuestion(question);}
 async function sendQuestion(question){
  if(!question||!lesson||pending)return;
@@ -77,9 +79,9 @@ async function sendQuestion(question){
  }catch(error){if(current===serial)status.textContent=error.name==='AbortError'?'Hỏi đáp quá lâu. Hãy thử lại.':error instanceof TypeError?'Không kết nối được dịch vụ AI. Kiểm tra mạng rồi thử lại.':error.message;}
  finally{stopLoading?.();clearTimeout(timer);if(current===serial){pending=null;send.disabled=false;input.disabled=false;}}
 }
-window.addEventListener('hsk-lesson-context',event=>{const next=event.detail;if(!next&&dictionaryIsVisible()&&dictionaryContext){syncDictionaryContext();return;}const changed=next?.id!==lesson?.id;lesson=next;if(changed){reset();close();hideSelectionPrompt();}syncLauncher();title.textContent=lesson?'Bài '+lesson.number+' · '+lesson.vi:'Hỏi đáp bài học';if(!lesson)close();});
-window.addEventListener('hsk-music-ask',event=>{const value=event.detail;if(!value?.lesson?.id?.startsWith('music-')||!value.question)return;if(lesson?.id!==value.lesson.id){reset();hideSelectionPrompt();}lesson=value.lesson;title.textContent='Tra cứu lời · '+lesson.title;ask(value.question);});
-window.addEventListener('hsk-reading-ask',event=>{const value=event.detail;if(!value?.lesson?.id?.startsWith('reading-')||!value.question)return;if(lesson?.id!==value.lesson.id){reset();hideSelectionPrompt();}lesson=value.lesson;title.textContent='Tra cứu bài đọc · '+lesson.title;ask(value.question);});
+window.addEventListener('hsk-lesson-context',event=>{const next=event.detail;if(!next&&dictionaryIsVisible()&&dictionaryContext){syncDictionaryContext();return;}const changed=next?.id!==lesson?.id;lesson=next;if(changed){reset();close();hideSelectionPrompt();}syncLauncher();setSubtitle(lesson?'Bài '+lesson.number+' · '+lesson.vi:'');if(!lesson)close();});
+window.addEventListener('hsk-music-ask',event=>{const value=event.detail;if(!value?.lesson?.id?.startsWith('music-')||!value.question)return;if(lesson?.id!==value.lesson.id){reset();hideSelectionPrompt();}lesson=value.lesson;setSubtitle('Tra cứu lời · '+lesson.title);ask(value.question);});
+window.addEventListener('hsk-reading-ask',event=>{const value=event.detail;if(!value?.lesson?.id?.startsWith('reading-')||!value.question)return;if(lesson?.id!==value.lesson.id){reset();hideSelectionPrompt();}lesson=value.lesson;setSubtitle('Tra cứu bài đọc · '+lesson.title);ask(value.question);});
 window.addEventListener('hsk-reading-context-end',()=>{if(lesson?.id?.startsWith('reading-')){reset();close();hideSelectionPrompt();lesson=null;syncLauncher();}});
 window.addEventListener('hsk-music-context-end',()=>{if(lesson?.id?.startsWith('music-')){reset();close();hideSelectionPrompt();lesson=null;syncLauncher();}});
 window.addEventListener('hsk-account-ready',()=>{musicAnswers.clear();reset();close();});

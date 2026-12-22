@@ -90,26 +90,61 @@ body.studio-enabled .lesson-mini-stage>strong{display:block;font-size:14px}
 body.studio-enabled .lesson-mini-question{font-size:17px;line-height:1.7;margin:12px 0}
 body.studio-enabled .lesson-mini-passage{padding:14px;background:var(--accent-light);font-size:20px;line-height:1.8;border-radius:var(--radius-btn);white-space:pre-wrap;overflow-wrap:anywhere}
 body.studio-enabled .lesson-mini button{min-height:44px;padding:10px 14px;white-space:normal;border-radius:var(--radius-11px);margin:4px 0}
+body.studio-enabled .lesson-mini-audio-actions{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:12px 0 16px}
+body.studio-enabled .lesson-mini-audio-actions>button{flex:1 1 160px;margin:0;min-height:48px;justify-content:center;text-align:center}
+html body.studio-enabled .lesson-mini .mini-audio-play:not(:disabled):not(:active):not(:focus-visible){background:var(--button-active-bg)!important;color:var(--button-active-text)!important;border-color:var(--button-active-bg)!important}
+html body.studio-enabled .lesson-mini .mini-audio-play:not(:disabled):not(:active):not(:focus-visible) svg{color:var(--button-active-text)!important;stroke:currentColor!important}
+html body.studio-enabled .lesson-mini .mini-audio-help:not(:disabled):not(:active):not(:focus-visible){background:var(--paper)!important;color:var(--ink-strong)!important;border:1px solid var(--line-dark)!important}
 body.studio-enabled .lesson-mini-options{display:grid;gap:10px;margin:16px 0}
 body.studio-enabled .lesson-mini-options button{text-align:left;margin:0}
+html body.studio-enabled .lesson-mini-options button.correct:disabled{background:color-mix(in srgb,var(--green) 12%,var(--surface))!important;color:var(--legacy-hex-145b37)!important;border-color:color-mix(in srgb,var(--green) 45%,var(--line))!important;opacity:1}
+html body.studio-enabled .lesson-mini-options button.wrong:disabled{background:color-mix(in srgb,var(--red) 10%,var(--surface))!important;color:var(--legacy-hex-9a3038)!important;border-color:color-mix(in srgb,var(--red) 45%,var(--line))!important;opacity:1}
+html[data-theme=dark] body.studio-enabled .lesson-mini-options button.correct:disabled{background:var(--legacy-hex-203c32)!important;color:var(--legacy-hex-a2ecc3)!important;border-color:var(--legacy-hex-446d59)!important;opacity:1}
+html[data-theme=dark] body.studio-enabled .lesson-mini-options button.wrong:disabled{background:var(--legacy-hex-442a33)!important;color:var(--legacy-hex-ffc0c7)!important;border-color:var(--legacy-hex-795160)!important;opacity:1}
 body.studio-enabled .lesson-mini-built,body.studio-enabled .lesson-mini-tokens{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
-body.studio-enabled .lesson-mini-built{min-height:62px;padding:12px;border:1px dashed var(--line-dark);border-radius:var(--radius-btn)}
-body.studio-enabled .mini-token{font-size:19px}
-body.studio-enabled .lesson-mini textarea{display:block;width:100%;min-height:160px;padding:12px;font-size:18px;line-height:1.8;resize:vertical}
+body.studio-enabled .lesson-mini-built{min-height:62px;padding:12px;align-items:center;border:1px dashed var(--line-dark);border-radius:var(--radius-btn);background:var(--paper)}
+body.studio-enabled .lesson-mini-built:empty::before{content:"Chạm các mảnh từ bên dưới để ghép câu";color:var(--sub);font-size:14px;line-height:1.5}
+body.studio-enabled .mini-token{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-width:48px;padding:8px 12px;margin:0;font-size:19px;font-feature-settings:"palt" 1}
+html body.studio-enabled .lesson-mini-built .mini-token:not(:disabled):not(:active):not(:focus-visible){background:var(--accent-light)!important;color:var(--accent-dark)!important;border-color:color-mix(in srgb,var(--accent) 32%,var(--line))!important}
+html body.studio-enabled .lesson-mini .mini-check.is-answered,html body.studio-enabled .lesson-mini .mini-check[hidden]{display:none!important}
+body.studio-enabled .lesson-mini-stage form{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:14px 0}
+body.studio-enabled .lesson-mini-stage form input{flex:1 1 180px;min-width:0;min-height:44px;padding:10px 12px;border:1px solid var(--line-dark);border-radius:var(--radius-btn);background:var(--paper);color:var(--ink-strong);font-size:16px}
+body.studio-enabled .lesson-mini-stage form .mini-check{flex:0 0 auto;min-height:44px;margin:0}
+body.studio-enabled .lesson-mini textarea{display:block;width:100%;min-height:160px;padding:12px;border:1px solid var(--line-dark);border-radius:var(--radius-btn);background:var(--paper);color:var(--ink-strong);font-size:18px;line-height:1.8;resize:vertical}
 body.studio-enabled .lesson-mini-rubric{display:grid;gap:12px;margin:16px 0}
 body.studio-enabled .lesson-mini-rubric label{display:flex;align-items:flex-start;gap:10px;line-height:1.65}
 body.studio-enabled .lesson-mini-rubric input[type=checkbox]{width:20px;height:20px;min-height:20px;flex:none;margin:3px 0}
-body.studio-enabled .lesson-mini-feedback{margin-top:18px;overflow-wrap:anywhere}
+body.studio-enabled .lesson-mini-feedback{margin-top:16px;overflow-wrap:anywhere}
 body.studio-enabled .lesson-mini-feedback:empty{display:none}
+body.studio-enabled .lesson-mini-feedback p,body.studio-enabled .lesson-mini-feedback details p{white-space:pre-line;line-height:1.65}
+body.studio-enabled .mini-verdict{display:block;padding:10px 14px;margin:0 0 10px;border:1px solid var(--line);border-radius:var(--radius-btn);font-size:15px;line-height:1.45}
+body.studio-enabled .mini-verdict.is-correct{background:color-mix(in srgb,var(--green) 12%,var(--surface));color:var(--legacy-hex-145b37);border-color:color-mix(in srgb,var(--green) 42%,var(--line))}
+body.studio-enabled .mini-verdict.is-wrong{background:color-mix(in srgb,var(--red) 10%,var(--surface));color:var(--legacy-hex-9a3038);border-color:color-mix(in srgb,var(--red) 42%,var(--line))}
+html[data-theme=dark] body.studio-enabled .mini-verdict.is-correct{background:var(--legacy-hex-203c32);color:var(--legacy-hex-a2ecc3);border-color:var(--legacy-hex-446d59)}
+html[data-theme=dark] body.studio-enabled .mini-verdict.is-wrong{background:var(--legacy-hex-442a33);color:var(--legacy-hex-ffc0c7);border-color:var(--legacy-hex-795160)}
+body.studio-enabled .lesson-mini-feedback .coach-inline{margin:12px 0 0}
+body.studio-enabled .lesson-mini-feedback .coach-result:not(:empty){background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-btn);padding:12px 14px;margin-top:10px;color:var(--ink)}
+body.studio-enabled .lesson-mini-feedback .coach-result>strong{display:block;margin-bottom:6px;color:var(--ink-strong)}
 body.studio-enabled .lesson-mini-feedback details{border:1px solid var(--line);border-radius:var(--radius-btn);padding:12px;margin:14px 0}
+body.studio-enabled .lesson-mini-next-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+body.studio-enabled .lesson-mini-next-row[hidden]{display:none!important}
+body.studio-enabled .lesson-mini-next-row>.mini-wrong-ai-host{flex:1 1 auto;margin-top:0;min-width:0}
+body.studio-enabled .lesson-mini-next-row>.mini-wrong-ai-host:has(.wrong-ai-chat:not([hidden])){flex:1 1 100%;order:2}
+body.studio-enabled .lesson-mini-next-row>.mini-next-btn,body.studio-enabled .lesson-mini-stage>.mini-next-btn{margin:0;min-height:44px;flex:0 0 auto}
+html body.studio-enabled .lesson-mini :is(.mini-next-btn,.mini-restart-btn:not(.is-started)):not(:disabled):not(:active):not(:focus-visible){background:var(--button-active-bg)!important;color:var(--button-active-text)!important;border-color:var(--button-active-bg)!important}
+body.studio-enabled .lesson-mini-footer{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+body.studio-enabled .lesson-mini-footer .mini-restart-btn{margin:0;min-height:44px}
+html body.studio-enabled .lesson-mini-footer .mini-restart-btn.is-started:not(:disabled):not(:active):not(:focus-visible){background:var(--paper)!important;color:var(--sub)!important;border:1px solid var(--line)!important;font-size:13px}
 html[data-theme=dark] body.studio-enabled .lesson-mini{background:var(--palette-dark-surface);border-color:var(--palette-dark-line)}
 html[data-theme=dark] body.studio-enabled .lesson-mini-passage{background:var(--legacy-hex-2a293e)}
+html[data-theme=dark] body.studio-enabled .lesson-mini-built,html[data-theme=dark] body.studio-enabled .lesson-mini-feedback .coach-result:not(:empty){background:var(--surface);border-color:var(--palette-dark-line)}
 @media(max-width:720px){body.studio-enabled .lesson-mini{padding:16px}body.studio-enabled .lesson-mini-stage input[type=text]{font-size:18px}body.studio-enabled .lesson-mini-passage{padding:12px}}
+@media(max-width:520px){body.studio-enabled .lesson-mini-audio-actions{display:grid;grid-template-columns:1fr;gap:8px}body.studio-enabled .lesson-mini-stage form .mini-check{flex:1 1 100%}body.studio-enabled .lesson-mini-next-row>.mini-next-btn,body.studio-enabled .lesson-mini-next-row>.mini-wrong-ai-host .wrong-ai-explain-btn,body.studio-enabled .lesson-mini-footer .mini-restart-btn{width:100%}}
 body.studio-enabled .lesson-course-progress{padding:18px;background:var(--accent-light);border:1px solid var(--line);border-radius:var(--radius-14px);margin:20px 0}
 body.studio-enabled .lesson-course-progress progress{display:block;width:100%;height:10px}
 html[data-theme=dark] body.studio-enabled .lesson-course-progress{background:var(--legacy-hex-2a293e)}
 
-.ai-coach-panel{margin-top:24px}.coach-inline{margin:16px 0}.coach-inline>button,.ai-coach-panel>button{min-height:44px;margin:4px 8px 4px 0;padding:10px 14px;background:var(--accent-light);color:var(--accent-dark);border:0;border-radius:var(--radius-btn)}.coach-toggle{display:flex;align-items:flex-start;gap:10px;margin:16px 0}.coach-toggle input{flex:none;margin-top:5px;width:18px;height:18px;accent-color:var(--accent)}.coach-stats{display:flex;flex-wrap:wrap;gap:8px}.coach-stats p{background:var(--accent-light);color:var(--accent-dark);padding:8px 12px;border-radius:var(--radius-10px);font-size:12px}.coach-result,.coach-history{overflow-wrap:anywhere;line-height:1.7}.coach-finding,.coach-correction{padding:14px;margin:12px 0;border:1px solid var(--line);border-radius:var(--radius-btn)}.coach-finding p,.coach-correction p{margin:8px 0}.coach-finding small,.coach-history small{color:var(--sub)}html[data-theme=dark] .ai-coach-panel{background:var(--surface);color:var(--ink)}html[data-theme=dark] .coach-finding,html[data-theme=dark] .coach-correction{border-color:var(--line)}
+.ai-coach-panel{margin-top:24px}.coach-inline{margin:16px 0}.coach-inline>button,.ai-coach-panel>button{min-height:44px;margin:4px 8px 4px 0;padding:10px 14px;background:var(--accent-light);color:var(--accent-dark);border:0;border-radius:var(--radius-btn)}.coach-toggle{display:flex;align-items:flex-start;gap:10px;margin:16px 0}.coach-toggle input{flex:none;margin-top:5px;width:18px;height:18px;accent-color:var(--accent)}.coach-stats{display:flex;flex-wrap:wrap;gap:8px}.coach-stats p{background:var(--accent-light);color:var(--accent-dark);padding:8px 12px;border-radius:var(--radius-10px);font-size:12px}.coach-result,.coach-history{overflow-wrap:anywhere;line-height:1.7;white-space:pre-line}.coach-result p,.coach-finding p,.coach-correction p{white-space:pre-line}.coach-finding,.coach-correction{padding:14px;margin:12px 0;border:1px solid var(--line);border-radius:var(--radius-btn)}.coach-finding p,.coach-correction p{margin:8px 0}.coach-finding small,.coach-history small{color:var(--sub)}html[data-theme=dark] .ai-coach-panel{background:var(--surface);color:var(--ink)}html[data-theme=dark] .coach-finding,html[data-theme=dark] .coach-correction{border-color:var(--line)}
 
 .coach-history>small{display:block;margin:14px 0 8px}
 .coach-profile{margin:20px 0}.coach-profile h4{font-size:17px;margin:0 0 10px}.coach-profile-card{padding:16px;border:1px solid var(--line);border-radius:var(--radius-14px);margin:12px 0;background:var(--surface);overflow-wrap:anywhere}.coach-profile-card p{white-space:pre-line}.coach-profile-card small{display:block;color:var(--sub)}.coach-profile-card summary{cursor:pointer;min-height:44px;padding:10px 0}.coach-profile-card button{min-height:44px;padding:9px 12px;margin:8px 8px 0 0;white-space:normal}.coach-profile-card .coach-result{margin-top:12px}

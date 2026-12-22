@@ -1,6 +1,8 @@
 {
-  "request": "PR #542: Cải tiến animation nút bấm và chuyển cảnh chuẩn iOS toàn bộ trang (PC và mobile), tinh chỉnh giao diện PC theo phong cách iOS Liquid Glass, giữ nguyên geometry/layout PC và giao diện tĩnh mobile 390px; đồng thời ghi nhận đúng thao tác Đã thuộc từ thanh thẻ mobile vào nhật ký kế hoạch học.",
-  "excludedRoutes": [],
+  "request": "PR #545: Sửa giao diện chi tiết bài học và các mục con trên PC và điện thoại, gồm Ôn nhanh, Học theo cách của tôi, Học tự động, Luyện nói, Hỏi AI và Đọc, ở chế độ sáng và tối.",
+  "excludedRoutes": [
+    "lessons"
+  ],
   "dataStableRoutes": [
     "home",
     "learn",
@@ -51,6 +53,5 @@
   },
   "sharedContentOverrides": {
     "SMALL.studio-filter-count": "textContent"
-  },
-  "desktopOnly": true
+  }
 }

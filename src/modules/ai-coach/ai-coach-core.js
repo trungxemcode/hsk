@@ -8,6 +8,7 @@ function stats(samples){return skills.map(skill=>{const rows=samples.filter(s=>s
 const VISUAL_SUMMARY_KEY='hsk-question-visual-summary-v1'; function readVisualSummary(id){if(!id||typeof localStorage==='undefined')return '';try{const store=JSON.parse(localStorage.getItem(VISUAL_SUMMARY_KEY)||'{}');return typeof store[id]==='string'?store[id].slice(0,900):'';}catch{return '';}} function saveVisualSummary(id,text){if(!id||!text||typeof localStorage==='undefined')return false;try{const store=JSON.parse(localStorage.getItem(VISUAL_SUMMARY_KEY)||'{}');store[String(id)]=String(text).slice(0,900);localStorage.setItem(VISUAL_SUMMARY_KEY,JSON.stringify(store));return true;}catch{return false;}}
 function normalizedQuote(value){return String(value??'').normalize('NFKC').replace(/[\s"“”'‘’「」『』]/gu,'').replace(/[，]/g,',').replace(/[。]/g,'.').replace(/[！]/g,'!').replace(/[？]/g,'?').replace(/[；]/g,';').replace(/[：]/g,':').replace(/[（）]/gu,m=>m==='（'?'(' : ')');}
 function verifyAndExtractOriginalQuote(userSubmission,aiQuotedSnippet){const source=String(userSubmission??''),quote=String(aiQuotedSnippet??'').trim();if(!source||!quote)return null;if(source.includes(quote))return quote;const normalizedSource=normalizedQuote(source),normalizedQuoteText=normalizedQuote(quote);if(normalizedQuoteText.length<2)return null;const index=normalizedSource.indexOf(normalizedQuoteText);if(index<0)return null;let rawIndex=0,start=-1,end=-1;for(let i=0;i<source.length;i++){if(/[\s"“”'‘’「」]/u.test(source[i]))continue;if(rawIndex===index)start=i;if(rawIndex===index+normalizedQuoteText.length-1){end=i;break;}rawIndex++;}return start>=0&&end>=start?source.slice(start,end+1):null;}
+function normalizeNewlines(s){return typeof s==='string'?s.replace(/\\\\|\\r\\n|\\n|\\r|\\t/g,m=>m==='\\\\'?'\\\\':m==='\\t'?' ':m==='\\r'?'':'\n').replace(/\r\n?/g,'\n'):'';}
 function parse(text,samples){
  if(typeof text!=='string'||!text.trim()||text.length>5000)throw Error('AI chưa trả nhận xét đầy đủ. Hãy thử lại.');
  const cleaned=text.trim().replace(/^```(?:json)?\s*/,'').replace(/\s*```$/,'');let r;
@@ -15,14 +16,14 @@ function parse(text,samples){
  for(const candidate of candidates){try{r=JSON.parse(candidate);break;}catch{}}
  if(typeof r==='string')return parse(r,samples);
  if(r&&typeof r.answer==='string'&&!r.summary)return parse(r.answer,samples);
- if(r===undefined){if(/^[{\[]/.test(cleaned)||/"summary"\s*:/.test(cleaned))throw Error('AI chưa trả nhận xét đúng định dạng. Hãy thử lại.');return {summary:cleaned,score:null,weaknesses:[],corrections:[],format:'text'};}
+ if(r===undefined){if(/^[{\[]/.test(cleaned)||/"summary"\s*:/.test(cleaned))throw Error('AI chưa trả nhận xét đúng định dạng. Hãy thử lại.');return {summary:normalizeNewlines(cleaned),score:null,weaknesses:[],corrections:[],format:'text'};}
  if(r&&typeof r==='object'&&!Array.isArray(r))r={score:null,weaknesses:[],corrections:[],...r};
 const str=(v,n)=>typeof v==='string'&&v.trim()&&v.length<=n,ids=new Map(samples.map(s=>[s.id,s]));
 if(!r||!str(r.summary,900)||!Array.isArray(r.weaknesses)||r.weaknesses.length>3||!Array.isArray(r.corrections)||r.corrections.length>3||!(r.score===null||Number.isFinite(r.score)&&r.score>=0&&r.score<=10))throw Error('Nhận xét AI chưa hợp lệ. Hãy thử lại.');
 for(const w of r.weaknesses)if(!skills.includes(w.skill)||!ids.has(w.id)||!str(w.evidence,400)||!str(w.advice,500))throw Error('AI chưa dẫn chứng được điểm cần cải thiện. Hãy thử lại.');
 for(const c of r.corrections){if(!ids.has(c.id)||!str(c.original,500)||!verifyAndExtractOriginalQuote(ids.get(c.id).answer,c.original)||!str(c.corrected,700)||!str(c.why,500))throw Error('AI chưa trích đúng câu trả lời để sửa. Hãy thử lại.');}
 if(!samples.some(s=>s.writing))r.score=null;
-return {summary:r.summary,score:r.score,weaknesses:r.weaknesses,corrections:r.corrections};}
+return {summary:normalizeNewlines(r.summary),score:r.score,weaknesses:r.weaknesses.map(w=>({...w,evidence:normalizeNewlines(w.evidence),advice:normalizeNewlines(w.advice)})),corrections:r.corrections.map(c=>({...c,why:normalizeNewlines(c.why)}))};}
 function contextualSample(q,value,correct,meta){const row=sample(q,value,correct,meta);row.type=q.type||q.format||'';row.imageOnly=q.imageOnly===true;row.visualContext=String(q.visualSummary||q.imageCaption||q.imageAlt||readVisualSummary(q.id)).slice(0,900)||null;row.sourceRef=q.sourceRef?{code:q.sourceRef.code,number:q.sourceRef.number}:undefined;if(q.images){row.expected=optionText(q,q.options[q.answer]);row.options=q.options.map(v=>optionText(q,v));}return row;}
 function buildWrongAnswerPrompt(spec={}){
  const rawHsk=Number(spec.hsk),hsk=Number.isFinite(rawHsk)&&rawHsk>=1&&rawHsk<=6?Math.round(rawHsk):3;
@@ -42,5 +43,5 @@ function buildWrongAnswerPrompt(spec={}){
  return {hsk,lesson,images,initialQuestion};
 }
 
-const api={skills,answer,sample:contextualSample,stats,parse,verifyAndExtractOriginalQuote,buildWrongAnswerPrompt,readVisualSummary,saveVisualSummary};root.HSKAICoachCore=api;if(typeof module!=='undefined')module.exports=api;
+const api={skills,answer,sample:contextualSample,stats,parse,normalizeNewlines,verifyAndExtractOriginalQuote,buildWrongAnswerPrompt,readVisualSummary,saveVisualSummary};root.HSKAICoachCore=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
