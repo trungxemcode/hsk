@@ -156,11 +156,13 @@
   .custom-chat-bubble.is-ai {
     background: var(--surface);
     border: 1px solid var(--line);
+    color: var(--ink);
     justify-self: start;
   }
   .custom-chat-bubble.is-user {
     background: var(--accent-light);
     border: 1px solid var(--accent);
+    color: var(--ink-strong, var(--ink));
     justify-self: end;
   }
   .custom-chip-list {
@@ -185,22 +187,24 @@
     padding: 8px 12px;
   }
   .custom-mode-switch {
-    display: inline-flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
     gap: 4px;
-    padding: 3px;
+    padding: 4px;
     border: 1px solid var(--line);
     border-radius: var(--radius-btn);
     background: var(--paper);
   }
   .custom-mode-btn {
-    min-height: 36px;
-    padding: 6px 12px;
+    min-height: 44px;
+    padding: 8px 12px;
     font-size: .84rem;
     font-weight: 600;
     border: none;
+    border-radius: var(--radius-8px);
     background: var(--palette-clear);
-    color: var(--muted, var(--ink-soft, var(--ink)));
+    color: var(--sub, var(--muted, var(--ink)));
   }
   .custom-mode-btn[aria-pressed="true"] {
     background: var(--button-active-bg, var(--accent));
@@ -230,7 +234,7 @@
   }
   .custom-slider-total,
   .custom-slider-value {
-    color: var(--accent);
+    color: var(--accent-dark, var(--accent));
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
@@ -270,7 +274,7 @@
   }
   .custom-weight-pct {
     text-align: right;
-    color: var(--accent);
+    color: var(--accent-dark, var(--accent));
     font-variant-numeric: tabular-nums;
   }
   .custom-slider-card input[type="range"] {
@@ -283,7 +287,7 @@
     display: flex;
     justify-content: space-between;
     font-size: .76rem;
-    color: var(--muted, var(--ink-soft, var(--ink)));
+    color: var(--sub, var(--muted, var(--ink)));
     margin-top: -4px;
     font-variant-numeric: tabular-nums;
   }
@@ -307,7 +311,7 @@
     border: 1px solid var(--palette-clear);
     border-radius: var(--radius-btn);
     background: var(--palette-clear);
-    color: var(--muted, var(--ink-soft, var(--ink)));
+    color: var(--sub, var(--muted, var(--ink)));
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -315,7 +319,7 @@
   .custom-slider-stop-btn.is-active {
     background: color-mix(in srgb, var(--accent) 12%, var(--surface));
     border-color: color-mix(in srgb, var(--accent) 35%, var(--palette-clear));
-    color: var(--accent);
+    color: var(--accent-dark, var(--accent));
     font-weight: 700;
   }
   .custom-live-summary {
@@ -435,6 +439,28 @@
     display: grid;
     gap: 12px;
   }
+  .custom-step-stage .lesson-language-line {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-btn);
+    background: var(--surface);
+    display: grid;
+    gap: 4px;
+  }
+  .custom-step-stage .lesson-language-line p {
+    margin: 0;
+    color: var(--ink-strong, var(--ink));
+    line-height: 1.5;
+  }
+  .custom-step-stage .lesson-language-line small.hint {
+    margin: 0;
+    color: var(--sub, var(--muted, var(--ink)));
+    line-height: 1.45;
+  }
+  .custom-step-stage .lesson-language-line .speaking-inline-actions {
+    margin-block: 4px 0;
+  }
   .overview-custom-sessions {
     display: flex;
     flex-wrap: wrap;
@@ -467,8 +493,8 @@
     font-weight: 700;
     padding: 4px 10px;
     border-radius: var(--radius-pill);
-    background: var(--accent);
-    color: var(--palette-white);
+    background: var(--button-active-bg, var(--accent));
+    color: var(--button-active-text);
   }
   .custom-ai-architect-form {
     display: grid;
@@ -486,6 +512,11 @@
     color: var(--ink);
     font-size: .92rem;
     min-width: 0;
+  }
+  .custom-chat-compose input::placeholder,
+  .custom-ai-architect-form input::placeholder,
+  .custom-ai-scenario-input::placeholder {
+    color: var(--sub, var(--muted, var(--ink)));
   }
   .custom-ai-coach-tip {
     padding: 10px 12px;
@@ -545,6 +576,35 @@
       border-color: var(--palette-clear);
     }
   }
+  @media (max-width: 720px) {
+    .custom-slider-stops.is-5,
+    .custom-slider-stops.is-4 {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 6px;
+      margin-top: 0;
+    }
+    .custom-slider-stop-btn {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 8px 12px;
+      font-size: .82rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: visible;
+      text-overflow: clip;
+    }
+    .custom-slider-stop-btn.is-active {
+      background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+      border-color: var(--accent);
+      color: var(--accent-dark, var(--accent));
+      font-weight: 700;
+    }
+  }
   @media (max-width: 600px) {
     .lesson-custom-banner,
     .overview-custom-lesson,
@@ -554,6 +614,12 @@
     .custom-chat-compose,
     .custom-ai-architect-form {
       grid-template-columns: 1fr;
+    }
+    .custom-mode-btn {
+      min-height: 44px;
+      padding: 8px 6px;
+      font-size: .8rem;
+      white-space: nowrap;
     }
     .lesson-custom-actions > button,
     .overview-custom-actions > button,
@@ -569,4 +635,11 @@
       grid-column: 1 / -1;
     }
   }
+}
+
+/* Hide redundant lesson floating AI button while Custom Lesson AI Tutor chat tab is active. */
+body.show-lessons.custom-ai-chat-open #lessonChatButton,
+body.show-lessons:has(#lessonCustomInterview[data-mode="ai"]) #lessonChatButton,
+body.show-lessons:has(#lessonCustomInterview .custom-chat-log) #lessonChatButton {
+  display: none !important;
 }

@@ -4344,9 +4344,19 @@ html body:not(#_rd)[data-studio-hub="music"] #musicPanel.music-player-expanded[d
 
 /* Keep lesson chat clear of navigation and fit the live keyboard viewport. */
 @media(max-width:700px), (pointer:coarse){
- html body.studio-enabled #lessonChatButton{bottom:calc(var(--mobile-dock-height,72px) + env(safe-area-inset-bottom,0px) + 16px)!important;}
+ html body.studio-enabled #lessonChatButton{bottom:calc(var(--mobile-dock-height,72px) + 12px)!important;}
  html body.studio-enabled #lessonChatPanel{position:fixed!important;top:calc(var(--chat-view-top,0px) + env(safe-area-inset-top,0px) + 8px)!important;bottom:auto!important;left:0!important;right:0!important;width:100%!important;height:calc(var(--chat-view-height,100dvh) - env(safe-area-inset-top,0px) - 16px)!important;max-height:none!important;z-index:100!important;}
  html body.studio-enabled .mobile-dock{box-shadow:none!important;}
+}
+@media(orientation:landscape) and (max-height:500px) and (pointer:coarse){
+ html body.studio-enabled.mobile-mini-rail #lessonChatButton{bottom:max(12px,var(--safe-b,env(safe-area-inset-bottom,0px)))!important;right:calc(var(--mobile-rail-width,64px) + 12px)!important;}
+ html body.studio-enabled.mobile-mini-rail.mobile-focus #lessonChatButton{right:max(14px,env(safe-area-inset-right,0px))!important;}
+ html body.studio-enabled.mobile-mini-rail #lessonChatPanel{left:var(--mobile-safe-left,0px)!important;right:var(--mobile-rail-width,64px)!important;width:auto!important;}
+ html body.studio-enabled.mobile-mini-rail.mobile-focus #lessonChatPanel{left:0!important;right:0!important;width:100%!important;}
+ html body.studio-enabled.mobile-mini-rail .toast{bottom:max(12px,var(--safe-b,env(safe-area-inset-bottom,0px)))!important;left:calc((100% + var(--mobile-safe-left,0px) - var(--mobile-rail-width,64px))/2)!important;width:max-content!important;max-width:calc(100vw - var(--mobile-rail-width,64px) - var(--mobile-safe-left,0px) - 24px)!important;}
+ html body.studio-enabled.mobile-mini-rail.show-lessons.lesson-focus .toast{bottom:max(64px,calc(var(--safe-b,env(safe-area-inset-bottom,0px)) + 64px))!important;}
+ html body.studio-enabled.mobile-mini-rail .notebook-toast{bottom:max(16px,calc(var(--safe-b,env(safe-area-inset-bottom,0px)) + 16px))!important;left:calc((100% + var(--mobile-safe-left,0px) - var(--mobile-rail-width,64px))/2)!important;width:max-content!important;max-width:calc(100vw - var(--mobile-rail-width,64px) - var(--mobile-safe-left,0px) - 24px)!important;}
+ html body.studio-enabled.mobile-mini-rail.mobile-focus :is(.toast,.notebook-toast){left:50%!important;max-width:calc(100vw - 24px)!important;}
 }
 
 /* Preserve readable daily vocabulary headings in the dark mobile home. */
@@ -4572,7 +4582,7 @@ html[data-theme="dark"] body.studio-enabled .compare-example{
 }
 
 /* Dark-mode grammar warning notes use a dark surface to keep muted text readable. */
-html[data-theme="dark"] .lesson-grammar-point .lesson-error-note{background:var(--surface)!important;border-color:var(--line)!important}
+html[data-theme="dark"] .lesson-grammar-point .lesson-error-note{background:var(--surface)!important;border-color:var(--line-dark)!important;border-left:3px solid var(--accent)!important;color:var(--ink)!important}
 
 /* Dark mode: dịu mắt cho các ô/nút nền trắng chữ tím khi bật chế độ tối */
 html[data-theme="dark"] body:not(#_rd).studio-enabled #placementEntry > button:not(:disabled){
@@ -5024,7 +5034,7 @@ html[data-theme="dark"] body:not(#_rd).studio-enabled .ratings button[data-ratin
   }
 
   /* 11. Unified Mobile Corner-Radius System (12px interactive controls & disclosures; 16px cards) */
-  html body:not(#_rd).studio-enabled.mobile-ux button:not(#headerInfo):not(#musicQueueLibrary):not(#aiQaSend):not(#menuBtn):not(#levelPill):not(#homeStreak):not(.ios-back-btn):not(.ios-proto-ico-btn):not(.ios-proto-sq):not(.ios-proto-row):not(.ios-proto-cta-main):not(.ios-proto-cta-sec):not(.ios-proto-draw-btn):not(.qa-chat-attach):not(.mobile-passive-toggle):not(.music-transport-play):not(.music-pill):not(.podcast-speed-btn):not(.podcast-shelf-nav):not([data-search-scope]):not([data-studio-go]):where(:not([data-ui-owned]):not(.ui-btn)),
+  html body:not(#_rd).studio-enabled.mobile-ux button:not(#headerInfo):not(#musicQueueLibrary):not(#aiQaSend):not(#menuBtn):not(#levelPill):not(#homeStreak):not(#lessonChatButton):not(.ios-back-btn):not(.ios-proto-ico-btn):not(.ios-proto-sq):not(.ios-proto-row):not(.ios-proto-cta-main):not(.ios-proto-cta-sec):not(.ios-proto-draw-btn):not(.qa-chat-attach):not(.mobile-passive-toggle):not(.music-transport-play):not(.music-pill):not(.podcast-speed-btn):not(.podcast-shelf-nav):not([data-search-scope]):not([data-studio-go]):where(:not([data-ui-owned]):not(.ui-btn)),
   html body:not(#_rd).studio-enabled.mobile-ux :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select:not(.qa-thinking),textarea){
     border-radius:var(--radius-btn) !important;
   }
@@ -8575,6 +8585,804 @@ html body:not(#_rd).studio-enabled details[open] > :not(summary){
     background:var(--ios-pc-color-79) !important;
     border-color:var(--ios-pc-color-80) !important;
     color:var(--ios-pc-color-32) !important;
+  }
+}
+
+/* ============================================================================
+   LESSON DETAIL UI CLEANUP (strictly body.show-lessons.lesson-focus)
+   Leaves the lessons catalog (!lesson-focus), all 24 top-level entry routes,
+   and shared shell (#studioHeader / .sidebar / #drawer / #mobileDock) untouched.
+   ========================================================================= */
+
+/* 1. Hide empty lesson status; style real notifications cleanly */
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsStatus:empty{
+  display:none;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsStatus:not(:empty){
+  margin:0 0 10px;
+  padding:8px 12px;
+  border-radius:var(--radius-btn);
+  background-color:var(--accent-light);
+  color:var(--accent-dark);
+  font-size:13px;
+  font-weight:600;
+  line-height:1.45;
+}
+
+/* 2. Lesson detail header card, back pill & clear study-mode hierarchy */
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-detail-header{
+  margin:0 0 14px;
+  padding:16px;
+  background-color:var(--ios-surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-card);
+  box-shadow:var(--ios-shadow-card);
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-detail-header .lesson-back:not(:active):not(:focus-visible){
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  width:auto;
+  min-height:40px;
+  margin:0 0 12px;
+  padding:8px 14px;
+  border:1px solid var(--line) !important;
+  border-radius:var(--radius-pill);
+  background-color:var(--paper) !important;
+  color:var(--button-text) !important;
+  font-size:14px;
+  font-weight:600;
+  box-shadow:none;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-detail-header .lesson-eyebrow{
+  display:table;
+  margin:0 0 8px;
+  padding:4px 10px;
+  border-radius:var(--radius-pill);
+  background-color:var(--accent-light);
+  color:var(--accent-dark);
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.02em;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-detail-header h3{
+  margin:0;
+  font-size:clamp(20px,2.6vw,28px);
+  font-weight:750;
+  line-height:1.3;
+  letter-spacing:-.02em;
+  color:var(--ink-strong);
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-detail-header .lesson-title-cn{
+  margin:4px 0 14px;
+  font-size:clamp(18px,2.4vw,24px);
+  font-weight:500;
+  line-height:1.4;
+  color:var(--sub);
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-study-modes{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:stretch;
+  justify-content:flex-start;
+  gap:10px;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-study-modes > button:first-child:not(:active):not(:focus-visible){
+  min-height:46px;
+  padding:10px 18px;
+  border:1px solid var(--button-active-bg) !important;
+  border-radius:var(--radius-14px);
+  background-color:var(--button-active-bg) !important;
+  color:var(--button-active-text) !important;
+  font-size:15px;
+  font-weight:650;
+  line-height:1.3;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-study-modes > button:not(:first-child):not(:active):not(:focus-visible){
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  min-height:46px;
+  padding:9px 14px;
+  border:1px solid var(--line) !important;
+  border-radius:var(--radius-14px);
+  background-color:var(--paper) !important;
+  color:var(--button-text) !important;
+  font-size:13.5px;
+  font-weight:600;
+  line-height:1.3;
+}
+
+/* 3. Compact progress card (preserve live-design color override on summary) */
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-mastery{
+  margin:0 0 14px;
+  padding:14px 16px;
+  background-color:var(--ios-surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-card);
+  box-shadow:var(--ios-shadow-card);
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-mastery progress{
+  height:6px;
+  margin:8px 0 0;
+  border-radius:var(--radius-pill);
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-evidence-chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:10px;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-evidence-chips span{
+  padding:4px 10px;
+  border:1px solid var(--line);
+  border-radius:var(--radius-pill);
+  background-color:var(--accent-light);
+  color:var(--accent-dark);
+  font-size:12px;
+  font-weight:550;
+  line-height:1.35;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .mobile-mastery-details{
+  margin-top:10px;
+  padding-top:8px;
+  border-top:1px solid var(--line);
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .mobile-mastery-details > summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-height:40px;
+  margin:0 !important;
+  padding:6px 8px !important;
+  border-radius:var(--radius-10px);
+  font-size:13px;
+  font-weight:600;
+}
+
+/* 4. Unmistakable section switcher & iOS segmented sub-tabs */
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-practice-modes{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:4px;
+  margin:0 0 14px;
+  padding:4px;
+  border-radius:var(--radius-14px);
+  background-color:var(--ios-seg-bg);
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-practice-modes > button:not([aria-pressed="true"]):not(:active):not(:focus-visible){
+  min-height:44px;
+  margin:0;
+  padding:8px 10px;
+  border:0 !important;
+  border-radius:var(--radius-10px);
+  background-color:var(--palette-clear) !important;
+  color:var(--ink) !important;
+  font-size:14px;
+  font-weight:550;
+  box-shadow:none !important;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-practice-modes > button[aria-pressed="true"]:not(:active):not(:focus-visible){
+  min-height:44px;
+  margin:0;
+  padding:8px 10px;
+  border:0 !important;
+  border-radius:var(--radius-10px);
+  background-color:var(--ios-seg-active) !important;
+  color:var(--ink-strong) !important;
+  font-size:14px;
+  font-weight:650;
+  box-shadow:var(--ios-shadow-seg) !important;
+}
+html[data-theme="dark"] body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-practice-modes > button[aria-pressed="true"]:not(:active):not(:focus-visible){
+  color:var(--palette-white) !important;
+}
+html[data-theme="dark"] body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-practice-modes > button:not([aria-pressed="true"]):not(:active):not(:focus-visible){
+  color:var(--ink) !important;
+}
+
+/* Desktop 4-section segmented navigation bar */
+@media (min-width:721px) and (min-height:501px), (min-width:721px) and (pointer:fine){
+  html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-section-nav{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:4px;
+    margin:0 0 16px;
+    padding:4px;
+    border-radius:var(--radius-14px);
+    background-color:var(--ios-seg-bg);
+  }
+  html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-section-nav > button:not([aria-pressed="true"]):not(:active):not(:focus-visible){
+    min-height:44px;
+    margin:0;
+    padding:8px 12px;
+    border:0 !important;
+    border-radius:var(--radius-10px);
+    background-color:var(--palette-clear) !important;
+    color:var(--ink) !important;
+    font-weight:600;
+    box-shadow:none !important;
+  }
+  html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-section-nav > button[aria-pressed="true"]:not(:active):not(:focus-visible){
+    min-height:44px;
+    margin:0;
+    padding:8px 12px;
+    border:0 !important;
+    border-radius:var(--radius-10px);
+    background-color:var(--button-active-bg) !important;
+    color:var(--button-active-text) !important;
+    font-weight:650;
+    box-shadow:var(--ios-shadow-seg) !important;
+  }
+}
+
+/* 5. Reading intro, dialogue headers & framed warmup disclosure */
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel :is(.lesson-reading-intro,.lesson-dialogue){
+  margin:0 0 14px;
+  padding:16px;
+  background-color:var(--ios-surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-card);
+  box-shadow:var(--ios-shadow-card);
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel :is(.lesson-reading-intro,.lesson-dialogue-head) h4{
+  margin:0 0 6px;
+  font-size:19px;
+  font-weight:700;
+  line-height:1.35;
+  color:var(--ink-strong);
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel :is(.lesson-reading-intro,.lesson-dialogue-head) .hint{
+  margin:4px 0;
+  font-size:13.5px;
+  line-height:1.55;
+  color:var(--sub);
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-dialogue-head{
+  margin:0 0 12px;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .speech-button-full:not(:active):not(:focus-visible){
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  margin:10px 0 0;
+  padding:8px 16px;
+  border:1px solid var(--button-border) !important;
+  border-radius:var(--radius-pill);
+  background-color:var(--accent-light) !important;
+  color:var(--accent-dark) !important;
+  font-size:14px;
+  font-weight:650;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-mini .mini-audio-play:not(:disabled):not(:active):not(:focus-visible){
+  min-height:48px;
+  margin:0;
+  background:var(--button-active-bg) !important;
+  background-color:var(--button-active-bg) !important;
+  color:var(--button-active-text) !important;
+  border:1px solid var(--button-active-bg) !important;
+  border-radius:var(--radius-11px);
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-mini .mini-audio-play:not(:disabled):not(:active):not(:focus-visible) svg{
+  color:var(--button-active-text) !important;
+  stroke:currentColor !important;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-mini .mini-audio-help:not(:disabled):not(:active):not(:focus-visible){
+  min-height:48px;
+  margin:0;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel details.lesson-warmup{
+  margin:0 0 14px;
+  padding:0 !important;
+  background-color:var(--ios-surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-card);
+  box-shadow:var(--ios-shadow-card);
+  overflow:hidden;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel details.lesson-warmup > summary{
+  list-style:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-height:48px;
+  margin:0 !important;
+  padding:13px 16px !important;
+  border-radius:var(--radius-card) !important;
+  font-size:15px;
+  font-weight:650;
+  color:var(--ink-strong);
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel details.lesson-warmup > summary::-webkit-details-marker{
+  display:none;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel details.lesson-warmup[open] > summary{
+  border-bottom:1px solid var(--line);
+  border-bottom-left-radius:var(--radius-none) !important;
+  border-bottom-right-radius:var(--radius-none) !important;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel details.lesson-warmup > .lesson-language-line{
+  margin:12px !important;
+  background-color:var(--paper) !important;
+  box-shadow:none;
+}
+
+/* 6. Full-width Chinese passage cards & single-arrow Pinyin/Nghĩa disclosures */
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-language-line{
+  margin:0 0 12px;
+  padding:16px;
+  background-color:var(--ios-surface) !important;
+  border:1px solid var(--line) !important;
+  border-radius:var(--radius-16px);
+  box-shadow:var(--ios-shadow-card);
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-dialogue .lesson-language-line{
+  margin:10px 0 0;
+  padding:14px;
+  background-color:var(--paper) !important;
+  box-shadow:none;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-language-heading{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-language-heading > .lesson-cn{
+  flex:1 1 100%;
+  width:100%;
+  min-width:0;
+  margin:0 0 4px;
+  font-size:20px;
+  line-height:1.85;
+  color:var(--ink-strong);
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-language-heading > .speech-button:not(:active):not(:focus-visible){
+  min-width:44px;
+  min-height:44px;
+  padding:8px 12px;
+  border:1px solid var(--line) !important;
+  border-radius:var(--radius-pill);
+  background-color:var(--paper) !important;
+  color:var(--button-text) !important;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-dialogue .lesson-language-heading > .speech-button:not(:active):not(:focus-visible){
+  background-color:var(--ios-surface) !important;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-language-heading > .speaking-practice-btn{
+  min-width:44px;
+  min-height:44px;
+  padding:8px 14px;
+  border-radius:var(--radius-pill);
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-language-help{
+  margin-top:8px;
+  padding-top:6px;
+  border-top:1px solid var(--line);
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-language-help .lesson-help-arrow{
+  display:none !important;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-language-help > summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  width:100%;
+  min-height:40px;
+  margin:0 !important;
+  padding:6px 10px !important;
+  border-radius:var(--radius-10px) !important;
+  font-size:13.5px;
+  font-weight:650;
+  color:var(--accent-dark);
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-language-help > summary::after{
+  opacity:.65;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-language-help > summary > span:first-child{
+  text-transform:capitalize;
+  letter-spacing:.01em;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-language-help[open] > p{
+  margin:6px 0 2px;
+  padding:10px 12px;
+  border-top:0;
+  border-radius:var(--radius-10px);
+  background-color:var(--paper);
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-dialogue .lesson-language-help[open] > p{
+  background-color:var(--ios-surface);
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-language-help[open] > p.lesson-pinyin{
+  font-size:14.5px;
+  line-height:1.65;
+  font-weight:500;
+  color:var(--ink);
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-language-help[open] > p.lesson-meaning{
+  font-size:15.5px;
+  line-height:1.65;
+  color:var(--ink-strong);
+}
+html[data-theme="dark"] body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel :is(.lesson-cn,.lesson-language-help[open] > p.lesson-meaning){
+  color:var(--ink-strong) !important;
+}
+html[data-theme="dark"] body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-language-help[open] > p.lesson-pinyin{
+  color:var(--ink) !important;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-section:focus:not(:focus-visible){
+  outline:none !important;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-section:focus-visible{
+  outline:2px solid var(--button-active-bg);
+  outline-offset:2px;
+}
+
+/* 7. Reading check CTA, step footer next CTA & floating AI launcher */
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-reading-check-cta:not(:active):not(:focus-visible){
+  width:100%;
+  min-height:48px;
+  margin-top:6px;
+  border:1px solid var(--button-border) !important;
+  border-radius:var(--radius-14px);
+  background-color:var(--accent-light) !important;
+  color:var(--accent-dark) !important;
+  font-weight:650;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-step-footer .lesson-step-next:not(:active):not(:focus-visible){
+  border:1px solid var(--button-active-bg) !important;
+  background-color:var(--button-active-bg) !important;
+  color:var(--button-active-text) !important;
+  font-weight:650;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonChatButton:not([data-chat-icon-only]):not(:active):not(:focus-visible){
+  border:1px solid var(--button-active-bg) !important;
+  border-radius:var(--radius-round) !important;
+  background-color:var(--button-active-bg) !important;
+  color:var(--button-active-text) !important;
+  box-shadow:var(--shadow-lesson-chat-16) !important;
+  font-weight:650;
+}
+html body:not(#_rd).studio-enabled.mobile-ux.show-lessons.lesson-focus #lessonChatButton:not([data-chat-icon-only]):not(:active):not(:focus-visible){
+  border-radius:var(--radius-pill) !important;
+  height:44px;
+  min-height:44px;
+  padding:0 14px;
+  font-size:13px;
+}
+
+/* 8. Mobile refinements strictly inside lesson-focus */
+@media (max-width:720px), (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  html body:not(#_rd).studio-enabled.mobile-ux.show-lessons.lesson-focus main.workspace{
+    padding-bottom:76px !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux.show-lessons.lesson-focus #lessonsPanel .lesson-detail-header .lesson-back:not(:active):not(:focus-visible){
+    min-height:44px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux.show-lessons.lesson-focus #lessonsPanel .lesson-study-modes{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    align-items:stretch;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux.show-lessons.lesson-focus #lessonsPanel .lesson-study-modes > button:first-child{
+    grid-column:1 / -1;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux.show-lessons.lesson-focus #lessonsPanel .lesson-study-modes > button:not(:first-child){
+    min-height:48px;
+    height:100%;
+    padding:8px 10px;
+    font-size:13px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux.show-lessons.lesson-focus #lessonsPanel .lesson-section-picker{
+    position:relative;
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:6px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux.show-lessons.lesson-focus #lessonsPanel .lesson-section-picker > span{
+    grid-row:1;
+    grid-column:1;
+    padding-inline:4px;
+    font-size:11.5px;
+    font-weight:700;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:var(--sub);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux.show-lessons.lesson-focus #lessonsPanel .lesson-section-picker select{
+    grid-row:2;
+    grid-column:1;
+    -webkit-appearance:none;
+    appearance:none;
+    min-height:48px;
+    padding:12px 42px 12px 14px !important;
+    border:1px solid var(--line-dark) !important;
+    border-radius:var(--radius-14px) !important;
+    background-color:var(--ios-surface) !important;
+    color:var(--ink-strong) !important;
+    font-size:16px;
+    font-weight:650;
+    box-shadow:var(--ios-shadow-card) !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux.show-lessons.lesson-focus #lessonsPanel .lesson-section-picker::after{
+    content:"";
+    grid-row:2;
+    grid-column:1;
+    justify-self:end;
+    align-self:center;
+    position:static;
+    margin-right:16px;
+    width:8px;
+    height:8px;
+    border-right:2px solid var(--ink-strong);
+    border-bottom:2px solid var(--ink-strong);
+    transform:translateY(-2px) rotate(45deg);
+    pointer-events:none;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux.show-lessons.lesson-focus #lessonChatButton:not([data-chat-icon-only]){
+    right:14px;
+    height:44px;
+    min-height:44px;
+    padding:0 14px;
+    font-size:13px;
+    border-radius:var(--radius-pill) !important;
+  }
+}
+
+/* 9. Restore read/mastered catalog row tints in light & dark modes */
+html body:not(#_rd).studio-enabled #lessonsPanel .lesson-row.is-read{
+  background:color-mix(in srgb,var(--green) 8%,var(--ios-surface)) !important;
+  border-color:color-mix(in srgb,var(--green) 42%,var(--line)) !important;
+  border-left:4px solid var(--green) !important;
+}
+html body:not(#_rd).studio-enabled #lessonsPanel .lesson-row.is-mastered{
+  background:color-mix(in srgb,var(--green) 10%,var(--ios-surface)) !important;
+  border-color:var(--green) !important;
+  border-left:4px solid var(--green) !important;
+}
+html body:not(#_rd).studio-enabled #lessonsPanel .lesson-row:is(.is-read,.is-mastered) small{
+  color:var(--sub) !important;
+}
+html body:not(#_rd).studio-enabled #lessonsPanel .lesson-row.is-mastered .lesson-number{
+  background:color-mix(in srgb,var(--green) 20%,var(--ios-surface)) !important;
+  color:var(--legacy-hex-12753d) !important;
+}
+html[data-theme="dark"] body:not(#_rd).studio-enabled #lessonsPanel .lesson-row.is-mastered .lesson-number{
+  background:var(--legacy-hex-203c32) !important;
+  color:var(--legacy-hex-a2ecc3) !important;
+}
+
+/* 10. Mobile lesson catalog heading compression (desktop !lesson-focus untouched) */
+@media (max-width:720px){
+  html body:not(#_rd).studio-enabled.mobile-ux.show-lessons:not(.lesson-focus) #lessonsPanel > h2{
+    display:none !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux.show-lessons:not(.lesson-focus) #lessonsPanel .lesson-catalog-header{
+    margin-bottom:10px;
+    gap:8px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux.show-lessons:not(.lesson-focus) #lessonsPanel .lesson-catalog-header .lesson-eyebrow{
+    display:none;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux.show-lessons:not(.lesson-focus) #lessonsPanel .lesson-catalog-header p.hint{
+    margin:2px 0 0;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux.show-lessons:not(.lesson-focus) #lessonsPanel .lesson-course-progress{
+    padding:12px 14px !important;
+    margin-bottom:10px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux.show-lessons:not(.lesson-focus) #lessonsPanel .lesson-course-progress .lesson-resume{
+    margin:10px 0 0 !important;
+  }
+}
+
+/* 11. Lesson sub-sections polish: vocab, grammar, practice check, outer nav */
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-card{
+  padding:18px 16px;
+  background-color:var(--ios-surface) !important;
+  border:1px solid var(--line) !important;
+  border-radius:var(--radius-card);
+  box-shadow:var(--ios-shadow-card);
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-card .speaking-inline-actions > .speech-button:not(:active):not(:focus-visible){
+  min-width:44px;
+  min-height:44px;
+  padding:8px 12px;
+  border:1px solid var(--line) !important;
+  border-radius:var(--radius-pill);
+  background-color:var(--paper) !important;
+  color:var(--button-text) !important;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-card .lesson-example{
+  padding:12px 14px;
+  border:1px solid var(--line) !important;
+  border-radius:var(--radius-14px);
+  background-color:var(--paper) !important;
+  color:var(--ink) !important;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-card > button,
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-card .lesson-actions > button{
+  min-height:44px;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-card .lesson-actions .unknown:not(:active):not(:focus-visible){
+  border:1px solid color-mix(in srgb,var(--red) 45%,var(--line)) !important;
+  background-color:color-mix(in srgb,var(--red) 12%,var(--ios-surface)) !important;
+  color:var(--legacy-hex-991b1b) !important;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-card .lesson-actions .known:not(:active):not(:focus-visible){
+  border:1px solid color-mix(in srgb,var(--green) 45%,var(--line)) !important;
+  background-color:color-mix(in srgb,var(--green) 12%,var(--ios-surface)) !important;
+  color:var(--legacy-hex-166534) !important;
+}
+html[data-theme="dark"] body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-card .lesson-actions .unknown:not(:active):not(:focus-visible){
+  border-color:var(--legacy-hex-795160) !important;
+  background-color:var(--legacy-hex-442a33) !important;
+  color:var(--legacy-hex-ffc0c7) !important;
+}
+html[data-theme="dark"] body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-card .lesson-actions .known:not(:active):not(:focus-visible){
+  border-color:var(--legacy-hex-446d59) !important;
+  background-color:var(--legacy-hex-203c32) !important;
+  color:var(--legacy-hex-a2ecc3) !important;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-word-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(128px,1fr));
+  gap:8px;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-word-grid > button{
+  min-height:44px;
+  padding:8px 12px;
+  border-radius:var(--radius-10px);
+  white-space:normal;
+  line-height:1.35;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-review-actions > button{
+  min-height:44px;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-outer-nav{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:16px;
+  padding-top:12px;
+  border-top:1px dashed var(--line);
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-outer-nav > button:not(:active):not(:focus-visible){
+  min-height:44px;
+  background-color:var(--palette-clear) !important;
+  border:1px solid var(--line) !important;
+  color:var(--sub) !important;
+  box-shadow:none !important;
+  font-weight:550;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-grammar-point{
+  margin:0 0 14px;
+  padding:16px;
+  background-color:var(--ios-surface) !important;
+  border:1px solid var(--line) !important;
+  border-radius:var(--radius-card);
+  box-shadow:var(--ios-shadow-card);
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-grammar-point .lesson-pattern{
+  padding:10px 12px;
+  border:1px solid var(--line) !important;
+  border-radius:var(--radius-btn);
+  background-color:var(--accent-light) !important;
+  color:var(--accent-dark) !important;
+  font-weight:650;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-grammar-point .lesson-language-line{
+  margin:10px 0 0;
+  padding:14px;
+  background-color:var(--paper) !important;
+  box-shadow:none;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-grammar-point .lesson-language-heading > .speech-button:not(:active):not(:focus-visible){
+  background-color:var(--ios-surface) !important;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-grammar-point .lesson-language-help[open] > p{
+  background-color:var(--ios-surface);
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-grammar-point .lesson-error-note{
+  margin-top:12px;
+  padding:10px 12px;
+  border-radius:var(--radius-btn);
+  border-left-width:3px;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-practice-check{
+  padding:16px;
+  background-color:var(--ios-surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-card);
+  box-shadow:var(--ios-shadow-card);
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-test-feedback:not(:empty){
+  margin:12px 0;
+  padding:12px 14px;
+  border:1px solid var(--line) !important;
+  border-radius:var(--radius-btn);
+  background-color:var(--paper) !important;
+  color:var(--ink) !important;
+  line-height:1.6;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-test-options > button::before{
+  flex:0 0 26px;
+  height:26px;
+  display:inline-grid;
+  place-items:center;
+  border:1px solid var(--line);
+  border-radius:var(--radius-pill);
+  background-color:var(--paper);
+  color:var(--ink-strong);
+  font-size:12px;
+  font-weight:700;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-test-options > button.correct:disabled{
+  background-color:var(--legacy-hex-d1fae5) !important;
+  border-color:var(--green) !important;
+  color:var(--legacy-hex-14532d) !important;
+  opacity:1 !important;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-test-options > button.wrong:disabled{
+  background-color:var(--legacy-hex-fee2e2) !important;
+  border-color:var(--red) !important;
+  color:var(--legacy-hex-991b1b) !important;
+  opacity:1 !important;
+}
+html[data-theme="dark"] body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-test-options > button.correct:disabled{
+  background-color:var(--legacy-hex-203c32) !important;
+  border-color:var(--legacy-hex-446d59) !important;
+  color:var(--legacy-hex-a2ecc3) !important;
+  opacity:1 !important;
+}
+html[data-theme="dark"] body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-test-options > button.wrong:disabled{
+  background-color:var(--legacy-hex-442a33) !important;
+  border-color:var(--legacy-hex-795160) !important;
+  color:var(--legacy-hex-ffc0c7) !important;
+  opacity:1 !important;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-test-options > button:is(.correct,.wrong):disabled::before{
+  border-color:currentColor;
+  background-color:var(--palette-clear);
+  color:inherit;
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-test-next:not(:active):not(:focus-visible){
+  min-width:160px;
+  min-height:46px;
+  margin-top:4px;
+  border:1px solid var(--button-active-bg) !important;
+  border-radius:var(--radius-14px);
+  background-color:var(--button-active-bg) !important;
+  color:var(--button-active-text) !important;
+  font-weight:650;
+}
+@media (max-width:720px), (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  html body:not(#_rd).studio-enabled.mobile-ux.show-lessons.lesson-focus #lessonsPanel .lesson-review-actions{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux.show-lessons.lesson-focus #lessonsPanel .lesson-review-actions > button:nth-child(3){
+    grid-column:1 / -1;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux.show-lessons.lesson-focus #lessonsPanel .lesson-sources a{
+    min-height:44px;
+    display:flex;
+    align-items:center;
+    padding:6px 0;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux.show-lessons.lesson-focus #lessonsPanel .lesson-test-next:not(:active):not(:focus-visible){
+    width:100%;
+  }
+  /* Hide duplicate secondary back button when Real Reading is opened from a lesson on mobile */
+  html body:not(#_rd).studio-enabled.mobile-ux #realReadingPanel[data-from-lesson="1"] #rrBack{
+    display:none;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux #realReadingPanel[data-from-lesson="1"] .rr-heading{
+    justify-content:flex-end;
   }
 }
 

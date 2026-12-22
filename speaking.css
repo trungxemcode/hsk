@@ -98,21 +98,21 @@
     font-weight: 700;
     letter-spacing: .04em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-dark, var(--accent));
   }
   .speaking-target-han {
     margin: 0;
     font-size: clamp(1.5rem, 3.2vw, 2.2rem);
     font-weight: 700;
     line-height: 1.22;
-    color: var(--ink);
+    color: var(--ink-strong, var(--ink));
     overflow-wrap: anywhere;
   }
   .speaking-target-mean {
     margin: 4px 0 0;
     font-size: .98rem;
     line-height: 1.42;
-    color: var(--muted, var(--ink-soft, var(--ink)));
+    color: var(--sub, var(--muted, var(--ink)));
   }
   .speaking-head-actions {
     display: flex;
@@ -439,57 +439,66 @@
       padding: 10px 12px;
     }
     .speaking-modal[open] {
-      gap: 6px;
+      gap: 5px;
     }
     .speaking-modal-head {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
-      gap: 3px 8px;
+      gap: 2px 8px;
     }
     .speaking-head-copy {
       display: contents;
     }
     .speaking-eyebrow {
-      display: none;
+      grid-column: 1 / -1;
+      grid-row: 1;
+      margin: 0;
+      font-size: .68rem;
+      line-height: 1.15;
     }
     .speaking-target-han {
       grid-column: 1;
-      grid-row: 1;
+      grid-row: 2;
       font-size: 1.32rem;
       line-height: 1.15;
     }
     .speaking-head-actions {
       grid-column: 2;
-      grid-row: 1;
-      gap: 5px;
+      grid-row: 2;
+      gap: 6px;
       flex-wrap: nowrap;
     }
     .speaking-target-mean {
       grid-column: 1 / -1;
-      grid-row: 2;
+      grid-row: 3;
       margin-top: 0;
-      font-size: .78rem;
-      line-height: 1.28;
+      font-size: .76rem;
+      line-height: 1.25;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    .speaking-nav-group {
+      padding: 0;
+      gap: 0;
+    }
     .speaking-nav-btn {
-      min-height: 30px;
-      min-width: 28px;
-      padding: 2px 6px;
-      font-size: .8rem;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0;
+      font-size: .88rem;
     }
     .speaking-nav-count {
       font-size: .74rem;
-      padding-inline: 3px;
+      padding-inline: 2px;
     }
     .speaking-close-btn {
-      min-height: 32px;
-      padding: 3px 10px;
-      font-size: .78rem;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 4px 10px;
+      font-size: .8rem;
     }
     .speaking-syllable-strip {
       gap: 5px;
@@ -523,22 +532,22 @@
       gap: 5px;
     }
     .speaking-controls button {
-      min-height: 36px;
-      padding: 5px 8px;
+      min-height: 44px;
+      padding: 6px 8px;
       font-size: .8rem;
     }
     .speaking-live-bar {
-      padding: 6px 9px;
+      padding: 5px 8px;
       gap: 3px;
     }
     .speaking-status-row {
-      font-size: .76rem;
-      line-height: 1.3;
+      font-size: .75rem;
+      line-height: 1.28;
       gap: 6px;
     }
     .speaking-chart-wrap {
-      padding: 6px 8px;
-      gap: 4px;
+      padding: 5px 8px;
+      gap: 3px;
     }
     .speaking-chart-legend {
       font-size: .66rem;
@@ -547,10 +556,10 @@
       justify-content: space-between;
     }
     .speaking-pitch-canvas {
-      height: 108px;
+      height: 90px;
     }
     .speaking-result-box {
-      padding: 7px 9px;
+      padding: 6px 8px;
       gap: 3px;
     }
     .speaking-score-head {
@@ -583,19 +592,29 @@
     }
     .speaking-foot-actions {
       width: 100%;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
+      display: flex;
+      flex-wrap: wrap;
       gap: 6px;
-      align-items: center;
+      align-items: stretch;
+    }
+    .speaking-pack-btn {
+      flex: 2 1 200px;
+    }
+    .speaking-clear-btn {
+      flex: 1 1 112px;
     }
     .speaking-clear-btn,
     .speaking-pack-btn {
-      min-height: 34px;
-      padding: 4px 8px;
+      min-height: 44px;
+      padding: 6px 8px;
       font-size: .72rem;
-      line-height: 1.2;
+      line-height: 1.22;
       white-space: normal;
       text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
     }
   }
 }

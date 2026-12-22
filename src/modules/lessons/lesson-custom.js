@@ -21,6 +21,16 @@
   let homeSessionsOpen = false;
   let interviewMode = 'template'; // 'template' (slider & segmented controls) | 'ai' (real AI chat)
   let sliderWeights = { ...C.FOCUS_PRESETS.balanced };
+
+  function syncCustomAiChatBodyClass(active) {
+    document.body?.classList?.toggle('custom-ai-chat-open', Boolean(active));
+  }
+  window.addEventListener('hsk-lesson-context', event => {
+    if (!event?.detail || !document.getElementById('lessonCustomInterview')) {
+      syncCustomAiChatBodyClass(false);
+    }
+  });
+  window.addEventListener('pagehide', () => syncCustomAiChatBodyClass(false));
   let sliderMinutes = 30;
   let sliderDays = 6;
   let sliderStyle = 'spare_time';
@@ -563,7 +573,9 @@
   function renderInterviewPanel(container, { hsk, lesson, onApplied, onCancel }) {
     const panel = el('section', undefined, 'lesson-custom-interview');
     panel.id = 'lessonCustomInterview';
+    panel.dataset.mode = interviewMode;
     panel.setAttribute('aria-label', 'Thiết kế bài học HSK tùy chỉnh');
+    syncCustomAiChatBodyClass(interviewMode === 'ai');
 
     const rerender = () => {
       const live = document.getElementById('lessonCustomInterview') || panel;
@@ -586,7 +598,7 @@
     templateTab.setAttribute('aria-selected', interviewMode === 'template' ? 'true' : 'false');
     if (interviewMode === 'template') templateTab.setAttribute('aria-pressed', 'true');
 
-    const aiTab = btn('✨ Chat với Gia sư AI', () => {
+    const aiTab = btn('✨ Gia sư AI', () => {
       interviewMode = 'ai';
       draftProfile = null;
       rerender();
@@ -940,8 +952,8 @@
       input.type = 'text';
       input.maxLength = 400;
       input.placeholder = aiReady
-        ? 'Mô tả tự do cho AI (VD: 60p/ngày, sáng tranh thủ 5-10p, tối 30p, 60% từ vựng)…'
-        : 'Đăng nhập và bật mạng để sử dụng chat AI…';
+        ? 'VD: 60p/ngày, ưu tiên từ vựng…'
+        : 'Đăng nhập & bật mạng để chat';
       input.disabled = interviewBusy || !aiReady;
       const sendBtn = el('button', interviewBusy ? 'AI đang xử lý…' : 'Gửi cho AI', 'lesson-custom-primary');
       sendBtn.id = 'lessonCustomChatSend';
@@ -1099,15 +1111,19 @@
             saveProfile(nextProfile);
             interviewOpen = false;
             draftProfile = null;
+            syncCustomAiChatBodyClass(false);
             renderCatalogBanner(container, { hsk, lesson, progressRecord, onOpenRunner });
           },
           onCancel: () => {
             interviewOpen = false;
             draftProfile = null;
+            syncCustomAiChatBodyClass(false);
             renderCatalogBanner(container, { hsk, lesson, progressRecord, onOpenRunner });
           }
         })
       );
+    } else {
+      syncCustomAiChatBodyClass(false);
     }
 
     container.append(box);
@@ -1411,18 +1427,26 @@
           stageEl.append(window.HSKSpeech.button(lines.map(x => x.cn), 'Nghe toàn đoạn', true));
         }
         for (const [li, x] of lines.entries()) {
-          const p = el('p', (x.speaker ? x.speaker + ': ' : '') + x.cn);
-          stageEl.append(p, el('small', `${x.pin} · ${x.vi}`, 'hint'));
-          if (window.HSKSpeaking) {
-            stageEl.append(window.HSKSpeaking.button({
-              text: x.cn,
-              pinyin: x.pin,
-              meaning: x.vi,
-              compact: true,
-              items: lines.map(it => ({ text: it.cn, pinyin: it.pin, meaning: it.vi })),
-              index: li
-            }));
+          const turn = el('div', undefined, 'lesson-language-line');
+          turn.append(el('p', (x.speaker ? x.speaker + ': ' : '') + x.cn));
+          const meta = [x.pin, x.vi].filter(Boolean).join(' · ');
+          if (meta) turn.append(el('small', meta, 'hint'));
+          if (window.HSKSpeech || window.HSKSpeaking) {
+            const actions = el('div', undefined, 'speaking-inline-actions');
+            if (window.HSKSpeech) actions.append(window.HSKSpeech.button(x.cn, 'Nghe'));
+            if (window.HSKSpeaking) {
+              actions.append(window.HSKSpeaking.button({
+                text: x.cn,
+                pinyin: x.pin,
+                meaning: x.vi,
+                compact: true,
+                items: lines.map(it => ({ text: it.cn, pinyin: it.pin, meaning: it.vi })),
+                index: li
+              }));
+            }
+            turn.append(actions);
           }
+          stageEl.append(turn);
         }
       }
       if (step.scenario) {
@@ -1456,7 +1480,7 @@
       resetInterview(hsk);
       const wrap = el('section', undefined, 'lesson-custom-runner');
       wrap.append(
-        btn('← Quay về bài học', () => hooks.exit?.(), 'lesson-back'),
+        btn('← Quay về bài học', () => { syncCustomAiChatBodyClass(false); hooks.exit?.(); }, 'lesson-back'),
         el('h3', 'Thiết kế cách học riêng cho bạn'),
         renderInterviewPanel(wrap, {
           hsk,
@@ -1465,9 +1489,10 @@
             saveProfile(next);
             interviewOpen = false;
             draftProfile = null;
+            syncCustomAiChatBodyClass(false);
             mountLessonRunner(rootEl, lesson, words, hooks);
           },
-          onCancel: () => hooks.exit?.()
+          onCancel: () => { syncCustomAiChatBodyClass(false); hooks.exit?.(); }
         })
       );
       rootEl.replaceChildren(wrap);
@@ -1501,10 +1526,11 @@
 
     const topNav = el('div', undefined, 'lesson-custom-actions');
     topNav.append(
-      btn('← Quay về bài học', () => hooks.exit?.(), 'lesson-back'),
+      btn('← Quay về bài học', () => { syncCustomAiChatBodyClass(false); hooks.exit?.(); }, 'lesson-back'),
       btn('Đổi cấu trúc bài học', () => {
         interviewOpen = !interviewOpen;
         if (interviewOpen) resetInterview(hsk);
+        else syncCustomAiChatBodyClass(false);
         mountLessonRunner(rootEl, lesson, words, hooks);
       }, 'lesson-custom-secondary')
     );
@@ -1624,15 +1650,19 @@
             draftProfile = null;
             activeSessionIndex = 0;
             activeStepStage = null;
+            syncCustomAiChatBodyClass(false);
             mountLessonRunner(rootEl, lesson, words, hooks);
           },
           onCancel: () => {
             interviewOpen = false;
             draftProfile = null;
+            syncCustomAiChatBodyClass(false);
             mountLessonRunner(rootEl, lesson, words, hooks);
           }
         })
       );
+    } else {
+      syncCustomAiChatBodyClass(false);
     }
 
     const tabs = el('div', undefined, 'custom-session-tabs');

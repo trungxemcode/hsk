@@ -28,9 +28,9 @@ function setPreferredLevel(level){
  return true;
 }
 function matched(lesson){return api().match(lesson.words);}
-function close(preserve=false){window.HSKLessonGuided?.stop();window.HSKSpeech?.stop();window.dispatchEvent(new CustomEvent('hsk-lesson-context',{detail:null}));viewRequest++;panel.hidden=true;document.body.classList.remove('show-lessons','lesson-focus');if(!preserve&&location.hash.startsWith('#lesson/'))history.replaceState(null,'',location.pathname+location.search);}
+function close(preserve=false){window.HSKLessonGuided?.stop();window.HSKSpeech?.stop();window.dispatchEvent(new CustomEvent('hsk-lesson-context',{detail:null}));viewRequest++;panel.hidden=true;document.body.classList.remove('show-lessons','lesson-focus','custom-ai-chat-open');if(!preserve&&location.hash.startsWith('#lesson/'))history.replaceState(null,'',location.pathname+location.search);}
 function fromHash(){try{const id=decodeURIComponent(location.hash.slice(8));return data?.courses.flatMap(c=>c.lessons).find(l=>l.id===id);}catch{return null;}}
-function goList(){selected=null;document.body.classList.remove('lesson-focus');history.pushState(null,'',location.pathname+location.search);render();document.querySelector('.workspace').scrollTop=0;}
+function goList(){selected=null;document.body.classList.remove('lesson-focus','custom-ai-chat-open');history.pushState(null,'',location.pathname+location.search);render();document.querySelector('.workspace').scrollTop=0;}
 async function load(){
  if(data)return data;
  if(!loading)loading=fetch('./lessons-data.json').then(r=>{if(!r.ok)throw Error('Chưa tải được bài học. Hãy cập nhật app rồi thử lại.');return r.json();}).then(d=>{
@@ -62,6 +62,7 @@ function render(){
  window.HSKLessonGuided?.stop();
  panel.dataset.lessonLevel=String(hsk);
  window.HSKSpeech?.stop();
+ if(!selected||lessonSection!=='custom')document.body.classList.remove('custom-ai-chat-open');
  if(!data||!api())return;window.dispatchEvent(new CustomEvent('hsk-lesson-context',{detail:selected&&!panel.hidden?{id:selected.id,hsk,title:selected.title,vi:selected.vi,number:selected.number,words:matched(selected).map(w=>({han:w.han,pin:w.pin,mean:w.mean})),content:selected.content}:null}));root.replaceChildren();const p=progress();
  if(selected){document.body.classList.add('lesson-focus');renderLesson(selected,p);return;}document.body.classList.remove('lesson-focus');
  const catalog=el('header',undefined,'lesson-catalog-header');
@@ -92,7 +93,7 @@ function render(){
  const sources=el('details',undefined,'lesson-sources');sources.append(el('summary','Về bộ bài học và nguồn đối chiếu'),el('p','Theo thứ tự bài của bộ Giáo trình chuẩn HSK 1–6 trong ảnh. Mỗi bài có nội dung luyện đọc, hội thoại, cấu trúc chọn lọc và kiểm tra hiểu bài được biên soạn riêng; phần từ vựng dùng dữ liệu hiện có của app. Đây là phần luyện tập đi kèm sách, không phải bản sao toàn bộ bài khóa, âm thanh hay sách bài tập.'));
  for(const s of data.sources){const a=el('a',s.label);a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';sources.append(a);}root.append(sources);
 }
-function select(l){history.pushState({lesson:l.id},'','#lesson/'+l.id);selected=l;cardIndex=0;revealed=false;lessonSection='overview';window.HSKLoading?.flash('Bài học HSK '+hsk+' đang load...','Bài '+l.number+' · '+l.vi,undefined,root);save(l.id,{startedAt:progress()[l.id]?.startedAt||Date.now()});document.querySelector('.workspace').scrollTop=0;}
+function select(l){history.pushState({lesson:l.id},'','#lesson/'+l.id);selected=l;cardIndex=0;revealed=false;lessonSection='overview';status.textContent='';window.HSKLoading?.flash('Bài học HSK '+hsk+' đang load...','Bài '+l.number+' · '+l.vi,undefined,root);save(l.id,{startedAt:progress()[l.id]?.startedAt||Date.now()},true,true);document.querySelector('.workspace').scrollTop=0;}
 const lessonSteps=[['overview','Từ vựng'],['reading','Đọc & hội thoại'],['grammar','Ngữ pháp'],['practice','Luyện tập']];
 function changeSection(id,practiceMode){lessonSection=id;render();if(practiceMode)root.querySelector('[data-practice-mode='+practiceMode+']')?.click();const target=root.querySelector('.lesson-section:not([hidden])');if(target){target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView?.({block:'start',behavior:'auto'});}}
 function masteryChips(meter,m,total,miniTotal){let chips=meter.querySelector('.lesson-evidence-chips');if(!chips){chips=el('div',undefined,'lesson-evidence-chips');meter.append(chips);}chips.replaceChildren();for(const label of [m.read?'✓ Đã xem bài':'Chưa đánh dấu đã xem',`Từ: ${m.quizReady}/${total}`,`Đọc hiểu: ${Math.round(m.content*100)}%`,`Ôn ngắn: ${m.miniReady}/${miniTotal}`,`SRS: ${m.srsReady}/${total} từ đủ 3 lượt`])chips.append(el('span',label));}
@@ -135,7 +136,7 @@ function renderLesson(l,p){
  overview.append(el('h4','Kiểm tra và ôn lại','lesson-list-heading'),actions);
  const context=overview.querySelector('.lesson-context');if(context)overview.append(context);
  if(views)for(let i=0;i<lessonSteps.length;i++){const [id]=lessonSteps[i],footer=el('nav',undefined,'lesson-step-footer');footer.setAttribute('aria-label','Đi tiếp trong bài học');if(i>0){const [prev,label]=lessonSteps[i-1];footer.append(button('← '+label,()=>changeSection(prev)));}if(i<lessonSteps.length-1){const [next,label]=lessonSteps[i+1];footer.append(button('Tiếp theo: '+label+' →',()=>changeSection(next),'lesson-step-next'));}else footer.append(button('Về danh sách bài học',goList));views[id].append(footer);}
- const navigation=el('div',undefined,'lesson-actions'),ls=course().lessons,position=ls.indexOf(l);if(position>0)navigation.append(button('← Bài trước',()=>select(ls[position-1])));if(position<ls.length-1)navigation.append(button('Bài tiếp →',()=>select(ls[position+1])));root.append(navigation);
+ const navigation=el('div',undefined,'lesson-actions lesson-outer-nav'),ls=course().lessons,position=ls.indexOf(l);if(position>0)navigation.append(button('← Bài trước',()=>select(ls[position-1])));if(position<ls.length-1)navigation.append(button('Bài tiếp →',()=>select(ls[position+1])));root.append(navigation);
 }
 function languageLine(x,list,index=0){
  const row=el('div',undefined,'lesson-language-line'),heading=el('div',undefined,'lesson-language-heading'),cn=el('p',undefined,'lesson-cn');if(x.speaker)cn.append(document.createTextNode(x.speaker+': '));const vocabulary=selected?matched(selected).filter(w=>w.han).sort((a,b)=>b.han.length-a.han.length):[];let at=0,plain='';while(at<x.cn.length){const w=vocabulary.find(w=>x.cn.startsWith(w.han,at));if(!w){plain+=x.cn[at++];continue;}if(plain){cn.append(document.createTextNode(plain));plain='';}const term=el('span',w.han,'lesson-tap-word');term.onclick=()=>window.HSKMobileUX?.word(w,term);term.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&document.body.classList.contains('mobile-ux')){e.preventDefault();term.click();}};cn.append(term);at+=w.han.length;}if(plain)cn.append(document.createTextNode(plain));heading.append(cn);if(window.HSKSpeech)heading.append(window.HSKSpeech.button(x.cn,'Nghe câu tiếng Trung'));if(window.HSKSpeaking)heading.append(window.HSKSpeaking.button({text:x.cn,pinyin:x.pin,meaning:x.vi,compact:true,items:list?list.map(it=>({text:it.cn,pinyin:it.pin,meaning:it.vi})):undefined,index}));row.append(heading);
@@ -176,14 +177,16 @@ function contentShell(l,p){
  views.grammar.append(el('p',hsk===1&&Number(l.id.split('-')[2])<3?'Hai bài đầu ưu tiên ngữ âm và giao tiếp. Các phần dưới đây bao gồm hướng dẫn phát âm và mẫu giao tiếp.':'Học mẫu câu, đọc ví dụ rồi đối chiếu lỗi thường gặp.','hint'));
  for(const [index,x] of c.grammar.entries()){const box=el('article',undefined,'lesson-grammar-point');box.append(el('p','Mẫu '+(index+1),'lesson-eyebrow'),el('h4',x.title),el('p',x.pattern,'lesson-pattern'),el('p',x.usage),el('h5','Ví dụ'));for(const [ei,e] of x.examples.entries())box.append(languageLine(e,x.examples,ei));box.append(el('p','Lưu ý: '+x.error,'lesson-error-note'));views.grammar.append(box);}
  const longReading=c.reading.kind==='long-form-original';
- views.reading.append(el('h4',c.reading.title),el('p',longReading?c.reading.characterCount+' chữ Hán · '+c.reading.lines.length+' đoạn · bài đọc dài biên soạn riêng.':'Đoạn luyện đọc được biên soạn cho app theo chủ đề bài.','hint'));
- if(window.HSKSpeech)views.reading.append(window.HSKSpeech.button(c.reading.lines.map(x=>x.cn),'Nghe toàn bài đọc',true));
- if(longReading)views.reading.append(el('p',c.reading.task,'hint'));
+ const readingIntro=el('header',undefined,'lesson-reading-intro');
+ readingIntro.append(el('h4',c.reading.title),el('p',longReading?c.reading.characterCount+' chữ Hán · '+c.reading.lines.length+' đoạn · bài đọc dài biên soạn riêng.':'Đoạn luyện đọc được biên soạn cho app theo chủ đề bài.','hint'));
+ if(longReading)readingIntro.append(el('p',c.reading.task,'hint'));
+ if(window.HSKSpeech)readingIntro.append(window.HSKSpeech.button(c.reading.lines.map(x=>x.cn),'Nghe toàn bài đọc',true));
+ views.reading.append(readingIntro);
  if(c.warmupReading){const warmup=el('details',undefined,'lesson-warmup');warmup.append(el('summary','Đoạn ngắn khởi động'));for(const [wi,x] of c.warmupReading.lines.entries())warmup.append(languageLine(x,c.warmupReading.lines,wi));views.reading.append(warmup);}
  const readingBody=el('div',undefined,'lesson-reading-body');for(const [ri,x] of c.reading.lines.entries())readingBody.append(languageLine(x,c.reading.lines,ri));views.reading.append(readingBody);
- if(longReading)views.reading.append(button('Làm câu hỏi đọc hiểu',()=>changeSection('practice','check')));
+ if(longReading)views.reading.append(button('Làm câu hỏi đọc hiểu',()=>changeSection('practice','check'),'lesson-reading-check-cta'));
  views.dialogue.append(el('p',c.dialogues.length+' tình huống luyện giao tiếp. Đọc cả vai A và vai B, sau đó thử nói lại khi che bản dịch.','hint'));
- for(const d of c.dialogues){const box=el('article',undefined,'lesson-dialogue');box.append(el('h4',d.title));if(window.HSKSpeech)box.append(window.HSKSpeech.button(d.lines.map(x=>x.cn),'Nghe toàn hội thoại',true));if(d.kind==='long-form-original')box.append(el('p',d.lines.length+' lượt thoại · tình huống có mở đầu, trao đổi và kết thúc.','hint'));for(const [di,x] of d.lines.entries())box.append(languageLine(x,d.lines,di));views.dialogue.append(box);}
+ for(const d of c.dialogues){const box=el('article',undefined,'lesson-dialogue'),dHead=el('header',undefined,'lesson-dialogue-head');dHead.append(el('h4',d.title));if(d.kind==='long-form-original')dHead.append(el('p',d.lines.length+' lượt thoại · tình huống có mở đầu, trao đổi và kết thúc.','hint'));if(window.HSKSpeech)dHead.append(window.HSKSpeech.button(d.lines.map(x=>x.cn),'Nghe toàn hội thoại',true));box.append(dHead);for(const [di,x] of d.lines.entries())box.append(languageLine(x,d.lines,di));views.dialogue.append(box);}
  renderContentPractice(l,views.practice);
  views.reading=readingGroup;
  return views;
@@ -222,7 +225,7 @@ function renderContentPractice(l,view){
  function draw(){stage.replaceChildren();answered=false;if(position>=order.length){window.HSKLoading?.flash('Kết quả kiểm tra hiểu bài đang load...','Đang ghi nhận kết quả hiểu bài...',undefined,stage);stage.append(el('p','Đã làm xong lượt kiểm tra.'),button('Làm lượt mới',()=>{const latest=progress()[l.id]?.contentEvidence||{};order=[...qs].sort((a,b)=>(latest[a.id]?.streak||0)-(latest[b.id]?.streak||0));position=0;draw();}));return;}
   const q=order[position];stage.append(el('strong','Câu '+(position+1)+' / '+order.length),el('p',q.prompt));const indices=q.options.map((_,i)=>i);for(let i=indices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[indices[i],indices[j]]=[indices[j],indices[i]];}
   const opts=el('div',undefined,'lesson-test-options'),feedback=el('p',undefined,'lesson-test-feedback');feedback.setAttribute('role','status');
-  const next=button(position===order.length-1?'Xem kết quả':'Câu tiếp theo',()=>{position++;draw();});next.hidden=true;
+  const next=button(position===order.length-1?'Xem kết quả':'Câu tiếp theo',()=>{position++;draw();},'lesson-test-next');next.hidden=true;
   for(const index of indices){const b=button(q.options[index],()=>{if(answered)return;answered=true;const correct=index===q.answer;for(const node of opts.children){node.disabled=true;node.classList.toggle('correct',node.dataset.index===String(q.answer));if(node===b&&!correct)node.classList.add('wrong');}
    const old=progress()[l.id]||{},evidence={...old.contentEvidence},r=evidence[q.id]||{streak:0,attempts:0};evidence[q.id]={streak:correct?Math.min(2,r.streak+1):0,attempts:r.attempts+1,last:Date.now()};save(l.id,{contentEvidence:evidence},false);feedback.textContent=(correct?'✓ Chính xác. ':'× Chưa đúng. ')+q.explanation;next.hidden=false;
   });b.dataset.index=String(index);opts.append(b);}stage.append(opts,feedback,next);
