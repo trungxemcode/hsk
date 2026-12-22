@@ -129,16 +129,42 @@ function renderLesson(l,p){
  const views=l.content?contentShell(l,p):null,overview=views?.overview||root,vocabRoot=views?.vocabulary||root;
  if(!l.content)root.append(el('p','Bài này hiện có phần từ vựng; nội dung ngữ pháp, bài đọc và hội thoại đang chờ đối chiếu.','hint'));
  const actions=el('div',undefined,'lesson-actions lesson-review-actions');actions.append(button('Kiểm tra từ bài này',()=>{close(true);api().quiz(ws,'HSK '+hsk+' · Bài '+l.number,l.id);}),button('Ôn SRS bài này',()=>{close(true);api().srs(ws,l.id);}),button(m.read?'✓ Đã học qua':'Đánh dấu đã học qua',()=>save(l.id,{read:true,completed:false})));
- const card=el('article',undefined,'lesson-card');vocabRoot.append(el('h4','Từ vựng'),el('p',known+'/'+ws.length+' từ đã thuộc · Xem thẻ, nghe phát âm rồi tự đánh dấu.','hint'),card);
+ const card=el('article',undefined,'lesson-card');vocabRoot.append(el('h4','Từ vựng'),el('p',known+'/'+ws.length+' từ đã thuộc · Chạm vào từ để mở hoặc thu gọn nghĩa và ví dụ.','hint'),card);
  function draw(){
   window.HSKSpeech?.stop();
   card.replaceChildren();if(!ws.length){card.append(el('p','Bài này chưa có thẻ tương ứng trong dữ liệu.'));return;}
-  const w=ws[cardIndex];card.append(el('small','Từ '+(cardIndex+1)+' / '+ws.length),el('div',w.han,'lesson-han'),el('p',w.pin,'lesson-pinyin'));
+  const w=ws[cardIndex];
+  const details=el('div',undefined,'lesson-word-details');
+  details.id='lessonWordDetails';
+  const toggle=button(undefined,()=>showDetails(!revealed),'lesson-word-toggle');
+  toggle.setAttribute('aria-controls',details.id);
+  toggle.setAttribute('aria-label',w.han+' · '+w.pin+' · Nghĩa và ví dụ');
+  toggle.append(el('span',w.han,'lesson-han'),el('span',w.pin,'lesson-pinyin'));
+  card.append(el('small','Từ '+(cardIndex+1)+' / '+ws.length),toggle);
   if(window.HSKSpeech||window.HSKSpeaking){const speakRow=el('div',undefined,'speaking-inline-actions');if(window.HSKSpeech)speakRow.append(window.HSKSpeech.button(w.han,'Nghe phát âm '+w.han));if(window.HSKSpeaking)speakRow.append(window.HSKSpeaking.button({text:w.han,pinyin:w.pin,meaning:w.mean,items:ws.map(item=>({text:item.han,pinyin:item.pin,meaning:item.mean})),index:cardIndex}));card.append(speakRow);}
-  if(!revealed)card.append(button('Xem nghĩa và ví dụ',()=>{revealed=true;draw();}));
-  else{card.append(el('p',w.mean,'lesson-meaning'));const examples=api().examples(w);for(const e of examples.slice(0,3)){const x=el('div',undefined,'lesson-example');x.append(el('p',e.cn),el('p',e.pin,'lesson-pinyin'),el('p',e.vi));card.append(x);}if(!examples.length)card.append(el('p','Chưa có ví dụ đã đối chiếu cho mục từ này.','hint'));
-   const marks=el('div',undefined,'lesson-actions');for(const [v,label] of [['unknown','Chưa thuộc'],['known','Đã thuộc']]){const b=button(label,()=>{api().mark(w,v);render();},v);b.setAttribute('aria-pressed',String(api().record(w)?.status===v));marks.append(b);}card.append(marks);
+  function showDetails(open){
+   revealed=open;
+   toggle.setAttribute('aria-expanded',String(open));
+   details.hidden=!open;
+   if(!open||details.childElementCount)return;
+   details.append(el('p',w.mean,'lesson-meaning'));
+   const examples=api().examples(w);
+   for(const e of examples.slice(0,3)){
+    const x=el('div',undefined,'lesson-example');
+    x.append(el('p',e.cn),el('p',e.pin,'lesson-pinyin'),el('p',e.vi));
+    details.append(x);
+   }
+   if(!examples.length)details.append(el('p','Chưa có ví dụ đã đối chiếu cho mục từ này.','hint'));
+   const marks=el('div',undefined,'lesson-actions');
+   for(const [v,label] of [['unknown','Chưa thuộc'],['known','Đã thuộc']]){
+    const b=button(label,()=>{api().mark(w,v);render();},v);
+    b.setAttribute('aria-pressed',String(api().record(w)?.status===v));
+    marks.append(b);
+   }
+   details.append(marks);
   }
+  card.append(details);
+  showDetails(revealed);
   const nav=el('div',undefined,'lesson-actions');const previous=button('← Từ trước',()=>{cardIndex--;revealed=false;draw();});previous.disabled=cardIndex===0;const next=button('Từ tiếp →',()=>{cardIndex++;revealed=false;draw();});next.disabled=cardIndex===ws.length-1;nav.append(previous,next);card.append(nav);
  }draw();
  const vocab=el('details',undefined,'lesson-vocab');vocab.append(el('summary','Danh sách từ của bài · '+ws.length+' thẻ'));const grid=el('div',undefined,'lesson-word-grid');for(let i=0;i<ws.length;i++){const w=ws[i],b=button(w.han+' · '+w.pin,()=>{cardIndex=i;revealed=true;draw();card.scrollIntoView({block:'center',behavior:'smooth'});});grid.append(b);}vocab.append(grid);vocabRoot.append(vocab);

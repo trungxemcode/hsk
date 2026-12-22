@@ -1,5 +1,5 @@
 {
-  "request": "Khôi phục nút ✨ Hỏi AI nổi ở vị trí cũ trong chi tiết bài học trên điện thoại dọc và ngang, làm nền hơi trong suốt và trả thanh trên về bố cục ban đầu.",
+  "request": "Trong thẻ Từ vựng của Bài học trên mobile và PC, chạm chữ Hán hoặc pinyin để mở và thu gọn nghĩa, ví dụ thay cho hàng nút riêng.",
   "excludedRoutes": [
     "lessons"
   ],
