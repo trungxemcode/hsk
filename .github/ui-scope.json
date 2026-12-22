@@ -1,5 +1,5 @@
 {
-  "request": "Sửa thao tác mở câu hỏi đọc hiểu, chuyển mục và bố cục nút trong bài học trên PC và điện thoại. Đưa Hỏi AI lên thanh trên khi đang ở chi tiết bài học trên mobile.",
+  "request": "Khôi phục nút ✨ Hỏi AI nổi ở vị trí cũ trong chi tiết bài học trên điện thoại dọc và ngang, làm nền hơi trong suốt và trả thanh trên về bố cục ban đầu.",
   "excludedRoutes": [
     "lessons"
   ],

@@ -9021,30 +9021,9 @@ html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .less
 }
 
 /* Touch hit areas must keep their geometry through :active and keyboard focus. */
-html body.studio-enabled.show-lessons.lesson-focus #studioHeader #lessonChatButton{
-  position:static !important;
-  flex:none;
-  min-width:44px;
-  max-width:none;
-  padding:0 10px !important;
-  white-space:nowrap;
-  box-shadow:none !important;
-}
 html body.studio-enabled.mobile-ux.show-lessons.lesson-focus #lessonsPanel .lesson-step-footer button{
   padding-inline:8px;
   text-wrap:balance;
-}
-@media(max-width:359px){
-  html body.studio-enabled.mobile-ux.show-lessons.lesson-focus #studioHeader .topbar-title:has(~ #lessonChatButton:not([hidden])){
-    display:none !important;
-  }
-}
-
-@media(max-width:379px){
-  html body.studio-enabled.mobile-ux.show-lessons.lesson-focus #studioHeader #activeTitle{
-    font-size:15px !important;
-    line-height:1.15 !important;
-  }
 }
 body.show-lessons.lesson-focus .lesson-practice-check .lesson-test{
   scroll-margin-top:10px;
@@ -9076,6 +9055,7 @@ html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonChatButton:n
   font-weight:650;
 }
 html body:not(#_rd).studio-enabled.mobile-ux.show-lessons.lesson-focus #lessonChatButton:not([data-chat-icon-only]):not(:active):not(:focus-visible){
+  background-color:color-mix(in srgb,var(--button-active-bg) 88%,transparent) !important;
   border-radius:var(--radius-pill) !important;
   height:44px;
   min-height:44px;
