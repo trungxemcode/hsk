@@ -25,7 +25,9 @@ function syncLauncher(){
  const iconOnly=Boolean(dictionary||reading||music);
  launcher.toggleAttribute('data-chat-icon-only',iconOnly);
  const caption=!iconOnly&&document.body.classList.contains('mobile-ux')?'✨ Hỏi AI':'💬';
- if(launcher.textContent!==caption)launcher.textContent=caption;
+ if(isCard()){
+  if(!launcher.querySelector('svg'))launcher.innerHTML='<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M21 11.5a9 9 0 0 1-9 9 10 10 0 0 1-4-.9L3 21l1.4-5A9 9 0 1 1 21 11.5Z"/><path d="M8 11.5h.1m3.9 0h.1m3.9 0h.1"/></svg>';
+ }else if(launcher.textContent!==caption)launcher.textContent=caption;
  const label=dictionary?'Hỏi AI về từ '+lesson.title:reading?'Hỏi AI về bài đọc':music?'Hỏi AI về lời bài hát':originalChatLabel;
  launcher.setAttribute('aria-label',label);
  launcher.title=label;
