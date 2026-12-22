@@ -89,8 +89,6 @@ function exitFocus(){closeDialog(feedbackSheet.node);if(kind==='handwriting')$('
 function dialogHead(dialog){let head=dialog.querySelector('.mobile-dialog-focushead');if(!head){head=el('div',undefined,'mobile-dialog-focushead');const title=el('strong'),close=btn('×',()=>dialog.close());close.setAttribute('aria-label','Thoát và quay lại');head.append(title,close);dialog.prepend(head);}text(head.querySelector('strong'),dialog.id==='placementDialog'?(dialog.querySelector('.placement-progress')?.textContent||'Đánh giá trình độ'):($('writingStatus')?.textContent||'Học viết'));}
 function refreshFeedback(){if(!feedbackSheet.node.open||!feedbackSource?.isConnected)return;const controls=[...feedbackSource.querySelectorAll('button')].filter(b=>!b.closest('[hidden]')),labels=controls.map(b=>b.textContent.trim()),t=(feedbackSource.innerText||'').split('\n').filter(line=>!labels.includes(line.trim())).join('\n').trim().replace(/\\\\|\\r\\n|\\n|\\r|\\t/g,m=>m==='\\\\'?'\\\\':m==='\\t'?' ':m==='\\r'?'':'\n').replace(/\r\n?/g,'\n'),key=JSON.stringify([t,controls.map(b=>[b.textContent,b.disabled])]);if(feedbackBody.dataset.text===key)return;feedbackBody.dataset.text=key;feedbackBody.replaceChildren();const match=t.match(/Vì sao\s*:\s*([\s\S]*?)Ghi nhớ\s*:\s*([\s\S]*?)Ví dụ\s*:\s*([\s\S]*)/i);if(match){const list=el('ul');['Vì sao','Ghi nhớ','Ví dụ'].forEach((label,i)=>{const row=el('li');row.append(el('strong',label+': '),document.createTextNode(match[i+1].trim()));list.append(row);});feedbackBody.append(list);}else if(t)feedbackBody.append(el('p',t));else if(!controls.length)feedbackBody.append(el('p','Chưa có giải thích.'));for(const original of controls){const proxy=btn(original.textContent,()=>{original.click();refreshFeedback();});proxy.disabled=original.disabled;feedbackBody.append(proxy);}}
 function feedbackControls(){for(const id of ['quizFeedback','examFeedback']){const source=$(id);if(!source||!source.textContent.trim()||!visible(source))continue;let button=source.nextElementSibling;if(!button?.classList.contains('mobile-feedback-open')){button=btn('Xem đáp án và giải thích',()=>{feedbackSource=source;feedbackBody.dataset.text='';feedbackSheet.open();refreshFeedback();},'mobile-feedback-open');source.after(button);}hidden(button,!media.matches);}}
-const chatHome=document.createComment('lesson chat home');
-$('lessonChatButton')?.before(chatHome);
 function update(){frame=0;const mobile=media.matches;body.classList.toggle('mobile-ux',mobile);body.classList.toggle('mobile-mini-rail',mobile&&narrowRail.matches);const theme=$('themeToggle');if(theme){if(!themeAnchor){themeAnchor=document.createComment('theme home');theme.before(themeAnchor);}if(mobile&&theme.parentElement!==accountSettings)accountSettings.append(theme);else if(!mobile&&theme.previousSibling!==themeAnchor)themeAnchor.after(theme);}
  if(mobile&&outlineNode.nextSibling!==$('writingStage'))$('writingStage').before(outlineNode);else if(!mobile&&outlineNode.previousSibling!==outlineHome)outlineHome.after(outlineNode);
  if(mobile&&notebookSession.parentElement!==notebook)notebook.insertBefore(notebookSession,games.nextSibling);else if(!mobile&&notebookSession.parentElement===notebook)notebookSessionAnchor.after(notebookSession);
@@ -114,12 +112,8 @@ function update(){frame=0;const mobile=media.matches;body.classList.toggle('mobi
  // Center active lesson pill; completion dots refer only to actual overall evidence.
  if(mobile){document.querySelectorAll('.hub-group').forEach(d=>{if(d.open&&!d.dataset.mobileOpen){document.querySelectorAll('.hub-group').forEach(other=>{if(other!==d)other.open=false;delete other.dataset.mobileOpen;});d.dataset.mobileOpen='true';}else if(!d.open)delete d.dataset.mobileOpen;});}
  const chat=$('lessonChatButton');
- const headerActions=$('studioHeader')?.querySelector('.topbar-actions');
- const inHeader=mobile&&body.matches('.show-lessons.lesson-focus')&&headerActions&&!chat?.hasAttribute('data-chat-icon-only');
- if(chat&&inHeader&&chat.nextElementSibling!==headerActions)headerActions.before(chat);
- if(chat&&!inHeader&&chatHome.nextSibling!==chat)chatHome.after(chat);
  if(chat&&!chat.hasAttribute('data-chat-icon-only')){
-  const chatLabel=inHeader&&innerWidth<450?'AI':mobile?'✨ Hỏi AI':'💬';
+  const chatLabel=mobile?'✨ Hỏi AI':'💬';
   if(chat.textContent!==chatLabel)chat.textContent=chatLabel;
  }
  imageSearch.disabled=$('ocrChoose').disabled;refineMobile(mobile);feedbackControls();refreshFeedback();
