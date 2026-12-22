@@ -1,11 +1,10 @@
 {
-  "request": "Trong thẻ Từ vựng của Bài học trên mobile và PC, chạm chữ Hán hoặc pinyin để mở và thu gọn nghĩa, ví dụ thay cho hàng nút riêng.",
+  "request": "Flashcards trên điện thoại và PC: bật nút chat AI cho thẻ đang học và hỏi AI khi chọn văn bản trong thẻ hoặc ví dụ.",
   "excludedRoutes": [
-    "lessons"
+    "learn"
   ],
   "dataStableRoutes": [
     "home",
-    "learn",
     "quiz",
     "srs",
     "match-game",
