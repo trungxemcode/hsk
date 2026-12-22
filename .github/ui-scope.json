@@ -1,5 +1,5 @@
 {
-  "request": "PR #545: Sửa giao diện chi tiết bài học và các mục con trên PC và điện thoại, gồm Ôn nhanh, Học theo cách của tôi, Học tự động, Luyện nói, Hỏi AI và Đọc, ở chế độ sáng và tối.",
+  "request": "Sửa thao tác mở câu hỏi đọc hiểu, chuyển mục và bố cục nút trong bài học trên PC và điện thoại. Đưa Hỏi AI lên thanh trên khi đang ở chi tiết bài học trên mobile.",
   "excludedRoutes": [
     "lessons"
   ],

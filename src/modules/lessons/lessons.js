@@ -95,7 +95,17 @@ function render(){
 }
 function select(l){history.pushState({lesson:l.id},'','#lesson/'+l.id);selected=l;cardIndex=0;revealed=false;lessonSection='overview';status.textContent='';window.HSKLoading?.flash('Bài học HSK '+hsk+' đang load...','Bài '+l.number+' · '+l.vi,undefined,root);save(l.id,{startedAt:progress()[l.id]?.startedAt||Date.now()},true,true);document.querySelector('.workspace').scrollTop=0;}
 const lessonSteps=[['overview','Từ vựng'],['reading','Đọc & hội thoại'],['grammar','Ngữ pháp'],['practice','Luyện tập']];
-function changeSection(id,practiceMode){lessonSection=id;render();if(practiceMode)root.querySelector('[data-practice-mode='+practiceMode+']')?.click();const target=root.querySelector('.lesson-section:not([hidden])');if(target){target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView?.({block:'start',behavior:'auto'});}}
+function changeSection(id,practiceMode){
+ lessonSection=id;
+ render();
+ if(practiceMode)root.querySelector('[data-practice-mode='+practiceMode+']')?.click();
+ const section=root.querySelector('.lesson-section:not([hidden])');
+ if(!section)return;
+ const target=practiceMode==='check'?section.querySelector('.lesson-practice-check .lesson-test')||section:section;
+ target.tabIndex=-1;
+ target.focus({preventScroll:true});
+ target.scrollIntoView?.({block:'start',behavior:'auto'});
+}
 function masteryChips(meter,m,total,miniTotal){let chips=meter.querySelector('.lesson-evidence-chips');if(!chips){chips=el('div',undefined,'lesson-evidence-chips');meter.append(chips);}chips.replaceChildren();for(const label of [m.read?'✓ Đã xem bài':'Chưa đánh dấu đã xem',`Từ: ${m.quizReady}/${total}`,`Đọc hiểu: ${Math.round(m.content*100)}%`,`Ôn ngắn: ${m.miniReady}/${miniTotal}`,`SRS: ${m.srsReady}/${total} từ đủ 3 lượt`])chips.append(el('span',label));}
 function renderLesson(l,p){
  window.HSKVoiceManager?.warmUp?.();
@@ -135,7 +145,7 @@ function renderLesson(l,p){
  const missing=l.words.filter(w=>!api().match([w]).length);if(missing.length){const gaps=el('details',undefined,'lesson-sources');gaps.append(el('summary','Mục từ chưa có thẻ trong app · '+missing.length),el('p',missing.join('、')),el('p','Danh sách giáo trình có thêm tên riêng, từ bổ sung và mục chưa khớp dữ liệu hiện tại. Các mục này chưa được tính vào kiểm tra hay số từ đã thuộc.','hint'));vocabRoot.append(gaps);}
  overview.append(el('h4','Kiểm tra và ôn lại','lesson-list-heading'),actions);
  const context=overview.querySelector('.lesson-context');if(context)overview.append(context);
- if(views)for(let i=0;i<lessonSteps.length;i++){const [id]=lessonSteps[i],footer=el('nav',undefined,'lesson-step-footer');footer.setAttribute('aria-label','Đi tiếp trong bài học');if(i>0){const [prev,label]=lessonSteps[i-1];footer.append(button('← '+label,()=>changeSection(prev)));}if(i<lessonSteps.length-1){const [next,label]=lessonSteps[i+1];footer.append(button('Tiếp theo: '+label+' →',()=>changeSection(next),'lesson-step-next'));}else footer.append(button('Về danh sách bài học',goList));views[id].append(footer);}
+ if(views)for(let i=0;i<lessonSteps.length;i++){const [id]=lessonSteps[i],footer=el('nav',undefined,'lesson-step-footer');footer.setAttribute('aria-label','Đi tiếp trong bài học');if(i>0){const [prev,label]=lessonSteps[i-1];footer.append(button('← '+label,()=>changeSection(prev)));}if(i<lessonSteps.length-1){const [next,label]=lessonSteps[i+1];footer.append(button(label+'\u00a0→',()=>changeSection(next),'lesson-step-next'));}else footer.append(button('Về danh sách bài học',goList));views[id].append(footer);}
  const navigation=el('div',undefined,'lesson-actions lesson-outer-nav'),ls=course().lessons,position=ls.indexOf(l);if(position>0)navigation.append(button('← Bài trước',()=>select(ls[position-1])));if(position<ls.length-1)navigation.append(button('Bài tiếp →',()=>select(ls[position+1])));root.append(navigation);
 }
 function languageLine(x,list,index=0){
