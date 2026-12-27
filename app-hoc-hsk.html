@@ -607,7 +607,7 @@
 <script src="./src/modules/shell/mobile-layout.js?v=mobile-3" defer=""></script>
 <button id="lessonChatButton" class="lesson-chat-button" type="button" aria-label="Hỏi AI về bài học" title="Hỏi AI về bài học" aria-controls="lessonChatPanel" aria-expanded="false" hidden=""><span aria-hidden="true">💬</span></button>
 <section id="lessonSelectionPrompt" class="lesson-selection-prompt" aria-label="Hỏi AI về đoạn đã chọn" hidden="">
- <form id="lessonSelectionForm"><label for="lessonSelectionInput">Hỏi về đoạn đã chọn</label><textarea id="lessonSelectionInput" rows="2" maxlength="160" placeholder="Giải thích chi tiết ý này…" required=""></textarea><div><button id="lessonSelectionClose" type="button" aria-label="Đóng">×</button><button type="submit">Hỏi AI</button></div></form>
+ <form id="lessonSelectionForm"><label for="lessonSelectionInput">Hỏi về đoạn đã chọn</label><textarea id="lessonSelectionInput" rows="2" maxlength="160" placeholder="Giải thích chi tiết ý này…" required=""></textarea><output id="srsLookupResult" hidden=""></output><div><button id="lessonSelectionClose" type="button" aria-label="Đóng">×</button><button type="button" id="srsLookup" hidden="">Tra nghĩa</button><button type="submit">Hỏi AI</button></div></form>
 </section>
 <section id="lessonChatPanel" class="lesson-chat-panel" aria-label="Hỏi đáp AI về bài đang mở" hidden="">
  <header class="lesson-chat-head"><div><strong>Hỏi đáp bài học</strong><small id="lessonChatTitle"></small></div><button id="lessonChatClose" type="button" aria-label="Đóng hỏi đáp">×</button></header>

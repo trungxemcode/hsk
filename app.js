@@ -1829,6 +1829,7 @@ function initSrsSessionMeta(s){
 }
 const baseRenderMemorySrs=renderSrs;
 renderSrs=function(){
+ window.dispatchEvent(new Event('hsk-srs-context-end'));
  syncSrsMethodControls();
  srsStepUi=null;srsBatchCommit=null;memoryCurrentExample=null;
  clearSrsSuggestedRatings();removeSrsBatchSummary();resetSrsSingleAnswerVisibility(true);

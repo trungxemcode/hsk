@@ -1,5 +1,5 @@
 {
-  "request": "Căn hai ô chữ Hán và nghĩa trong mỗi hàng Nối nghĩa SRS trên điện thoại và PC, giữ kích thước khi chọn, báo sai và hiện pinyin.",
+  "request": "Hiện Tra nghĩa và Hỏi AI khi bôi chữ Hán trong câu và ví dụ SRS, trên điện thoại và PC.",
   "excludedRoutes": [
     "srs"
   ],
