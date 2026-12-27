@@ -9618,7 +9618,7 @@ html body:not(#_rd).studio-enabled #srsPanel > details.memory-schedule{
   border:1px solid var(--line);
   border-radius:var(--radius-btn);
   background:var(--surface);
-  padding:0;
+  padding:0 !important;
   margin:14px 0;
   overflow:hidden;
 }
