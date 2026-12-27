@@ -264,7 +264,9 @@
     "src/modules/admin/resource-sync.js",
     "seo-landing.css",
     "seo-offline-prewarm.js",
-    "tra-diem-hsk.html"
+    "tra-diem-hsk.html",
+    "srs-methods.css",
+    "src/modules/practice/srs-methods-core.js"
   ],
   "aliases": {
     "backup-core.js": "src/modules/backup/backup-core.js",
