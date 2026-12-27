@@ -101,8 +101,38 @@ const {chromium,webkit}=require('playwright'),http=require('http'),fs=require('f
   assert.equal(await page.locator('#lessonChatMessages .user').count(),0);
   await page.evaluate(()=>HSKStudio.navigate('home'));
   await launcher.waitFor({state:'hidden'});
+  await page.evaluate(()=>{
+   HSKStudio.navigate('srs');
+   const w=words.find(w=>w.han==='早'&&Number(w.hsk)===3);
+   const example={cn:'为了避开早高峰堵车，爸爸每天七点就开车出门。',vi:'Để tránh tắc đường giờ cao điểm.',pin:'Wèile bìkāi'};
+   HSKLessons.srs([{...w,practice:{...w.practice,examples:[example]}}]);
+  });
+  await page.locator('#srsActiveMethodSelect').selectOption('cloze_mcq');
+  await page.locator('.srs-mcq-options button').first().click();
+  const prompt=page.locator('#memoryContext .memory-sentence').first();
+  await prompt.evaluate(n=>n.scrollIntoView({block:'center'}));
+  await page.waitForTimeout(500);
+  const progress=await page.locator('#srsProgress').textContent();
+  await prompt.evaluate(n=>{
+   const i=n.textContent.indexOf('避开'),range=document.createRange();
+   range.setStart(n.firstChild,i);range.setEnd(n.firstChild,i+2);
+   getSelection().removeAllRanges();getSelection().addRange(range);
+  });
+  await hit('#srsLookup');
+  await page.waitForFunction(()=>document.querySelector('#srsLookupResult').textContent.includes('tránh'));
+  const meaning=await page.locator('#srsLookupResult').innerText();
+  assert.equal(meaning.split('bìkāi').length,2);
+  assert.equal(requests.length,2);
+  await hit('#lessonSelectionForm button[type=submit]');
+  await page.locator('#lessonChatMessages .assistant').first().waitFor();
+  assert.equal(requests[2].lesson.words[0].han,'避开');
+  assert.match(requests[2].question,/为了避开早高峰/);
+  await hit('#lessonChatClose');
+  assert.equal(await page.locator('#srsProgress').textContent(),progress);
+  await hit('#srsRatings [data-rating=good]');
+  await launcher.waitFor({state:'hidden'});
   assert.deepEqual(errors,[]);
-  console.log('PASS flashcard chat',width);
+  console.log('PASS flashcard chat and SRS lookup',width);
   await page.close();
  }
  }finally{await browser?.close();server.close();}

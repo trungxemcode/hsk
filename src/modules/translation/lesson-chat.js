@@ -7,6 +7,10 @@ const learnPanel=document.getElementById('learnPanel');
 const selectionLabel=selectionForm.querySelector('label');
 const originalSelectionLabel=selectionLabel.textContent;
 let selectedSentence='';
+const srsPanel=document.getElementById('srsPanel');
+const lookup=document.getElementById('srsLookup'),result=document.getElementById('srsLookupResult');
+let srsRange=null;
+function isSrsChat(){return lesson?.id==='srs-selection';}
 function isCard(){return lesson?.id.startsWith('flashcard-');}
 let lesson=null,history=[],pending=null,serial=0,config=null,selectedText='',selectionTimer=0;
 const musicAnswers=new Map();
@@ -18,7 +22,7 @@ function transportContext(context){
  }
  if(context.id.startsWith('reading-'))return {...context,id:'open-dictionary',sourceId:context.id,scope:'reading',content:{...context.content,context:('Bài đọc: '+context.title+'\n'+context.content.context).slice(0,600)}};if(!context.id.startsWith('music-'))return context;return {...context,id:'open-dictionary',sourceId:context.id,scope:'music',content:{...context.content,context:('Lời bài hát: '+context.title+'\n'+(context.content.lyrics||[]).map(c=>[c.hanzi,c.pinyin,c.vi].filter(Boolean).join(' · ')).join('\n')).slice(0,600)}};}
 function syncLauncher(){
- launcher.hidden=!lesson||!panel.hidden;
+ launcher.hidden=!lesson||isSrsChat()||!panel.hidden;
  const dictionary=lesson?.scope==='dictionary';
  const reading=lesson?.id.startsWith('reading-');
  const music=lesson?.id.startsWith('music-');
@@ -41,7 +45,7 @@ function normalizeNewlines(s){return typeof s==='string'?s.replace(/\\\\|\\r\\n|
 function setSubtitle(text){const value=String(text||'').trim();title.textContent=value&&value!==heading.textContent.trim()?value:'';title.hidden=!title.textContent;}
 function syncDictionaryContext(){
  const next=dictionaryIsVisible()?dictionaryContext:null;
- if(!next&&(isCard()||lesson?.scope!=='dictionary'))return;
+ if(!next&&(isCard()||isSrsChat()||lesson?.scope!=='dictionary'))return;
  if(next?.id===lesson?.id){lesson=next;return;}
  lesson=next;
  reset();close();hideSelectionPrompt();
@@ -90,6 +94,12 @@ function message(role,text){const row=document.createElement('div');row.classNam
 function hideSelectionPrompt(){
  clearTimeout(selectionTimer);
  selectionPrompt.hidden=true;
+ if(srsRange){
+  srsRange=null;
+  lookup.hidden=result.hidden=true;
+  selectionInput.hidden=false;
+  result.textContent='';
+ }
  selectedText=selectedSentence=selectionInput.value='';
  selectionLabel.textContent=originalSelectionLabel;
  selectionInput.required=true;
@@ -101,18 +111,18 @@ function positionSelectionPrompt(rect){
  selectionPrompt.style.top='0px';
  selectionPrompt.hidden=false;
  const height=selectionPrompt.getBoundingClientRect().height;
- const bar=isCard()&&document.querySelector('.mobile-focus-bar:not([hidden])');
- const actions=isCard()&&document.querySelector('.mobile-card-actions:not([hidden])');
+ const bar=(srsRange||isCard())&&document.querySelector('.mobile-focus-bar:not([hidden])');
+ const actions=srsRange?document.querySelector('body.mobile-focus #srsPanel :is(#srsRatings,#srsReveal,#srsBatchNext):not([hidden])'):isCard()&&document.querySelector('.mobile-card-actions:not([hidden])');
  const min=bar?bar.getBoundingClientRect().bottom+6:12;
- const bottom=actions?actions.getBoundingClientRect().top:window.innerHeight;
+ const bottom=actions?.getClientRects().length?actions.getBoundingClientRect().top:window.innerHeight;
  const top=rect.bottom+height+12<bottom?rect.bottom+8:rect.top-height-8;
  selectionPrompt.style.top=Math.max(min,Math.min(top,bottom-height-6))+'px';
 }
 function inspectSelection(){
  clearTimeout(selectionTimer);
  selectionTimer=setTimeout(()=>{
-  if(selectionPrompt.contains(document.activeElement))return;
-  if(!lesson||!panel.hidden||document.querySelector('dialog.guided-presentation[open]'))return hideSelectionPrompt();
+  if(selectionPrompt.contains(document.activeElement)&&!srsRange)return;
+  if(!panel.hidden||document.querySelector('dialog.guided-presentation[open]'))return hideSelectionPrompt();
   const selection=window.getSelection();
   if(!selection?.rangeCount||selection.isCollapsed)return hideSelectionPrompt();
   const range=selection.getRangeAt(0),node=range.commonAncestorContainer;
@@ -120,7 +130,20 @@ function inspectSelection(){
   const card=isCard();
   const section=element?.closest(card?'#learnPanel #example.show, #learnPanel #flashcard':'#lessonsContent .lesson-section');
   const text=selection.toString().replace(/\s+/g,' ').trim();
-  if(!section||text.length<(card?1:2))return hideSelectionPrompt();
+  const sentence=element?.closest('#srsCard :is(.memory-sentence,.dictionary-cn,.srs-sentence-text,#srsHan),#srsExample,#srsDictionaryExample,#memoryContext p');
+  if(srsPanel&&!srsPanel.hidden&&sentence&&sentence.getClientRects().length&&/\p{Script=Han}/u.test(text)){
+   hideSelectionPrompt();
+   srsRange=range.cloneRange();
+   selectedText=text.slice(0,160);
+   selectedSentence=sentence.textContent.trim();
+   selectionLabel.textContent='“'+selectedText.slice(0,36)+'”';
+   selectionInput.hidden=true;
+   selectionInput.required=false;
+   lookup.hidden=false;
+   positionSelectionPrompt(range.getBoundingClientRect());
+   return;
+  }
+  if(!lesson||!section||text.length<(card?1:2))return hideSelectionPrompt();
   selectedText=text.slice(0,280);
   if(card){
    selectedSentence=element.closest('.practice-example')?.querySelector('.dictionary-cn')?.textContent||document.getElementById('exCn')?.textContent||'';
@@ -129,6 +152,32 @@ function inspectSelection(){
   }
   positionSelectionPrompt(range.getBoundingClientRect());
  },180);
+}
+if(srsPanel&&lookup){
+ const clearSrs=()=>{
+  if(srsRange)hideSelectionPrompt();
+  if(isSrsChat()){lesson=null;reset();close();}
+ };
+ window.addEventListener('hsk-srs-context-end',clearSrs);
+ new MutationObserver(()=>{if(srsPanel.hidden)clearSrs();}).observe(srsPanel,{attributes:true,attributeFilter:['hidden']});
+ selectionForm.addEventListener('pointerdown',event=>{
+  if(srsRange&&event.target.closest('button'))event.preventDefault();
+ });
+ lookup.addEventListener('click',async()=>{
+  const range=srsRange;
+  if(!range)return;
+  result.hidden=false;
+  result.textContent='Đang tra…';
+  try{
+   const entries=await window.HSKOpenDictionary.lookupTerm(selectedText);
+   if(range!==srsRange)return;
+   result.textContent=entries.slice(0,4).map(w=>[w.pin,w.mean].filter(Boolean).join(' · ')).join('\n')||'Chưa có mục từ này. Bạn có thể hỏi AI theo câu gốc.';
+  }catch{
+   if(range!==srsRange)return;
+   result.textContent='Chưa tải được từ điển. Hãy kiểm tra kết nối.';
+  }
+  positionSelectionPrompt(range.getBoundingClientRect());
+ });
 }
 function ask(question,selection){if(!question||!lesson||pending)return;open();input.value='';sendQuestion(question,selection);}
 async function sendQuestion(question,selection){
@@ -159,6 +208,7 @@ async function sendQuestion(question,selection){
 window.addEventListener('hsk-lesson-context',event=>{
  const next=event.detail;
  // A late dismissal belongs to the hidden lesson, not the active deck.
+ if(!next&&isSrsChat())return;
  if(!next&&isCard()){syncFlashcard();return;}
  if(!next&&dictionaryIsVisible()&&dictionaryContext){syncDictionaryContext();return;}const changed=next?.id!==lesson?.id;lesson=next;if(changed){reset();close();hideSelectionPrompt();}syncLauncher();setSubtitle(lesson?'Bài '+lesson.number+' · '+lesson.vi:'');if(!lesson)close();});
 window.addEventListener('hsk-music-ask',event=>{const value=event.detail;if(!value?.lesson?.id?.startsWith('music-')||!value.question)return;if(lesson?.id!==value.lesson.id){reset();hideSelectionPrompt();}lesson=value.lesson;setSubtitle('Tra cứu lời · '+lesson.title);ask(value.question);});
@@ -173,6 +223,15 @@ document.getElementById('lessonSelectionClose').addEventListener('click',hideSel
 selectionForm.addEventListener('submit',event=>{
  event.preventDefault();
  const request=selectionInput.value.trim();
+ if(srsRange&&selectedText){
+  const han=selectedText,context=selectedSentence;
+  const hsk=Number(document.getElementById('srsLevel').textContent.match(/\d+/)?.[0])||1;
+  lesson={id:'srs-selection',scope:'dictionary',hsk,title:han,words:[{han,pin:'',mean:''}],content:{context}};
+  reset();hideSelectionPrompt();window.getSelection()?.removeAllRanges();
+  setSubtitle(han);
+  ask(('Giải thích pinyin, nghĩa và cách dùng của “'+han+'” trong câu: '+context).slice(0,500));
+  return;
+ }
  if(!selectedText||(!request&&!isCard()))return;
  const question=isCard()
   ?[`Giải thích “${selectedText}”`,request||'Nêu pinyin, nghĩa tiếng Việt và cách dùng trong ngữ cảnh.',selectedSentence&&'Câu gốc: '+selectedSentence].filter(Boolean).join('\n')

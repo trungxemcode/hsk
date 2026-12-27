@@ -566,3 +566,13 @@ html body.studio-enabled #srsPanel .srs-batch-next{
     padding:16px !important;
   }
 }
+
+#lessonSelectionPrompt #srsLookupResult{
+  white-space:pre-line;
+  overflow-wrap:anywhere;
+  max-height:18dvh;
+  overflow:auto;
+  line-height:1.5;
+}
+#lessonSelectionPrompt:has(#srsLookup:not([hidden])) button{min-height:44px}
+#lessonSelectionPrompt:has(#srsLookup:not([hidden])) label{overflow-wrap:anywhere}

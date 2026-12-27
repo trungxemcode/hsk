@@ -541,5 +541,20 @@
   window.addEventListener('hsk-account-ready',()=>{for(const r of rows){r.selected=null;r.previous=[];r.input.value='';r.hint.value='';}panel.querySelectorAll('.dictionary-ai-panel>div').forEach(n=>n.replaceChildren());result.replaceChildren();});panel.append(result);host.append(panel);
  }
  recoveryPanel($('searchPanel'),false);recoveryPanel($('comparePanel'),true);
- window.HSKOpenDictionary={recordUserConfirmedLookup:rememberPhoneticLookup,bulkAdd(words){const next=C.clean(JSON.parse(localStorage.getItem(C.KEY)||'{}')),byHan=new Map();for(const r of Object.values(next)){if(!byHan.has(r.word.han))byHan.set(r.word.han,[]);byHan.get(r.word.han).push(r);}let added=0;for(const w of words){if(!w||typeof w.han!=='string'||!w.han.trim()||typeof w.mean!=='string'||!w.mean.trim())continue;const value={han:w.han,trad:w.han,pin:w.pin||'',mean:w.mean,meanVi:w.mean,native:true},key=C.id(value),group=byHan.get(w.han)||[],duplicate=group.some(r=>!r.word.pin||!value.pin||C.sameReading(r.word.pin,value.pin));if(!duplicate&&!next[key]){const record=C.add({},value)[key];next[key]=record;group.push(record);byHan.set(w.han,group);added++;}}localStorage.setItem(C.KEY,JSON.stringify({version:1,items:next}));items=next;renderSrsHome();return {added,existing:words.length-added};},lookup:async q=>{const rows=await shard(q.codePointAt(0)%32);return rows.filter(r=>r[0]===q||r[1]===q);},prepare};renderSrsHome();prepare();
+ async function lookupTerm(text){
+  const local=getLocalViMap().get(text);
+  if(local?.length){
+   const readings=new Map();
+   for(const {pin,mean} of local){
+    if(!readings.has(pin))readings.set(pin,new Set());
+    for(const sense of mean.split(/[;；]/))if(sense.trim())readings.get(pin).add(sense.trim());
+   }
+   return Array.from(readings,([pin,senses])=>({pin,mean:[...senses].join('; ')}));
+  }
+  const rows=await shard(text.codePointAt(0)%32);
+  return rows.filter(row=>row[0]===text||row[1]===text).map(([han,trad,pin,gloss])=>({
+   pin:fmtPin(pin),mean:resolveLocalVi(han,trad,pin)||gloss.join('; ')
+  }));
+ }
+ window.HSKOpenDictionary={lookupTerm,recordUserConfirmedLookup:rememberPhoneticLookup,bulkAdd(words){const next=C.clean(JSON.parse(localStorage.getItem(C.KEY)||'{}')),byHan=new Map();for(const r of Object.values(next)){if(!byHan.has(r.word.han))byHan.set(r.word.han,[]);byHan.get(r.word.han).push(r);}let added=0;for(const w of words){if(!w||typeof w.han!=='string'||!w.han.trim()||typeof w.mean!=='string'||!w.mean.trim())continue;const value={han:w.han,trad:w.han,pin:w.pin||'',mean:w.mean,meanVi:w.mean,native:true},key=C.id(value),group=byHan.get(w.han)||[],duplicate=group.some(r=>!r.word.pin||!value.pin||C.sameReading(r.word.pin,value.pin));if(!duplicate&&!next[key]){const record=C.add({},value)[key];next[key]=record;group.push(record);byHan.set(w.han,group);added++;}}localStorage.setItem(C.KEY,JSON.stringify({version:1,items:next}));items=next;renderSrsHome();return {added,existing:words.length-added};},lookup:async q=>{const rows=await shard(q.codePointAt(0)%32);return rows.filter(r=>r[0]===q||r[1]===q);},prepare};renderSrsHome();prepare();
 })();
