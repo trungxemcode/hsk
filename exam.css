@@ -76,6 +76,9 @@ body.studio-enabled #examPractice .exam-type-card{margin:0;align-self:stretch}
 body.studio-enabled #examPractice .exam-type-card>span:first-child{display:grid;align-content:start;gap:7px}
 body.studio-enabled #examPractice .exam-type-card small{margin:0}
 body.studio-enabled #examPractice .exam-sources{margin-top:24px}
+@media(min-width:721px){
+  body.studio-enabled #examPractice .exam-type-meta{flex:0 0 auto;min-width:112px;text-align:right;white-space:nowrap}
+}
 @media(max-width:720px){
   body.studio-enabled #examPractice .exam-type-card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;min-height:0;padding:16px}
   body.studio-enabled #examPractice .exam-type-meta{flex:0 0 auto;align-self:flex-start}

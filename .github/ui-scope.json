@@ -1,17 +1,24 @@
 {
-  "request": "Hiện Tra nghĩa và Hỏi AI khi bôi chữ Hán trong câu và ví dụ SRS, trên điện thoại và PC.",
+  "request": "Căn khoảng cách các hộp, chữ và mũi tên mở rộng trên 16 trang theo gói hsk-5.7.1-all-fixes, PC và điện thoại, sáng và tối. Giữ các sửa đổi SRS của bản 5.7.2.",
   "excludedRoutes": [
-    "srs"
-  ],
-  "dataStableRoutes": [
     "home",
+    "lessons",
+    "practice",
     "learn",
     "quiz",
+    "srs",
+    "mistakes",
+    "compare",
+    "notebook",
     "match-game",
     "sentence-game",
-    "compare",
+    "exam",
+    "translator",
+    "account",
+    "profile",
     "about"
   ],
+  "dataStableRoutes": [],
   "stableDataFiles": [
     "content/data/words.js",
     "content/data/words.js.gz",
@@ -33,23 +40,8 @@
     "lesson-content-hsk5.json",
     "lesson-content-hsk6.json"
   ],
-  "baselineScripts": {
-    "compare": [
-      "app.js",
-      "src/ui/dictionary-relations.js"
-    ]
-  },
-  "contentPanelOverrides": {
-    "about": {
-      "#aboutPanel": "innerHTML"
-    },
-    "compare": {
-      "#compareIntro": "textContent"
-    },
-    "profile": {
-      "#studioKnownCount": "textContent"
-    }
-  },
+  "baselineScripts": {},
+  "contentPanelOverrides": {},
   "sharedContentOverrides": {
     "SMALL.studio-filter-count": "textContent"
   }
