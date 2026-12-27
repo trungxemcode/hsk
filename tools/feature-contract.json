@@ -2797,6 +2797,16 @@
         {"kind": "file", "file": "server/speaking.test.mjs", "value": ""},
         {"kind": "file", "file": "tools/check-speaking-ui.cjs", "value": ""}
       ]
+    },
+    {
+      "id": "layout-spacing-alignment-guard",
+      "name": "Kiểm tra đồng đều khoảng cách hộp, chevron và căn chỉnh chữ trên PC/mobile",
+      "checks": [
+        {"kind": "file", "file": "tools/check-layout-spacing-alignment-ui.cjs", "value": ""},
+        {"kind": "contains", "file": "redesign.css", "value": "LAYOUT, SPACING & TEXT ALIGNMENT POLISH"},
+        {"kind": "contains", "file": "practice-games.css", "value": "grid-auto-rows"},
+        {"kind": "contains", "file": "practice-selector.css", "value": ".ps-option .ps-copy small"}
+      ]
     }
   ]
 }

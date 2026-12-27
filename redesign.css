@@ -6944,8 +6944,8 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
    Desktop and Music/Music Play routes remain untouched.
    ========================================================================= */
 @media (max-width:720px), (orientation:landscape) and (max-height:500px) and (pointer:coarse){
-  /* 1. iOS Segmented Control (Search tabs, Writing modes, Notebook games) */
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) :is(#searchPanel > .studio-search-tabs,.writing-mode-bar,.mobile-notebook-games){
+  /* 1. iOS Segmented Control (Search tabs, Translator tabs, Writing modes, Notebook games) */
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) :is(#searchPanel > .studio-search-tabs,#translatorPanel > .studio-search-tabs,.writing-mode-bar,.mobile-notebook-games){
     background:var(--ios-seg-bg) !important;
     padding:3px !important;
     gap:3px !important;
@@ -6953,7 +6953,12 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     border-radius:var(--ios-radius-seg) !important;
     box-shadow:none !important;
   }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) :is(#searchPanel > .studio-search-tabs,.writing-mode-bar,.mobile-notebook-games) > button{
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #translatorPanel > .studio-search-tabs{
+    display:grid !important;
+    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    margin:0 0 14px !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) :is(#searchPanel > .studio-search-tabs,#translatorPanel > .studio-search-tabs,.writing-mode-bar,.mobile-notebook-games) > button{
     background:var(--palette-clear) !important;
     border:0 !important;
     border-radius:var(--ios-radius-seg-item) !important;
@@ -6963,7 +6968,13 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     min-height:44px !important;
     transition:background-color 160ms ease,color 160ms ease,box-shadow 160ms ease,transform 120ms cubic-bezier(.22,1,.36,1);
   }
-  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) :is(#searchPanel > .studio-search-tabs,.writing-mode-bar,.mobile-notebook-games) > button:is(.active,[aria-selected="true"],[aria-pressed="true"]){
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #translatorPanel > .studio-search-tabs > button{
+    padding:8px 4px !important;
+    font-size:13px !important;
+    white-space:normal !important;
+    line-height:1.25 !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) :is(#searchPanel > .studio-search-tabs,#translatorPanel > .studio-search-tabs,.writing-mode-bar,.mobile-notebook-games) > button:is(.active,[aria-selected="true"],[aria-pressed="true"]){
     background:var(--ios-seg-active) !important;
     color:var(--ink-strong) !important;
     font-weight:650 !important;
@@ -6994,17 +7005,22 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
     flex:none;
     width:8px;
     height:8px;
+    background:var(--palette-clear) !important;
+    -webkit-mask:none !important;
+    mask:none !important;
+    opacity:1 !important;
     border-right:1.8px solid var(--ios-chevron);
     border-bottom:1.8px solid var(--ios-chevron);
-    transform:rotate(-45deg);
+    transform:rotate(45deg) translateY(-2px);
     transition:transform 180ms cubic-bezier(.22,1,.36,1);
+    margin-left:auto;
     margin-right:2px;
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) :is(#accountPanel .mobile-account-group,.clean-disclosure,.mobile-home-stats)[open] > summary{
     border-bottom:0.5px solid var(--ios-hairline);
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) :is(#accountPanel .mobile-account-group,.clean-disclosure,.mobile-home-stats)[open] > summary::after{
-    transform:rotate(45deg);
+    transform:rotate(-135deg) translateY(-1px);
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) :is(#accountPanel .mobile-account-group,.clean-disclosure,.mobile-home-stats){
     padding:0 !important;
@@ -9393,6 +9409,273 @@ html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .less
   }
   html body:not(#_rd).studio-enabled.mobile-ux #realReadingPanel[data-from-lesson="1"] .rr-heading{
     justify-content:flex-end;
+  }
+}
+
+/* ============================================================================
+   LAYOUT, SPACING & TEXT ALIGNMENT POLISH (16 authorized routes only)
+   Protected routes (music, music-play, admin, search, ai-qa, sentence-editor,
+   study4, real-reading) are intentionally untouched.
+   ========================================================================= */
+
+/* 1. .field-row vertical alignment on authorized learning panels */
+@media (min-width:721px){
+  html body:not(#_rd).studio-enabled :is(#quizPanel,#srsPanel,#mistakesPanel,#comparePanel,#learnPanel) .field-row{
+    align-items:center;
+  }
+  html body:not(#_rd).studio-enabled :is(#quizPanel,#srsPanel,#mistakesPanel,#comparePanel,#learnPanel) .field-row > label{
+    margin:0;
+    line-height:1.4;
+  }
+}
+@media (max-width:720px){
+  html body:not(#_rd).studio-enabled.mobile-ux :is(#quizPanel,#srsPanel,#mistakesPanel,#comparePanel,#learnPanel) .field-row > label:first-child{
+    margin-top:0;
+  }
+}
+
+/* 2. Translator: breathing room below submit button on desktop & mobile */
+html body:not(#_rd).studio-enabled #translatorPanel #translationStatus{
+  margin:14px 0 8px !important;
+  line-height:1.5;
+}
+
+/* 3. About: centered stat labels and uniform vertical card spacing */
+html body:not(#_rd).studio-enabled #aboutPanel .about-hero{
+  margin-bottom:16px;
+}
+html body:not(#_rd).studio-enabled #aboutPanel .about-list{
+  gap:16px;
+}
+html body:not(#_rd).studio-enabled #aboutPanel .about-card{
+  margin:0;
+}
+html body:not(#_rd).studio-enabled #aboutPanel .mobile-home-stats{
+  margin-top:16px;
+}
+html body:not(#_rd).studio-enabled #aboutPanel .stats-stack > div{
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:16px 12px;
+  text-align:center;
+}
+html body:not(#_rd).studio-enabled #aboutPanel .stats-stack strong{
+  min-width:0;
+  line-height:1.25;
+}
+html body:not(#_rd).studio-enabled #aboutPanel .stats-stack small{
+  margin-left:0;
+}
+
+/* 4. Home: uniform mobile vertical rhythm & clean desktop progress link alignment */
+@media (max-width:720px), (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  html body:not(#_rd).studio-enabled.mobile-ux #studioHome.overview-v216 :is(.overview-search,#homeDailyWord,.mobile-today-hero,#planToday,.overview-custom-lesson,.mobile-home-stats){
+    margin-top:0 !important;
+    margin-bottom:12px !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux #studioHome.overview-v216 .section-row{
+    margin:14px 0 8px !important;
+  }
+}
+@media (min-width:721px){
+  html body:not(#_rd).studio-enabled:not(.mobile-ux) #studioHome .overview-progress-card button{
+    display:inline-flex;
+    align-items:center;
+    justify-content:flex-start;
+    padding:4px 0 !important;
+    min-height:36px;
+    background:var(--palette-clear) !important;
+    border:0 !important;
+    box-shadow:none !important;
+    color:var(--accent-ink) !important;
+    font-weight:700;
+  }
+  html body:not(#_rd).studio-enabled:not(.mobile-ux) #studioHome #homePlanSettings[open] > #planEmpty{
+    margin-top:8px;
+  }
+}
+
+/* 5. Lessons: full desktop panel width, cleaner focus outline & mini help alignment */
+@media (min-width:721px){
+  html body:not(#_rd).studio-enabled #lessonsPanel{
+    max-width:1120px !important;
+    width:100% !important;
+    margin-inline:0 !important;
+  }
+}
+html body:not(#_rd).studio-enabled.show-lessons.lesson-focus #lessonsPanel .lesson-section:focus-visible{
+  border-radius:var(--radius-card);
+  outline-offset:6px;
+}
+html body:not(#_rd).studio-enabled #lessonsPanel .lesson-catalog-header{
+  align-items:end;
+}
+html body:not(#_rd).studio-enabled #lessonsPanel .lesson-mini .lesson-practice-help{
+  margin:12px 0 !important;
+}
+html body:not(#_rd).studio-enabled #lessonsPanel .lesson-mini .lesson-practice-help > summary{
+  padding-inline:12px !important;
+  margin-inline:0 !important;
+}
+
+/* 6. Learn: full-width tool cards on mobile & full-width status select on desktop */
+html body:not(#_rd).studio-enabled #learnPanel .flash-tools{
+  width:100%;
+  min-width:0;
+  align-items:stretch;
+}
+html body:not(#_rd).studio-enabled #learnPanel .tool-card{
+  width:100%;
+  max-width:100%;
+  box-sizing:border-box;
+}
+html body:not(#_rd).studio-enabled #learnPanel .tool-card .field-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:6px;
+  width:100%;
+  margin:0;
+  align-items:stretch;
+}
+html body:not(#_rd).studio-enabled #learnPanel .tool-card .field-row :is(label,select){
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0;
+  margin:0;
+  box-sizing:border-box;
+}
+
+/* 7. Notebook: single-row aligned hanzi/pinyin/chevron on mobile saved entries */
+@media (max-width:720px), (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  html body:not(#_rd).studio-enabled.mobile-ux #notebookPanel .dictionary-row-summary{
+    display:grid !important;
+    grid-template-columns:minmax(52px,auto) minmax(0,1fr) auto !important;
+    align-items:center !important;
+    gap:4px 10px !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux #notebookPanel .dictionary-row-han{
+    grid-column:1;
+    grid-row:1;
+    line-height:1.25;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux #notebookPanel .dictionary-row-pinyin{
+    grid-column:2;
+    grid-row:1;
+    text-align:right;
+    padding-right:4px;
+    line-height:1.25;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux #notebookPanel .dictionary-row-summary::after{
+    position:static !important;
+    grid-column:3;
+    grid-row:1;
+    margin-left:0 !important;
+    align-self:center;
+    width:8px;
+    height:8px;
+    background:var(--palette-clear) !important;
+    -webkit-mask:none !important;
+    mask:none !important;
+    opacity:1 !important;
+    border-right:1.8px solid var(--ios-chevron);
+    border-bottom:1.8px solid var(--ios-chevron);
+    transform:rotate(45deg) translateY(-2px);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux #notebookPanel .dictionary-row[open] > .dictionary-row-summary::after{
+    transform:rotate(-135deg) translateY(-1px);
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux #notebookPanel .dictionary-row-meaning{
+    grid-column:1 / -1;
+    grid-row:2;
+  }
+}
+
+/* 8. Mistakes: align #adaptiveAnalysis columns & normalize section rhythm */
+html body:not(#_rd).studio-enabled #mistakesPanel #adaptiveAnalysis{
+  align-items:start;
+  gap:14px;
+  margin:12px 0 14px;
+}
+html body:not(#_rd).studio-enabled #mistakesPanel #adaptiveAnalysis > p{
+  margin-top:0 !important;
+  margin-bottom:0;
+}
+html body:not(#_rd).studio-enabled #mistakesPanel > h3{
+  margin:16px 0 10px;
+}
+html body:not(#_rd).studio-enabled #mistakesPanel > :is(#mistakeWords,#mistakeList):empty{
+  display:none;
+}
+html body:not(#_rd).studio-enabled #mistakesPanel .field-row{
+  margin:14px 0;
+}
+
+/* 9. SRS: consistent disclosure card styling & vertical section spacing */
+html body:not(#_rd).studio-enabled #srsPanel > details.push-settings,
+html body:not(#_rd).studio-enabled #srsPanel > details.memory-schedule{
+  border:1px solid var(--line);
+  border-radius:var(--radius-btn);
+  background:var(--surface);
+  padding:0;
+  margin:14px 0;
+  overflow:hidden;
+}
+html body:not(#_rd).studio-enabled #srsPanel > :is(details.push-settings,details.memory-schedule) > summary{
+  padding:12px 14px !important;
+  margin:0 !important;
+  min-height:44px;
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+html body:not(#_rd).studio-enabled #srsPanel > :is(details.push-settings,details.memory-schedule)[open] > :not(summary){
+  margin:10px 14px 12px;
+}
+html body:not(#_rd).studio-enabled #srsPanel > :is(p.hint,#srsMethodPicker,.memory-options,#srsStats){
+  margin:14px 0;
+}
+
+/* 10. Quiz & Compare: uniform vertical rhythm & tidy fieldset spacing */
+html body:not(#_rd).studio-enabled #quizPanel #quizForm > :is(.quiz-level-picker,.field-row,fieldset,.adaptive-option){
+  margin:14px 0 !important;
+}
+html body:not(#_rd).studio-enabled #quizPanel fieldset{
+  padding:14px 16px 12px !important;
+}
+html body:not(#_rd).studio-enabled #quizPanel legend{
+  margin-bottom:4px;
+}
+html body:not(#_rd).studio-enabled #comparePanel :is(.confusion-tabs,.field-row,#compareSummary,#compareStart,#compareGroups){
+  margin-top:0 !important;
+  margin-bottom:14px !important;
+}
+html body:not(#_rd).studio-enabled #comparePanel #compareGroups > :first-child{
+  margin-top:0 !important;
+}
+
+/* 11. Mobile Account/Profile vertical rhythm (desktop untouched for spacing test) */
+@media (max-width:720px), (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  html body:not(#_rd).studio-enabled.mobile-ux #accountPanel > #accountBadge{
+    margin:0 !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux #accountPanel#accountPanel#accountPanel#accountPanel > #accountStatus{
+    margin:12px 0 !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux #accountPanel > :is(#mobileAccountAuth,#mobileAccountSystem,#mobileAccountPrivacy){
+    margin:0 0 12px !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux #accountPanel > footer.account-version{
+    margin:12px 0 16px !important;
+  }
+  html body:not(#_rd).studio-enabled.mobile-ux #accountPanel > footer.account-version ~ #accountSettingsView{
+    margin-top:16px !important;
+  }
+  /* Consistent compact 16px gap below mobile < Quay lai subpage bar */
+  html body:not(#_rd).studio-enabled.mobile-ux #iosSubpageBar:not([hidden]) ~ :is(#quizPanel,#srsPanel,#mistakesPanel,#comparePanel,#translatorPanel,#accountPanel,#aboutPanel){
+    padding-top:6px !important;
   }
 }
 

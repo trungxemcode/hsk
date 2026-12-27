@@ -179,12 +179,15 @@ test('data-driven pages stay under strict visual comparison with shared baseline
 test('only the exact about and compare copy panels are normalized; route geometry remains measured',()=>{
  const fs=require('node:fs'),config=JSON.parse(fs.readFileSync('.github/ui-scope.json','utf8'));
  assert.deepEqual(config.sharedContentOverrides,{'SMALL.studio-filter-count':'textContent'});
- assert.deepEqual(config.contentPanelOverrides,{
+ // Only routes under visual comparison may use baseline fixtures.
+ const protectedRoutes=scope(config);
+ const protectedFixtures=fixtures=>Object.fromEntries(Object.entries(fixtures).filter(([route])=>protectedRoutes.includes(route)));
+ assert.deepEqual(config.contentPanelOverrides,protectedFixtures({
   about:{'#aboutPanel':'innerHTML'},
   compare:{'#compareIntro':'textContent'},
   profile:{'#studioKnownCount':'textContent'}
- });
- assert.deepEqual(config.baselineScripts,{compare:['app.js','src/ui/dictionary-relations.js']});
+ }));
+ assert.deepEqual(config.baselineScripts,protectedFixtures({compare:['app.js','src/ui/dictionary-relations.js']}));
  const source=fs.readFileSync(require('node:path').join(__dirname,'check-ui-outside-scope.cjs'),'utf8');
  assert.match(source,/contentPanelOverrides/);
  assert.match(source,/baselineHTML/);

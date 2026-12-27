@@ -78,7 +78,7 @@
 
 /* Two initially collapsed choosers. Legacy cards remain for feature integrations only. */
 #studioPractice>.hub-intro,#studioPractice>#studioReview,#studioPractice>#practiceGroup{display:none!important}
-#studioPractice .ps-picker{display:grid;gap:12px;margin-bottom:18px}
+#studioPractice .ps-picker{display:grid;gap:12px;margin-bottom:12px}
 #studioPractice .ps-disclosure{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);overflow:hidden}
 #studioPractice .ps-disclosure-summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:82px;padding:14px 16px;cursor:pointer;color:var(--ink);user-select:none}
 #studioPractice .ps-disclosure-summary::-webkit-details-marker{display:none}
@@ -107,7 +107,7 @@ html[data-theme=dark] #studioPractice .ps-disclosure{background:var(--surface);c
  #studioPractice .ps-icon{width:35px;height:35px;min-width:35px;min-height:35px}
  #studioPractice .ps-icon svg{width:20px;height:20px}
  #studioPractice .ps-copy strong{font-size:12px;overflow-wrap:anywhere}
- #studioPractice .ps-copy small{display:none}
+ #studioPractice .ps-option .ps-copy small{display:none}
  #studioPractice .ps-check{width:17px;height:17px;min-width:17px;font-size:11px}
  #studioPractice .ps-disclosure-summary{min-height:74px;padding:12px;gap:9px}
  #studioPractice .ps-summary-icon{width:36px;height:36px}
@@ -117,6 +117,8 @@ html[data-theme=dark] #studioPractice .ps-disclosure{background:var(--surface);c
  #studioPractice .ps-tools p{font-size:11px;flex:1}
  #studioPractice .ps-start-row{position:static;background:var(--palette-clear);padding:6px 0 0}
  #studioPractice .ps-start-row p:empty{display:none}
+ #studioPractice .ps-exam-entry{min-height:74px;padding:12px;gap:9px;margin:0 0 12px;border-radius:var(--radius-btn)}
+ #studioPractice .ps-exam-entry .ps-icon{width:36px;height:36px;min-width:36px;min-height:36px}
 }
 @media(max-width:360px){
  #studioPractice .ps-option{min-height:58px}
@@ -126,9 +128,13 @@ html[data-theme=dark] #studioPractice .ps-disclosure{background:var(--surface);c
 }
 
 /* Standalone exam entry outside the mixed practice chooser. */
-#studioPractice .ps-exam-entry{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:18px;margin:0 0 26px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface);color:var(--ink);text-align:left;min-height:88px}
+#studioPractice .ps-exam-entry{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:14px 16px;margin:0 0 12px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface);color:var(--ink);text-align:left;min-height:82px}
+#studioPractice .ps-exam-entry .ps-icon{width:44px;height:44px;min-width:44px;min-height:44px}
 #studioPractice .ps-exam-entry>.ps-copy{flex:1}
+#studioPractice .ps-exam-entry .ps-copy strong{font-size:clamp(15px,2vw,19px);line-height:1.25}
+#studioPractice .ps-exam-entry .ps-copy small{font-size:12px;font-weight:650;color:var(--muted)}
 #studioPractice .ps-exam-entry>span:last-child{font-size:22px;color:var(--accent-dark)}
+#studioPractice #coachDisclosure{margin:0;border-radius:var(--radius-card)}
 
 
 /* In-app Study4 exam & listening runner */
