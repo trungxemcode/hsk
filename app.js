@@ -1440,7 +1440,7 @@ function rateSrs(rating) {
 }
 function clearSessions() {
  resetQuiz('Đã đổi HSK. Bấm Bắt đầu để tạo lượt mới.');
- srsSession=null;$('srsCard').hidden=true;$('srsRatings').hidden=true;$('srsProgress').textContent='';$('srsMessage').textContent='Đã đổi HSK. Bấm Bắt đầu phiên ôn.';
+ srsSession=null;$('srsCard').hidden=true;$('srsRatings').hidden=true;if($('srsBatchNext'))$('srsBatchNext').hidden=true;$('srsProgress').textContent='';$('srsMessage').textContent='Đã đổi HSK. Bấm Bắt đầu phiên ôn.';
 }
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{rebuildDeck(currentWords[index]);switchMode(b.dataset.mode);});
 document.querySelectorAll('.filter-btn').forEach(b=>{
@@ -1727,31 +1727,487 @@ renderMistakes();renderComparisons();
 
   // Use the existing progress record and timestamps; never replace prior progress.
 const MEMORY_PREF_KEY='hsk-memory-preferences-v1';
-let memoryPrefs={context:true,newWords:true};
-try{const p=JSON.parse(localStorage.getItem(MEMORY_PREF_KEY)||'{}');for(const k of ['context','newWords'])if(typeof p[k]==='boolean')memoryPrefs[k]=p[k];}catch(e){}
+const srsCore=()=>window.HSKSrsMethodsCore;
+let memoryPrefs={context:true,newWords:true,method:'mix'};
+try{
+ const p=JSON.parse(localStorage.getItem(MEMORY_PREF_KEY)||'{}');
+ for(const k of ['context','newWords'])if(typeof p[k]==='boolean')memoryPrefs[k]=p[k];
+ if(typeof p.method==='string'&&(!srsCore()||srsCore().METHOD_IDS.includes(p.method)))memoryPrefs.method=p.method;
+}catch(e){}
 function saveMemoryPrefs(){try{localStorage.setItem(MEMORY_PREF_KEY,JSON.stringify(memoryPrefs));}catch(e){storageWarning();}}
 function memoryExamples(w){return (w.practice?.examples||[]).filter(e=>e.cn&&e.cn.includes(w.han));}
 let memoryCurrentExample=null;
+let srsStepUi=null;
+let srsBatchCommit=null;
+const SRS_RATING_LABELS={again:'Quên',hard:'Khó',good:'Nhớ',easy:'Dễ'};
+function srsMethodBadgeText(step){
+ if(!step)return 'Thẻ lật';
+ if(step.kind==='cloze_mcq')return 'Điền từ vào câu';
+ if(step.kind==='vocab_mcq')return step.subkind==='mean_to_han'?'Chọn chữ Hán':'Chọn nghĩa đúng';
+ if(step.kind==='match_pairs')return 'Nối chữ Hán ↔ Nghĩa';
+ if(step.kind==='sentence_order')return 'Sắp xếp câu';
+ return memoryCurrentExample?'Tự nhớ trong câu':'Thẻ lật';
+}
+function srsSpeechSlot(){
+ let slot=$('srsCard')?.querySelector('.srs-speech-slot');
+ if(!slot&&$('srsHan')){$('srsHan').after(slot=relationElement('div','','srs-speech-slot'));}
+ return slot;
+}
+function syncSrsSpeech(w,show){
+ const slot=srsSpeechSlot();if(!slot)return;
+ slot.replaceChildren();
+ if(show&&w&&window.HSKSpeech?.button){
+  const b=window.HSKSpeech.button(w.han,'Nghe phát âm '+w.han);
+  if(b)slot.append(b);
+ }
+ slot.hidden=!slot.childNodes.length;
+}
+function syncSrsMethodControls(){
+ const C=srsCore();if(!C)return;
+ if(!C.METHOD_IDS.includes(memoryPrefs.method))memoryPrefs.method='mix';
+ const wrap=$('srsMethodButtons');
+ if(wrap&&!wrap.children.length){
+  for(const m of C.METHODS){
+   const b=document.createElement('button');b.type='button';b.className='srs-method-chip';b.dataset.srsMethod=m.id;b.textContent=m.shortLabel;
+   b.onclick=()=>{
+    memoryPrefs.method=m.id;saveMemoryPrefs();syncSrsMethodControls();
+    if(srsSession?.queue?.length){srsSession.currentStep=null;srsSession.stepKey='';renderSrs();}
+   };
+   wrap.append(b);
+  }
+ }
+ if(wrap)for(const b of wrap.querySelectorAll('[data-srs-method]')){
+  const active=b.dataset.srsMethod===memoryPrefs.method;
+  b.setAttribute('aria-pressed',String(active));b.classList.toggle('active',active);
+ }
+ const sel=$('srsActiveMethodSelect');
+ if(sel&&!sel.options.length){
+  for(const m of C.METHODS){
+   const opt=document.createElement('option');opt.value=m.id;opt.textContent=m.shortLabel;sel.append(opt);
+  }
+  sel.onchange=()=>{
+   memoryPrefs.method=sel.value;saveMemoryPrefs();syncSrsMethodControls();
+   if(srsSession?.queue?.length){srsSession.currentStep=null;srsSession.stepKey='';renderSrs();}
+  };
+ }
+ if(sel)sel.value=memoryPrefs.method;
+ const desc=$('srsMethodDesc');if(desc)desc.textContent=C.methodMeta(memoryPrefs.method).desc;
+}
+function clearSrsSuggestedRatings(){
+ document.querySelectorAll('#srsRatings [data-rating]').forEach(b=>{b.classList.remove('is-suggested');b.removeAttribute('data-suggested');});
+}
+function resetSrsSingleAnswerVisibility(show){
+ for(const id of ['srsPin','srsMean','srsHv','srsExample','srsDictionaryExample']){
+  const el=$(id);if(el)el.hidden=!show;
+ }
+}
+function removeSrsBatchSummary(){
+ $('srsAnswer')?.querySelector('.srs-batch-summary')?.remove();
+}
+function revealSingleWordStep({suggestedRating=null,verdictText='',verdictOk=null}={}){
+ const w=srsSession?.queue?.[0];if(!w)return;
+ removeSrsBatchSummary();resetSrsSingleAnswerVisibility(true);
+ const oldVerdict=$('memoryContext')?.querySelector('.srs-verdict');if(oldVerdict)oldVerdict.remove();
+ if(verdictText&&$('memoryContext')){
+  const v=relationElement('p',verdictText,'srs-verdict'+(verdictOk===true?' is-ok':verdictOk===false?' is-err':''));
+  v.setAttribute('role','status');$('memoryContext').append(v);
+ }
+ $('srsHan').hidden=false;syncSrsSpeech(w,true);
+ $('srsAnswer').hidden=false;$('srsReveal').hidden=true;if($('srsBatchNext'))$('srsBatchNext').hidden=true;
+ $('srsRatings').hidden=false;clearSrsSuggestedRatings();
+ if(suggestedRating){
+  const target=document.querySelector(`#srsRatings [data-rating="${suggestedRating}"]`);
+  if(target){target.classList.add('is-suggested');target.setAttribute('data-suggested','true');}
+ }
+}
+function initSrsSessionMeta(s){
+ if(!s)return s;
+ if(!Number.isInteger(s.stepIndex))s.stepIndex=0;
+ if(typeof s.lastMethod!=='string')s.lastMethod='';
+ s.currentStep=null;s.stepKey='';
+ return s;
+}
 const baseRenderMemorySrs=renderSrs;
 renderSrs=function(){
- baseRenderMemorySrs();const w=srsSession?.queue[0],root=$('memoryContext');root.replaceChildren();root.hidden=!w||!memoryPrefs.context;$('srsHan').hidden=!!w&&memoryPrefs.context;memoryCurrentExample=null;
- if(!w)return;
- const r=recordOf(w);$('memoryWordDates').textContent=`Lần ôn gần nhất: ${memoryDate(r?.lastReview)} · Hẹn ôn: ${memoryDate(r?.due)}`;
- if(!memoryPrefs.context)return;
- const examples=memoryExamples(w);
- if(!examples.length){$('srsHan').hidden=false;root.append(relationElement('p','Chưa có câu phù hợp để che từ; ôn bằng thẻ từ.'));return;}
- memoryCurrentExample=examples[(r?.contextSeen||0)%examples.length];
- root.append(relationElement('p','Nhớ lại từ phù hợp với câu, rồi bấm Xem đáp án.','hint'));
- root.append(relationElement('p',memoryCurrentExample.cn.split(w.han).join('＿＿＿'),'memory-sentence'));
- const input=document.createElement('input');input.id='memoryRecall';input.placeholder='Tự nhập từ nếu muốn';input.setAttribute('aria-label','Từ cần nhớ trong câu');input.autocomplete='off';root.append(input);
+ syncSrsMethodControls();
+ srsStepUi=null;srsBatchCommit=null;memoryCurrentExample=null;
+ clearSrsSuggestedRatings();removeSrsBatchSummary();resetSrsSingleAnswerVisibility(true);
+ if($('srsBatchNext'))$('srsBatchNext').hidden=true;
+ const C=srsCore();
+ baseRenderMemorySrs();
+ const root=$('memoryContext');root.replaceChildren();
+ const s=srsSession,w=s?.queue?.[0];
+ if(!w){root.hidden=true;syncSrsSpeech(null,false);return;}
+ const r=recordOf(w);
+ $('memoryWordDates').textContent=`Lần ôn gần nhất: ${memoryDate(r?.lastReview)} · Hẹn ôn: ${memoryDate(r?.due)}`;
+ if(!C){
+  root.hidden=!memoryPrefs.context;$('srsHan').hidden=memoryPrefs.context;
+  if(!memoryPrefs.context){syncSrsSpeech(w,true);return;}
+  const examples=memoryExamples(w);
+  if(!examples.length){$('srsHan').hidden=false;syncSrsSpeech(w,true);root.append(relationElement('p','Chưa có câu phù hợp để che từ; ôn bằng thẻ từ.'));return;}
+  memoryCurrentExample=examples[(r?.contextSeen||0)%examples.length];syncSrsSpeech(w,false);
+  root.append(relationElement('p','Nhớ lại từ phù hợp với câu, rồi bấm Xem đáp án.','hint'));
+  root.append(relationElement('p',memoryCurrentExample.cn.split(w.han).join('＿＿＿'),'memory-sentence'));
+  const input=document.createElement('input');input.id='memoryRecall';input.placeholder='Tự nhập từ nếu muốn';input.setAttribute('aria-label','Từ cần nhớ trong câu');input.autocomplete='off';root.append(input);
+  return;
+ }
+ const stepKey=[wordKey(w),memoryPrefs.method,s.stepIndex||0,Number(memoryPrefs.context)].join('|');
+ let step=s.stepKey===stepKey?s.currentStep:null;
+ if(!step){
+  step=C.pickAndBuildStep({
+   method:memoryPrefs.method,
+   queue:s.queue,
+   stepIndex:s.stepIndex||0,
+   contextEnabled:memoryPrefs.context,
+   record:r,
+   lastMethod:s.lastMethod||'',
+   candidatePool:levelWords(),
+   allWords:words,
+   examplesOf:memoryExamples,
+   sensesOf:word=>sensesMap.get(word)||[],
+   nearSenses,
+   wordKey,
+   segmentsFn:window.HSKPracticeGamesCore?.segments
+  });
+  s.currentStep=step;s.stepKey=stepKey;
+ }
+ if(step.kind==='match_pairs'&&step.queueKeys.length>1){
+  $('srsProgress').textContent=`Từ ${s.done+1} / ${s.total} · Ghép ${step.queueKeys.length} từ · Đã ôn: ${s.done}`;
+ }else{
+  $('srsProgress').textContent=`Từ ${s.done+1} / ${s.total} · Đã ôn: ${s.done}`;
+ }
+ if(step.kind==='cloze_mcq'){
+  memoryCurrentExample=step.item;root.hidden=false;$('srsHan').hidden=true;syncSrsSpeech(w,false);
+  root.append(relationElement('p','Chọn từ phù hợp để điền vào câu:','hint'));
+  const sentenceNode=relationElement('p',step.item.blank,'memory-sentence');root.append(sentenceNode);
+  if(step.item.vi)root.append(relationElement('p','Nghĩa: '+step.item.vi,'srs-context-vi'));
+  const optsBox=relationElement('div','','srs-mcq-options answers is-compact');
+  let answered=false;
+  const finish=(chosenIdx,viaReveal=false)=>{
+   if(answered)return;answered=true;
+   const btns=[...optsBox.children];
+   btns.forEach((b,j)=>{b.disabled=true;if(step.options[j].correct)b.classList.add('correct');else if(j===chosenIdx)b.classList.add('wrong');});
+   sentenceNode.textContent=step.item.cn;
+   if(step.item.pin)sentenceNode.after(pinyinLine(step.item.pin));
+   const isCorrect=!viaReveal&&chosenIdx>=0&&step.options[chosenIdx].correct;
+   const suggested=C.suggestRating({kind:'cloze_mcq',correct:isCorrect,revealedWithoutAttempt:viaReveal});
+   const verdict=viaReveal?'Đáp án đúng: '+step.answer+'. Hãy tự chấm mức nhớ bên dưới.':(isCorrect?'✓ Chính xác!':'× Chưa đúng. Đáp án đúng là '+step.answer+'.');
+   revealSingleWordStep({suggestedRating:suggested,verdictText:verdict,verdictOk:viaReveal?null:isCorrect});
+  };
+  step.options.forEach((opt,i)=>{
+   const b=document.createElement('button');b.type='button';b.textContent=`${String.fromCharCode(65+i)}. ${opt.text}`;
+   b.onclick=()=>finish(i,false);optsBox.append(b);
+  });
+  root.append(optsBox);
+  srsStepUi={kind:'cloze_mcq',reveal:()=>finish(-1,true)};
+ }else if(step.kind==='vocab_mcq'){
+  const isHanToMean=step.subkind==='han_to_mean';
+  root.hidden=false;$('srsHan').hidden=!isHanToMean;syncSrsSpeech(w,isHanToMean);
+  root.append(relationElement('p',isHanToMean?'Chọn nghĩa tiếng Việt phù hợp:':'Chọn từ tiếng Trung có nghĩa:','hint'));
+  if(!isHanToMean)root.append(relationElement('p',step.promptSense,'srs-meaning-prompt'));
+  const optsBox=relationElement('div','','srs-mcq-options answers '+(isHanToMean?'is-stack':'is-compact'));
+  let answered=false;
+  const finish=(chosenIdx,viaReveal=false)=>{
+   if(answered)return;answered=true;
+   const btns=[...optsBox.children];
+   btns.forEach((b,j)=>{b.disabled=true;if(step.options[j].correct)b.classList.add('correct');else if(j===chosenIdx)b.classList.add('wrong');});
+   const isCorrect=!viaReveal&&chosenIdx>=0&&step.options[chosenIdx].correct;
+   const correctOpt=step.options.find(o=>o.correct);
+   const suggested=C.suggestRating({kind:'vocab_mcq',correct:isCorrect,revealedWithoutAttempt:viaReveal});
+   const verdict=viaReveal?'Đáp án đúng: '+(correctOpt?.text||w.han)+'. Hãy tự chấm mức nhớ bên dưới.':(isCorrect?'✓ Chính xác!':'× Chưa đúng. Đáp án đúng là '+(correctOpt?.text||w.han)+'.');
+   revealSingleWordStep({suggestedRating:suggested,verdictText:verdict,verdictOk:viaReveal?null:isCorrect});
+  };
+  step.options.forEach((opt,i)=>{
+   const b=document.createElement('button');b.type='button';b.textContent=`${String.fromCharCode(65+i)}. ${opt.text}`;
+   b.onclick=()=>finish(i,false);optsBox.append(b);
+  });
+  root.append(optsBox);
+  srsStepUi={kind:'vocab_mcq',reveal:()=>finish(-1,true)};
+ }else if(step.kind==='match_pairs'){
+  root.hidden=false;$('srsHan').hidden=true;syncSrsSpeech(null,false);
+  root.append(relationElement('p','Chạm 1 chữ Hán và 1 nghĩa tương ứng để nối cặp:','hint'));
+  const grid=relationElement('div','','srs-match-grid');
+  const leftCol=relationElement('div','','srs-match-col');
+  const rightCol=relationElement('div','','srs-match-col');
+  const statusNode=relationElement('p',`Đã nối: 0 / ${step.pairs.length} cặp`,'srs-match-status hint');
+  statusNode.setAttribute('role','status');
+  const leftBtns=new Map(),rightBtns=new Map();
+  let pickedLeft=null,pickedRight=null,finished=false;
+  const matchedIds=new Set(),wrongById=new Map();
+  const clearPressed=()=>{
+   for(const b of leftBtns.values())b.setAttribute('aria-pressed','false');
+   for(const b of rightBtns.values())b.setAttribute('aria-pressed','false');
+  };
+  const markMatched=pair=>{
+   matchedIds.add(pair.id);
+   const lb=leftBtns.get(pair.id),rb=rightBtns.get(pair.id);
+   if(lb){
+    lb.disabled=true;lb.classList.remove('wrong');lb.classList.add('correct','is-matched');lb.setAttribute('aria-pressed','false');
+    if(pair.pin&&!lb.querySelector('.srs-match-pin'))lb.append(relationElement('small',pair.pin,'srs-match-pin'));
+   }
+   if(rb){rb.disabled=true;rb.classList.remove('wrong');rb.classList.add('correct','is-matched');rb.setAttribute('aria-pressed','false');}
+  };
+  const finishMatchRound=viaReveal=>{
+   if(finished)return;finished=true;
+   if(viaReveal)for(const p of step.pairs)if(!matchedIds.has(p.id))markMatched(p);
+   clearPressed();pickedLeft=null;pickedRight=null;
+   const queuePairs=step.pairs.filter(p=>p.fromQueue);
+   if(queuePairs.length===1){
+    const qp=queuePairs[0],wrong=wrongById.get(qp.id)||0;
+    const revealedOnly=viaReveal&&!matchedIds.has(qp.id);
+    const suggested=C.suggestRating({kind:'match_pairs',correct:!revealedOnly,wrongAttempts:wrong,revealedWithoutAttempt:revealedOnly});
+    const verdict=viaReveal?'Đã hiện đủ các cặp. Tự chấm mức nhớ cho '+qp.han+'.':(wrong?'✓ Đã nối xong! (Có '+wrong+' lần chọn nhầm cặp).':'✓ Nối hoàn hảo không sai!');
+    statusNode.textContent=verdict;
+    revealSingleWordStep({suggestedRating:suggested,verdictText:verdict,verdictOk:viaReveal?null:wrong===0});
+    return;
+   }
+   statusNode.textContent=viaReveal?'Đã hiện đáp án nối nghĩa.':'✓ Hoàn thành nối '+step.pairs.length+' cặp!';
+   const batchRatings=new Map();
+   for(const p of queuePairs){
+    const wrong=wrongById.get(p.id)||0;
+    const auto=C.suggestRating({kind:'match_pairs',correct:!viaReveal,wrongAttempts:wrong,revealedWithoutAttempt:viaReveal&&wrong>0});
+    batchRatings.set(p.key,auto);
+   }
+   removeSrsBatchSummary();resetSrsSingleAnswerVisibility(false);syncSrsSpeech(null,false);
+   const summary=relationElement('div','','srs-batch-summary');
+   summary.append(relationElement('p','Kết quả nối nghĩa · Chỉnh mức nhớ nếu muốn:','srs-batch-title'));
+   for(const p of queuePairs){
+    const row=relationElement('div','','srs-batch-row');
+    const info=relationElement('div','','srs-batch-info');
+    const head=relationElement('div','','srs-batch-head');
+    head.append(relationElement('strong',p.han));
+    if(p.pin)head.append(relationElement('span',p.pin,'srs-batch-pin'));
+    const wrong=wrongById.get(p.id)||0;
+    if(wrong>0)head.append(relationElement('span',wrong+' lỗi','srs-batch-err'));
+    info.append(head,relationElement('p',p.mean,'srs-batch-mean'));
+    const chips=relationElement('div','','srs-batch-ratings');
+    const ratingButtons=[];
+    for(const rating of ['again','hard','good','easy']){
+     const btn=document.createElement('button');btn.type='button';btn.className='srs-batch-rate';btn.dataset.batchRating=rating;
+     const label=relationElement('span',SRS_RATING_LABELS[rating]);
+     const small=relationElement('small',intervalLabel(nextSchedule(p.word,rating).interval));
+     btn.append(label,small);
+     const active=batchRatings.get(p.key)===rating;
+     btn.setAttribute('aria-pressed',String(active));btn.classList.toggle('is-active',active);
+     btn.onclick=()=>{
+      batchRatings.set(p.key,rating);
+      for(const other of ratingButtons){
+       const on=other===btn;other.setAttribute('aria-pressed',String(on));other.classList.toggle('is-active',on);
+      }
+     };
+     ratingButtons.push(btn);chips.append(btn);
+    }
+    row.append(info,chips);summary.append(row);
+   }
+   if(step.pairs.some(p=>!p.fromQueue)){
+    summary.append(relationElement('p','Các từ đệm cùng cấp không ghi vào lịch SRS.','hint'));
+   }
+   $('srsAnswer').append(summary);
+   $('srsAnswer').hidden=false;$('srsReveal').hidden=true;$('srsRatings').hidden=true;
+   const nextBtn=$('srsBatchNext');
+   const commit=()=>{
+    if(!srsSession)return;
+    const keySet=new Set(queuePairs.map(p=>p.key));
+    const committed=[];
+    for(const p of queuePairs){
+     const rating=batchRatings.get(p.key)||'good';
+     review(p.word,rating);
+     if(srsSession.lessonId)window.dispatchEvent(new CustomEvent('hsk-lesson-evidence',{detail:{id:srsSession.lessonId,key:p.key,kind:'srs',correct:['good','easy'].includes(rating),time:Date.now()}}));
+     committed.push(`${p.han} (${intervalLabel(recordOf(p.word).interval)})`);
+    }
+    srsSession.queue=srsSession.queue.filter(item=>!keySet.has(wordKey(item)));
+    srsSession.done+=queuePairs.length;
+    srsSession.stepIndex=(srsSession.stepIndex||0)+1;
+    srsSession.lastMethod='match_pairs';
+    srsSession.currentStep=null;srsSession.stepKey='';
+    srsBatchCommit=null;
+    if(!srsSession.queue.length)window.HSKLoading?.flash('Kết quả phiên ôn SRS đang load...','Đã hoàn thành phiên ôn tập SRS...',undefined,$('srsPanel'));
+    $('srsMessage').textContent=`Đã lưu ${queuePairs.length} từ: ${committed.join(' · ')}.`;
+    renderSrs();
+   };
+   srsBatchCommit=commit;
+   if(nextBtn){nextBtn.textContent=`Lưu mức nhớ ${queuePairs.length} từ & Tiếp tục →`;nextBtn.onclick=commit;nextBtn.hidden=false;}
+  };
+  const tryPair=()=>{
+   if(pickedLeft===null||pickedRight===null||finished)return;
+   const lId=pickedLeft,rId=pickedRight;
+   pickedLeft=null;pickedRight=null;clearPressed();
+   if(lId===rId){
+    const pair=step.pairs.find(p=>p.id===lId);
+    if(pair)markMatched(pair);
+    statusNode.textContent=`✓ Đúng cặp (${matchedIds.size} / ${step.pairs.length})`;
+    if(matchedIds.size===step.pairs.length)finishMatchRound(false);
+   }else{
+    wrongById.set(lId,(wrongById.get(lId)||0)+1);
+    wrongById.set(rId,(wrongById.get(rId)||0)+1);
+    const lb=leftBtns.get(lId),rb=rightBtns.get(rId);
+    if(lb)lb.classList.add('wrong');if(rb)rb.classList.add('wrong');
+    statusNode.textContent='× Chưa khớp cặp — thử lại nhé!';
+    setTimeout(()=>{if(lb&&!lb.classList.contains('is-matched'))lb.classList.remove('wrong');if(rb&&!rb.classList.contains('is-matched'))rb.classList.remove('wrong');},420);
+   }
+  };
+  for(const p of step.leftOrder){
+   const b=document.createElement('button');b.type='button';b.className='srs-match-tile is-han';b.dataset.matchId=String(p.id);b.setAttribute('aria-pressed','false');
+   b.append(relationElement('span',p.han,'srs-match-han'));
+   b.onclick=()=>{
+    if(finished||matchedIds.has(p.id))return;
+    pickedLeft=pickedLeft===p.id?null:p.id;
+    for(const [id,node] of leftBtns)node.setAttribute('aria-pressed',String(id===pickedLeft));
+    tryPair();
+   };
+   leftBtns.set(p.id,b);leftCol.append(b);
+  }
+  for(const p of step.rightOrder){
+   const b=document.createElement('button');b.type='button';b.className='srs-match-tile is-mean';b.dataset.matchId=String(p.id);b.setAttribute('aria-pressed','false');
+   b.textContent=p.mean;
+   b.onclick=()=>{
+    if(finished||matchedIds.has(p.id))return;
+    pickedRight=pickedRight===p.id?null:p.id;
+    for(const [id,node] of rightBtns)node.setAttribute('aria-pressed',String(id===pickedRight));
+    tryPair();
+   };
+   rightBtns.set(p.id,b);rightCol.append(b);
+  }
+  grid.append(leftCol,rightCol);
+  root.append(grid,statusNode);
+  srsStepUi={kind:'match_pairs',reveal:()=>{
+   if(finished)return;
+   const unmatched=step.pairs.filter(p=>!matchedIds.has(p.id));
+   for(const p of unmatched)markMatched(p);
+   finishMatchRound(true);
+  }};
+ }else if(step.kind==='sentence_order'){
+  memoryCurrentExample=step.example;root.hidden=false;$('srsHan').hidden=true;syncSrsSpeech(null,false);
+  root.append(relationElement('p','Sắp xếp các mảnh từ thành câu đúng nghĩa:','hint'));
+  root.append(relationElement('p',step.example.vi,'srs-context-vi'));
+  const slots=relationElement('div','','srs-sentence-slots');slots.setAttribute('aria-label','Câu đang ghép');
+  const resetRow=relationElement('div','','srs-sentence-tools');
+  const resetBtn=document.createElement('button');resetBtn.type='button';resetBtn.className='srs-sentence-reset';resetBtn.textContent='↺ Xếp lại';resetBtn.hidden=true;
+  resetRow.append(resetBtn);
+  const bank=relationElement('div','','srs-sentence-bank');bank.setAttribute('aria-label','Các mảnh từ');
+  const statusNode=relationElement('p','','srs-sentence-status hint');statusNode.setAttribute('role','status');
+  let placed=[],wrongAttempts=0,resolved=false;
+  const showFullSentence=()=>{
+   slots.replaceChildren(relationElement('p',step.example.cn,'memory-sentence'));
+   if(step.example.pin)slots.after(pinyinLine(step.example.pin));
+   bank.hidden=true;resetBtn.hidden=true;
+  };
+  const renderOrder=()=>{
+   slots.replaceChildren();slots.classList.remove('is-wrong');
+   if(!placed.length){
+    slots.append(relationElement('span','Chạm các mảnh từ bên dưới để ghép câu…','srs-slot-placeholder'));
+   }else{
+    placed.forEach((tokIdx,pos)=>{
+     const b=document.createElement('button');b.type='button';b.className='srs-word-tile is-placed';b.textContent=step.tokens[tokIdx];
+     b.disabled=resolved;
+     b.onclick=()=>{if(resolved)return;placed.splice(pos,1);renderOrder();};
+     slots.append(b);
+    });
+   }
+   resetBtn.hidden=resolved||!placed.length;
+   bank.replaceChildren();
+   const used=new Set(placed);
+   for(const tokIdx of step.shuffledIndices){
+    const b=document.createElement('button');b.type='button';b.className='srs-word-tile';b.textContent=step.tokens[tokIdx];
+    b.disabled=resolved||used.has(tokIdx);
+    b.onclick=()=>{
+     if(resolved||used.has(tokIdx))return;
+     placed.push(tokIdx);renderOrder();
+     if(placed.length===step.tokens.length)checkSentence();
+    };
+    bank.append(b);
+   }
+  };
+  const checkSentence=()=>{
+   if(resolved)return;
+   const built=placed.map(i=>step.tokens[i]).join('');
+   if(built===step.answerCompact){
+    resolved=true;slots.classList.add('is-correct');showFullSentence();
+    const suggested=C.suggestRating({kind:'sentence_order',correct:true,wrongAttempts});
+    statusNode.textContent='✓ Ghép câu chính xác!';
+    revealSingleWordStep({suggestedRating:suggested,verdictText:wrongAttempts?'✓ Ghép đúng sau '+wrongAttempts+' lần thử lại!':'✓ Ghép câu chính xác!',verdictOk:true});
+   }else{
+    wrongAttempts++;
+    if(wrongAttempts>=2){
+     resolved=true;slots.classList.add('is-wrong');showFullSentence();
+     statusNode.textContent='× Chưa đúng. Câu chuẩn: '+step.example.cn;
+     revealSingleWordStep({suggestedRating:'again',verdictText:'× Chưa đúng. Câu chuẩn: '+step.example.cn,verdictOk:false});
+    }else{
+     slots.classList.add('is-wrong');
+     statusNode.textContent='× Chưa đúng trật tự — chạm mảnh chữ để xếp lại hoặc bấm Xem đáp án.';
+    }
+   }
+  };
+  resetBtn.onclick=()=>{if(resolved)return;placed=[];statusNode.textContent='';renderOrder();};
+  renderOrder();
+  root.append(slots,resetRow,bank,statusNode);
+  srsStepUi={kind:'sentence_order',reveal:()=>{
+   if(resolved)return;resolved=true;showFullSentence();
+   statusNode.textContent='Câu hoàn chỉnh: '+step.example.cn;
+   revealSingleWordStep({suggestedRating:'again',verdictText:'Câu hoàn chỉnh: '+step.example.cn,verdictOk:null});
+  }};
+ }else{
+  const examples=memoryPrefs.context?memoryExamples(w):[];
+  if(!examples.length){
+   root.hidden=true;$('srsHan').hidden=false;syncSrsSpeech(w,true);
+   srsStepUi={kind:'recall',reveal:()=>revealSingleWordStep({})};
+  }else{
+   root.hidden=false;$('srsHan').hidden=true;syncSrsSpeech(null,false);
+   memoryCurrentExample=examples[(r?.contextSeen||0)%examples.length];
+   root.append(relationElement('p','Nhớ lại từ phù hợp với câu, rồi bấm Xem đáp án.','hint'));
+   root.append(relationElement('p',memoryCurrentExample.cn.split(w.han).join('＿＿＿'),'memory-sentence'));
+   const input=document.createElement('input');input.id='memoryRecall';input.placeholder='Tự nhập từ nếu muốn';input.setAttribute('aria-label','Từ cần nhớ trong câu');input.autocomplete='off';
+   input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('srsReveal').click();}});
+   root.append(input);
+   srsStepUi={kind:'recall',reveal:()=>{
+    if(!$('srsAnswer').hidden)return;
+    const answer=relationElement('div','','memory-context-answer');
+    answer.append(relationElement('p',memoryCurrentExample.cn,'memory-sentence'),pinyinLine(memoryCurrentExample.pin),relationElement('p',memoryCurrentExample.vi));
+    const typed=input.value.trim();
+    let suggested=null,ok=null;
+    if(typed){
+     const matched=typed===w.han;suggested=matched?'good':'again';ok=matched;
+     answer.append(relationElement('p',`Bạn đã nhập: ${typed}. Từ trong câu: ${w.han}. Tự đánh giá mức nhớ bằng các nút bên dưới.`,'hint'));
+    }
+    root.append(answer);
+    revealSingleWordStep({suggestedRating:suggested,verdictText:typed?(ok?'✓ Bạn đã nhập đúng từ!':'× Bạn nhập chưa khớp với '+w.han+'.'):'',verdictOk:ok});
+   }};
+  }
+ }
+ const badge=$('srsMethodBadge');if(badge){badge.textContent=srsMethodBadgeText(step);badge.hidden=memoryPrefs.method!=='mix';}
 };
-const baseMemoryReveal=$('srsReveal').onclick;
-$('srsReveal').onclick=function(){baseMemoryReveal();if(!memoryCurrentExample)return;const w=srsSession?.queue[0];if(!w)return;const answer=relationElement('div','','memory-context-answer');answer.append(relationElement('p',memoryCurrentExample.cn,'memory-sentence'),pinyinLine(memoryCurrentExample.pin),relationElement('p',memoryCurrentExample.vi));const input=$('memoryRecall');if(input?.value.trim())answer.append(relationElement('p','Bạn đã nhập: '+input.value.trim()+'. Từ trong câu: '+w.han+'. Tự đánh giá mức nhớ bằng các nút bên dưới.','hint'));$('memoryContext').append(answer);$('srsHan').hidden=false;};
+$('srsReveal').onclick=function(){
+ if(srsStepUi?.reveal){srsStepUi.reveal();return;}
+ revealSingleWordStep({});
+};
+const baseMemoryRateSrs=rateSrs;
+rateSrs=function(rating){
+ const s=srsSession;if(!s?.queue?.length||$('srsAnswer').hidden||!$('srsBatchNext')?.hidden)return;
+ const finishedKind=s.currentStep?.kind||'recall';
+ baseMemoryRateSrs(rating);
+ if(srsSession===s){
+  s.stepIndex=(s.stepIndex||0)+1;
+  s.lastMethod=finishedKind;
+  s.currentStep=null;s.stepKey='';
+ }
+};
 const baseMemoryReview=review;
-review=function(w,rating){const old=recordOf(w),first=old?.firstLearned||old?.lastReview||old?.lastMarked||Date.now(),seen=old?.contextSeen||0;baseMemoryReview(w,rating);records[wordKey(w)].firstLearned=first;if(mode==='srs'&&memoryPrefs.context&&memoryCurrentExample)records[wordKey(w)].contextSeen=seen+1;saveRecords();refreshMemoryDashboard();};
+review=function(w,rating){
+ const old=recordOf(w),first=old?.firstLearned||old?.lastReview||old?.lastMarked||Date.now(),seen=old?.contextSeen||0;
+ const usedContext=mode==='srs'&&((srsSession?.currentStep?.kind==='cloze_mcq')||(srsSession?.currentStep?.kind==='sentence_order')||(srsSession?.currentStep?.kind==='recall'&&memoryPrefs.context&&!!memoryCurrentExample)||(!srsCore()&&memoryPrefs.context&&!!memoryCurrentExample));
+ baseMemoryReview(w,rating);
+ records[wordKey(w)].firstLearned=first;
+ if(usedContext)records[wordKey(w)].contextSeen=seen+1;
+ saveRecords();refreshMemoryDashboard();
+};
 const baseMemoryMark=markWord;
 markWord=function(w,status){const old=recordOf(w),first=old?.firstLearned||old?.lastReview||old?.lastMarked||Date.now();baseMemoryMark(w,status);records[wordKey(w)].firstLearned=first;saveRecords();refreshMemoryDashboard();};
-startSrs=function(){const pool=levelWords(),due=pool.filter(w=>recordOf(w)&&recordOf(w).due<=Date.now()).sort((a,b)=>recordOf(a).due-recordOf(b).due);const fresh=memoryPrefs.newWords?shuffled(pool.filter(w=>!recordOf(w))).slice(0,10):[];srsSession={queue:[...due,...fresh],total:due.length+fresh.length,done:0};$('srsMessage').textContent='';window.HSKLoading?.flash('Phiên ôn tập SRS đang load...','Đang chuẩn bị thẻ từ cần ôn...',undefined,$('srsPanel'));renderSrs();};
+startSrs=function(){
+ const pool=levelWords(),due=pool.filter(w=>recordOf(w)&&recordOf(w).due<=Date.now()).sort((a,b)=>recordOf(a).due-recordOf(b).due);
+ const fresh=memoryPrefs.newWords?shuffled(pool.filter(w=>!recordOf(w))).slice(0,10):[];
+ srsSession=initSrsSessionMeta({queue:[...due,...fresh],total:due.length+fresh.length,done:0});
+ $('srsMessage').textContent='';window.HSKLoading?.flash('Phiên ôn tập SRS đang load...','Đang chuẩn bị thẻ từ cần ôn...',undefined,$('srsPanel'));renderSrs();
+};
 function refreshMemoryDashboard(){
  const now=Date.now(),tracked=words.filter(w=>recordOf(w)),due=tracked.filter(w=>recordOf(w).due<=now),future=tracked.filter(w=>recordOf(w).due>now).sort((a,b)=>recordOf(a).due-recordOf(b).due);
  $('memoryReminderText').textContent=due.length?`Có ${due.length} từ đến hạn ôn trong tất cả HSK.`:future.length?`Lần ôn tiếp theo: ${memoryDate(recordOf(future[0]).due)}.`:'Chưa có lịch ôn. Học một từ rồi chọn mức nhớ để tạo lịch.';
@@ -1760,10 +2216,32 @@ function refreshMemoryDashboard(){
  for(let i=0;i<7;i++){const begin=new Date(midnight);begin.setDate(begin.getDate()+i);const end=new Date(begin);end.setDate(end.getDate()+1);const count=rows.filter(w=>{const t=recordOf(w).due;return (i===0?t<end.getTime():t>=begin.getTime()&&t<end.getTime());}).length;root.append(relationElement('p',`${i===0?'Hôm nay (gồm quá hạn)':begin.toLocaleDateString('vi-VN')}: ${count} từ`));}
  const list=$('memoryUpcoming');list.replaceChildren();for(const w of rows.slice(0,20)){const r=recordOf(w);list.append(relationElement('p',`${w.han} · ${w.pin} · HSK ${w.hsk} — ${memoryDate(r.due)}${r.due<=now?' · Đến hạn':''}`));}if(!rows.length)list.append(relationElement('p','Chưa có từ được lên lịch trong HSK đang chọn.'));if(rows.length>20)list.append(relationElement('p',`Đang hiện 20 / ${rows.length} từ đã có lịch, theo hạn ôn gần nhất.`,'hint'));
 }
+syncSrsMethodControls();
 $('memoryContextToggle').checked=memoryPrefs.context;$('memoryNewWords').checked=memoryPrefs.newWords;
-$('memoryContextToggle').onchange=e=>{memoryPrefs.context=e.target.checked;saveMemoryPrefs();if(srsSession)renderSrs();};$('memoryNewWords').onchange=e=>{memoryPrefs.newWords=e.target.checked;saveMemoryPrefs();};
-$('memoryDueStart').onclick=()=>{document.querySelector('[data-filter="all"]').click();switchMode('srs');const due=words.filter(w=>recordOf(w)&&recordOf(w).due<=Date.now()).sort((a,b)=>recordOf(a).due-recordOf(b).due);srsSession={queue:due,total:due.length,done:0};$('srsMessage').textContent='Chỉ ôn từ đến hạn trong tất cả HSK.';window.HSKLoading?.flash('Phiên ôn tập SRS đang load...','Chỉ ôn từ đến hạn trong tất cả HSK...',undefined,$('srsPanel'));renderSrs();};
-$('memoryLearnCurrent').onclick=()=>{const w=currentWords[index];if(!w)return;memoryPrefs.context=true;$('memoryContextToggle').checked=true;saveMemoryPrefs();switchMode('srs');srsSession={queue:[w],total:1,done:0};window.HSKLoading?.flash('Phiên ôn tập SRS đang load...','Ôn theo ngữ cảnh: '+w.han,undefined,$('srsPanel'));renderSrs();};
+$('memoryContextToggle').onchange=e=>{memoryPrefs.context=e.target.checked;saveMemoryPrefs();if(srsSession){srsSession.currentStep=null;srsSession.stepKey='';renderSrs();}};$('memoryNewWords').onchange=e=>{memoryPrefs.newWords=e.target.checked;saveMemoryPrefs();};
+$('memoryDueStart').onclick=()=>{document.querySelector('[data-filter="all"]').click();switchMode('srs');const due=words.filter(w=>recordOf(w)&&recordOf(w).due<=Date.now()).sort((a,b)=>recordOf(a).due-recordOf(b).due);srsSession=initSrsSessionMeta({queue:due,total:due.length,done:0});$('srsMessage').textContent='Chỉ ôn từ đến hạn trong tất cả HSK.';window.HSKLoading?.flash('Phiên ôn tập SRS đang load...','Chỉ ôn từ đến hạn trong tất cả HSK...',undefined,$('srsPanel'));renderSrs();};
+$('memoryLearnCurrent').onclick=()=>{const w=currentWords[index];if(!w)return;memoryPrefs.context=true;$('memoryContextToggle').checked=true;saveMemoryPrefs();switchMode('srs');srsSession=initSrsSessionMeta({queue:[w],total:1,done:0});window.HSKLoading?.flash('Phiên ôn tập SRS đang load...','Ôn theo ngữ cảnh: '+w.han,undefined,$('srsPanel'));renderSrs();};
+document.addEventListener('keydown',e=>{
+ if($('srsPanel')?.hidden||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey)return;
+ const tag=document.activeElement?.tagName;
+ if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
+ if(!$('srsRatings').hidden&&['1','2','3','4'].includes(e.key)){
+  const map=['again','hard','good','easy'];
+  document.querySelector(`#srsRatings [data-rating="${map[Number(e.key)-1]}"]`)?.click();
+  return;
+ }
+ if(!$('srsBatchNext')?.hidden&&e.key==='Enter'){
+  e.preventDefault();$('srsBatchNext').click();return;
+ }
+ if($('srsAnswer').hidden){
+  const mcqBtns=[...$('memoryContext').querySelectorAll('.srs-mcq-options button:not(:disabled)')];
+  if(mcqBtns.length){
+   const key=e.key.toLowerCase();
+   const idx=['1','2','3','4'].includes(key)?Number(key)-1:['a','b','c','d'].indexOf(key);
+   if(idx>=0&&idx<mcqBtns.length){e.preventDefault();mcqBtns[idx].click();}
+  }
+ }
+});
 const baseMemoryStats=stats;stats=function(){baseMemoryStats();refreshMemoryDashboard();};
 window.addEventListener('focus',()=>{stats();});document.addEventListener('visibilitychange',()=>{if(!document.hidden)stats();});setInterval(()=>{if(!document.hidden)stats();},60000);
 refreshMemoryDashboard();
@@ -1818,7 +2296,7 @@ startQuiz=function(e){
  if(!questions.length){ordinaryStartQuiz(e);return;}
  quizSession={pool:questions.map(q=>q.w),savedQuestions:questions,candidates,levelLabel:quizLevelLabel()+' · Ôn thích ứng',position:0,score:0,types,direction:'saved',plan:questions.map(q=>q.direction)};renderQuestion();
 };$('quizForm').onsubmit=startQuiz;
-const normalSrsStart=startSrs;startSrs=function(){normalSrsStart();if(adaptiveState.enabled&&srsSession){srsSession.queue.sort((a,b)=>Number(!!recordOf(b))-Number(!!recordOf(a))||adaptiveRisk(wordKey(b))-adaptiveRisk(wordKey(a)));renderSrs();}};$('srsStart').onclick=startSrs;
+const normalSrsStart=startSrs;startSrs=function(){normalSrsStart();if(adaptiveState.enabled&&srsSession){srsSession.queue.sort((a,b)=>Number(!!recordOf(b))-Number(!!recordOf(a))||adaptiveRisk(wordKey(b))-adaptiveRisk(wordKey(a)));srsSession.currentStep=null;srsSession.stepKey='';renderSrs();}};$('srsStart').onclick=startSrs;
 function renderAdaptiveAnalysis(){const root=$('adaptiveAnalysis');root.replaceChildren();const valid=adaptiveRows().filter(r=>activeLevel==='all'||String(wordByKey.get(r.key).hsk)===activeLevel),attempts=valid.reduce((n,r)=>n+r.attempts,0),wrong=valid.reduce((n,r)=>n+r.wrong,0);root.append(textElement('p',`${attempts} câu đã phân tích · ${wrong} lượt sai. Phân tích dựa trên lịch sử trả lời, tần suất sai, lỗi gần đây và chuỗi trả lời đúng; không phải AI tạo sinh.`,'hint'));const keys=[...new Set([...valid.map(r=>r.key),...mistakeEntries(true).map(e=>e.snapshot.key)])].filter(k=>adaptiveRisk(k)>0).sort((a,b)=>adaptiveRisk(b)-adaptiveRisk(a));if(!keys.length){root.append(textElement('p','Chưa đủ lịch sử. Làm bài kiểm tra để app nhận biết điểm cần ôn.'));return;}for(const key of keys.slice(0,8)){const w=wordByKey.get(key),rs=valid.filter(r=>r.key===key),total=rs.reduce((n,r)=>n+r.attempts,0),errors=rs.reduce((n,r)=>n+r.wrong,0),types=[...new Set([...rs.filter(r=>r.wrong>0).map(r=>r.type),...Object.values(mistakeRecords).filter(e=>e.snapshot.key===key&&!e.resolved).map(e=>e.snapshot.direction)])];if(!types.length)continue;const row=textElement('article','','mistake-entry');row.append(textElement('strong',`${w.han} · ${w.pin} · HSK ${w.hsk}`),textElement('p',total?`Sai ${errors}/${total} lượt kể từ khi bật phân tích.`:'Có câu sai trong lịch sử trước đây.'),textElement('p','Cần luyện: '+types.map(t=>quizTypeLabels[t]).join(' · ')),textElement('small','App tăng ưu tiên sau lỗi và giảm dần khi trả lời đúng liên tiếp.'));const btn=textElement('button','Ôn trọng tâm từ này');btn.onclick=()=>{const saved=Object.values(mistakeRecords).filter(e=>e.snapshot.key===key&&!e.resolved).sort((a,b)=>b.wrongCount-a.wrongCount);if(saved.length){reviewMistakeEntries(saved,'Ôn trọng tâm: '+w.han);return;}const qs=types.map(t=>createQuestion(w,t,words)).filter(Boolean);startSavedQuestions(qs,'Ôn trọng tâm: '+w.han);};row.append(btn);root.append(row);}}
 const originalRenderMistakes=renderMistakes;renderMistakes=function(){originalRenderMistakes();renderAdaptiveAnalysis();};
 $('adaptiveToggle').checked=adaptiveState.enabled;$('adaptiveToggle').onchange=e=>{adaptiveState.enabled=e.target.checked;saveAdaptive();};
@@ -1836,7 +2314,7 @@ window.HSKLessons={
  mark(w,status){markWord(w,status);},
  examples(w){return (w.practice?.examples||[]).filter(e=>e.cn&&e.pin&&e.vi);},
  quiz(ws,label,id){let state={};try{state=JSON.parse(localStorage.getItem('hsk-course-lessons-v1')||'{}').lessons?.[id]||{};}catch{};const pool=shuffled(ws).sort((a,b)=>(state.evidence?.[wordKey(a)]?.quizStreak||0)-(state.evidence?.[wordKey(b)]?.quizStreak||0));const qs=pool.slice(0,20).map((w,i)=>createQuestion(w,i%2?'mean':'han',words)).filter(Boolean);startSavedQuestions(qs,label);if(qs.length){quizSession.lessonId=id;$('lessonPracticeBack').hidden=!id;}},
- srs(ws,id){switchMode('srs');const due=ws.filter(w=>!recordOf(w)||recordOf(w).due<=Date.now()).sort((a,b)=>(recordOf(a)?.due||0)-(recordOf(b)?.due||0));srsSession={queue:due,total:due.length,done:0,lessonId:id};$('lessonPracticeBack').hidden=!id;$('srsMessage').textContent=due.length?'Ôn từ đến hạn và từ mới của bài học.':'Tất cả từ trong bài đã có lịch ôn và chưa đến hạn.';window.HSKLoading?.flash('Phiên ôn tập SRS đang load...','Ôn từ đến hạn và từ mới của bài học...',undefined,$('srsPanel'));renderSrs();}
+ srs(ws,id){switchMode('srs');const due=ws.filter(w=>!recordOf(w)||recordOf(w).due<=Date.now()).sort((a,b)=>(recordOf(a)?.due||0)-(recordOf(b)?.due||0));srsSession=initSrsSessionMeta({queue:due,total:due.length,done:0,lessonId:id});$('lessonPracticeBack').hidden=!id;$('srsMessage').textContent=due.length?'Ôn từ đến hạn và từ mới của bài học.':'Tất cả từ trong bài đã có lịch ôn và chưa đến hạn.';window.HSKLoading?.flash('Phiên ôn tập SRS đang load...','Ôn từ đến hạn và từ mới của bài học...',undefined,$('srsPanel'));renderSrs();}
 };
 window.HSKDictionaryBridge={query:()=>handwritingSearchCharacter||$('searchInput').value,exact:q=>wordsByHan.has(q),lookupExact(han){const matches=wordsByHan.get(han)||[];const entries=new Map(matches.filter(word=>word.mean).map(word=>[word.pin+'|'+word.mean,word]));if(entries.size!==1)return null;const word=entries.values().next().value;return {han:word.han,pin:word.pin,mean:word.mean};},hsk(han,trad,pin){for(const form of new Set([han,trad])){const found=wordsByHan.get(form)?.find(w=>!pin||window.HSKOpenDictionaryCore.sameReading(w.pin,pin));if(found)return found.hsk||null;}return null;},mastery(han,pin){const word=wordsByHan.get(han)?.find(w=>window.HSKOpenDictionaryCore.sameReading(w.pin,pin));return word?makeMasteryTools(word,false):null;},details(han,pin){const C=window.HSKOpenDictionaryCore;if(!extendedByHanCache)getExtendedSearchPool();const list=[...(wordsByHan.get(han)||[]),...(extendedByHanCache?.get(han)||[])];if(!list.length)return null;const w=list.find(x=>!pin||!C?.sameReading||C.sameReading(x.pin,pin))||list[0];return {hv:w.hv||'',posSenses:groupedSearchSenses(w),examples:collectWordExamples(w)};},examplesFor:(w)=>collectWordExamples(w),makeExampleCard:(ex,han)=>makeExampleCardNode(ex,han),renderPosAccordions:(accStack,w,detailsObj,opts)=>renderPosAccordions(accStack,w,detailsObj,opts),ensureSenseExamples:(w,root)=>ensureWordSenseExamples(w,root),relations(han,pin){const C=window.HSKOpenDictionaryCore,list=wordsByHan.get(han)||[];if(!list.length)return null;const w=list.find(x=>!pin||!C?.sameReading||C.sameReading(x.pin,pin))||list[0];const rel=typeof wordRelationsData!=='undefined'?wordRelationsData?.entries?.[wordKey(w)]:null;return rel&&(rel.synonyms?.length||rel.antonyms?.length)?{word:w,synonyms:rel.synonyms||[],antonyms:rel.antonyms||[]}:null;},relationAccordion:(w,title,list,cls)=>buildRelationAccordion(w,title,list,cls),compounds:(han,limit=12)=>compoundsContainingHan(han,limit),renderCharPanel:(panel,w)=>renderSearchCharPanel(panel,w),open(han,pin){const list=wordsByHan.get(han)||[],w=list.find(x=>x.pin===pin)||list[0];if(!w)return;if(activeLevel!=='all'&&String(w.hsk)!==activeLevel)document.querySelector('[data-filter="'+w.hsk+'"]').click();$('masteryFilter').value='all';rebuildDeck(w);switchMode('learn');},scope:()=>searchScope,results:()=>searchMatches.slice(),setScope(value){if(!['hsk','general'].includes(value))return;searchScope=value;runSearch();}};
 window.HSKFlashcardBridge={

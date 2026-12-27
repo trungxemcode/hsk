@@ -450,6 +450,26 @@
           "kind": "contains",
           "file": "src/modules/practice/practice-selector.js",
           "value": "['srs'"
+        },
+        {
+          "kind": "file",
+          "file": "src/modules/practice/srs-methods-core.js",
+          "value": ""
+        },
+        {
+          "kind": "file",
+          "file": "srs-methods.css",
+          "value": ""
+        },
+        {
+          "kind": "id",
+          "file": "app-hoc-hsk.html",
+          "value": "srsMethodPicker"
+        },
+        {
+          "kind": "file",
+          "file": "tools/check-srs-methods-ui.cjs",
+          "value": ""
         }
       ]
     },

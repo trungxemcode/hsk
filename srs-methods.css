@@ -1,0 +1,562 @@
+/* Scoped strictly to #srsPanel and mobile SRS focus mode so all other routes remain identical. */
+
+/* 1. Strict [hidden] enforcement inside #srsPanel (overrides redesign.css .ratings { display: grid !important }) */
+html body.studio-enabled #srsPanel :is(#srsRatings,#srsReveal,#srsBatchNext,#srsAnswer,#memoryContext,#srsHan,#srsMethodBadge,.srs-speech-slot,.srs-sentence-reset,.srs-sentence-bank)[hidden]{
+  display:none !important;
+}
+
+/* 2. Method Picker (pre-session / PC) */
+#srsPanel .srs-method-picker{
+  margin:14px 0;
+  padding:14px;
+  border:1px solid var(--line);
+  border-radius:var(--radius-16px);
+  background:var(--surface);
+  display:grid;
+  gap:10px;
+}
+#srsPanel .srs-method-head{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:4px 12px;
+}
+#srsPanel .srs-method-head strong{
+  font-size:14px;
+  color:var(--ink-strong);
+}
+#srsPanel #srsMethodDesc{
+  margin:0;
+  font-size:12.5px;
+  line-height:1.45;
+  color:var(--sub);
+}
+#srsPanel .srs-method-buttons{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+}
+html body.studio-enabled #srsPanel .srs-method-chip{
+  min-height:44px;
+  padding:8px 10px;
+  border:1px solid var(--line);
+  border-radius:var(--radius-btn);
+  background:var(--paper) !important;
+  color:var(--ink-strong) !important;
+  font-size:13px;
+  font-weight:600;
+  line-height:1.3;
+  text-align:center;
+  cursor:pointer;
+}
+html body.studio-enabled #srsPanel .srs-method-chip:is(.active,[aria-pressed="true"]){
+  background:var(--button-active-bg) !important;
+  color:var(--button-active-text) !important;
+  border-color:var(--button-active-bg) !important;
+}
+html[data-theme="dark"] body.studio-enabled #srsPanel .srs-method-picker{
+  background:var(--surface);
+  border-color:var(--line);
+}
+html[data-theme="dark"] body.studio-enabled #srsPanel .srs-method-chip:not(.active):not([aria-pressed="true"]){
+  background:var(--paper) !important;
+  color:var(--ink) !important;
+  border-color:var(--line) !important;
+}
+
+/* 3. Card Header Row (prevents #srsLevel from overlapping #memoryWordDates) */
+#srsPanel .srs-card-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:10px;
+}
+#srsPanel .srs-card-mode-wrap{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+  min-width:0;
+}
+#srsPanel .srs-method-badge{
+  display:inline-flex;
+  align-items:center;
+  min-height:28px;
+  padding:4px 10px;
+  border-radius:var(--radius-pill);
+  background:var(--accent-light);
+  color:var(--accent-dark);
+  font-size:12px;
+  font-weight:700;
+  line-height:1.25;
+}
+html[data-theme="dark"] #srsPanel .srs-method-badge{
+  background:color-mix(in srgb,var(--accent) 24%,var(--surface));
+  color:var(--ink-strong);
+}
+#srsPanel .srs-active-method-select{
+  width:auto !important;
+  min-width:0;
+  max-width:175px;
+  min-height:34px !important;
+  padding:4px 26px 4px 10px !important;
+  border:1px solid var(--line-dark);
+  border-radius:var(--radius-pill);
+  background:var(--paper);
+  color:var(--ink-strong);
+  font-size:12.5px !important;
+  font-weight:600;
+  cursor:pointer;
+}
+html[data-theme="dark"] #srsPanel .srs-active-method-select{
+  background:var(--paper);
+  color:var(--ink);
+  border-color:var(--line);
+}
+#srsPanel #srsLevel{
+  position:static !important;
+  top:auto !important;
+  right:auto !important;
+  flex:none;
+  margin:0;
+}
+#srsPanel #memoryWordDates{
+  margin:2px 0 12px;
+  font-size:12.5px;
+  line-height:1.5;
+  color:var(--sub);
+}
+#srsPanel .srs-speech-slot{
+  display:flex;
+  justify-content:center;
+  margin:4px 0 10px;
+}
+
+/* 4. Context Prompt & Verdict */
+#srsPanel #memoryContext{
+  margin-top:8px;
+  display:grid;
+  gap:12px;
+}
+#srsPanel #memoryContext > .hint{
+  margin:0;
+  font-size:13.5px;
+  line-height:1.5;
+  color:var(--sub);
+}
+#srsPanel .memory-sentence{
+  margin:0;
+  font-size:clamp(20px,5.2vw,26px);
+  line-height:1.7;
+  color:var(--ink-strong);
+  overflow-wrap:anywhere;
+}
+#srsPanel .srs-context-vi{
+  margin:0;
+  font-size:14px;
+  line-height:1.55;
+  color:var(--ink);
+}
+#srsPanel .srs-meaning-prompt{
+  margin:4px 0;
+  padding:14px 16px;
+  border:1px solid var(--line);
+  border-radius:var(--radius-14px);
+  background:var(--paper);
+  color:var(--ink-strong);
+  font-size:clamp(18px,4.5vw,22px);
+  font-weight:700;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+#srsPanel .srs-verdict{
+  margin:4px 0 0;
+  padding:10px 12px;
+  border-radius:var(--radius-btn);
+  border:1px solid var(--line);
+  background:var(--paper);
+  color:var(--ink-strong);
+  font-size:13.5px;
+  font-weight:650;
+  line-height:1.45;
+}
+#srsPanel .srs-verdict.is-ok{
+  border-color:color-mix(in srgb,var(--green) 42%,var(--line));
+  background:color-mix(in srgb,var(--green) 12%,var(--surface));
+  color:var(--ink-strong);
+}
+#srsPanel .srs-verdict.is-err{
+  border-color:color-mix(in srgb,var(--red) 42%,var(--line));
+  background:color-mix(in srgb,var(--red) 12%,var(--surface));
+  color:var(--ink-strong);
+}
+
+/* 5. MCQ Options (Cloze & Vocab) */
+#srsPanel .srs-mcq-options{
+  display:grid;
+  gap:10px;
+  margin-top:4px;
+}
+#srsPanel .srs-mcq-options.is-compact{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+#srsPanel .srs-mcq-options.is-stack{
+  grid-template-columns:minmax(0,1fr);
+}
+@media (min-width:721px){
+  #srsPanel .srs-mcq-options.is-stack{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+@media (max-width:340px){
+  #srsPanel .srs-mcq-options.is-compact{
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+html body.studio-enabled #srsPanel .srs-mcq-options button{
+  min-height:52px;
+  padding:10px 12px;
+  border:1px solid var(--line-dark);
+  border-radius:var(--radius-btn);
+  background:var(--surface) !important;
+  color:var(--ink-strong) !important;
+  font-size:15px;
+  font-weight:650;
+  line-height:1.4;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+html body.studio-enabled #srsPanel .srs-mcq-options.is-stack button{
+  text-align:left;
+  font-size:14px;
+  font-weight:600;
+}
+html body.studio-enabled #srsPanel .srs-mcq-options button.correct,
+html body.studio-enabled #srsPanel .srs-mcq-options button.correct:disabled{
+  background:color-mix(in srgb,var(--green) 16%,var(--surface)) !important;
+  border-color:var(--green) !important;
+  color:var(--ink-strong) !important;
+  opacity:1;
+}
+html body.studio-enabled #srsPanel .srs-mcq-options button.wrong,
+html body.studio-enabled #srsPanel .srs-mcq-options button.wrong:disabled{
+  background:color-mix(in srgb,var(--red) 16%,var(--surface)) !important;
+  border-color:var(--red) !important;
+  color:var(--ink-strong) !important;
+  opacity:1;
+}
+html[data-theme="dark"] body.studio-enabled #srsPanel .srs-mcq-options button:not(.correct):not(.wrong){
+  background:var(--paper) !important;
+  color:var(--ink) !important;
+  border-color:var(--line) !important;
+}
+
+/* 6. Match Pairs Board */
+#srsPanel .srs-match-grid{
+  display:grid;
+  grid-template-columns:minmax(0,0.92fr) minmax(0,1.08fr);
+  gap:10px;
+  text-align:left;
+}
+#srsPanel .srs-match-col{
+  display:grid;
+  gap:8px;
+  align-content:start;
+}
+html body.studio-enabled #srsPanel .srs-match-tile{
+  min-height:52px;
+  width:100%;
+  padding:8px 10px;
+  border:1px solid var(--line-dark);
+  border-radius:var(--radius-btn);
+  background:var(--surface) !important;
+  color:var(--ink-strong) !important;
+  font-size:13.5px;
+  font-weight:600;
+  line-height:1.35;
+  text-align:left;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:2px;
+  overflow-wrap:anywhere;
+}
+html body.studio-enabled #srsPanel .srs-match-tile.is-han{
+  align-items:center;
+  text-align:center;
+  font-size:20px;
+  font-weight:700;
+}
+#srsPanel .srs-match-pin{
+  display:block;
+  font-size:11.5px;
+  font-weight:500;
+  color:var(--sub);
+}
+html body.studio-enabled #srsPanel .srs-match-tile[aria-pressed="true"]:not(.is-matched){
+  background:var(--button-active-bg) !important;
+  border-color:var(--button-active-bg) !important;
+  color:var(--button-active-text) !important;
+}
+html body.studio-enabled #srsPanel .srs-match-tile.is-matched.correct,
+html body.studio-enabled #srsPanel .srs-match-tile.is-matched.correct:disabled{
+  background:color-mix(in srgb,var(--green) 16%,var(--surface)) !important;
+  border-color:var(--green) !important;
+  color:var(--ink-strong) !important;
+  opacity:1;
+}
+html body.studio-enabled #srsPanel .srs-match-tile.wrong{
+  background:color-mix(in srgb,var(--red) 16%,var(--surface)) !important;
+  border-color:var(--red) !important;
+  color:var(--ink-strong) !important;
+}
+html[data-theme="dark"] body.studio-enabled #srsPanel .srs-match-tile:not([aria-pressed="true"]):not(.is-matched):not(.wrong){
+  background:var(--paper) !important;
+  color:var(--ink) !important;
+  border-color:var(--line) !important;
+}
+#srsPanel .srs-match-status{
+  margin:0;
+  font-size:13px;
+  font-weight:600;
+}
+
+/* 7. Match Batch Summary & Per-Word Rating Chips */
+#srsPanel .srs-batch-summary{
+  display:grid;
+  gap:10px;
+  text-align:left;
+  margin-top:8px;
+}
+#srsPanel .srs-batch-title{
+  margin:0;
+  font-size:13.5px;
+  font-weight:700;
+  color:var(--ink-strong);
+}
+#srsPanel .srs-batch-row{
+  display:grid;
+  gap:8px;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:var(--radius-14px);
+  background:var(--paper);
+}
+#srsPanel .srs-batch-head{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:6px 10px;
+}
+#srsPanel .srs-batch-head strong{
+  font-size:18px;
+  color:var(--ink-strong);
+}
+#srsPanel .srs-batch-pin{
+  font-size:12.5px;
+  color:var(--sub);
+}
+#srsPanel .srs-batch-err{
+  font-size:11.5px;
+  font-weight:700;
+  padding:2px 8px;
+  border-radius:var(--radius-pill);
+  background:color-mix(in srgb,var(--red) 14%,var(--surface));
+  color:var(--ink-strong);
+}
+#srsPanel .srs-batch-mean{
+  margin:2px 0 0;
+  font-size:13px;
+  color:var(--ink);
+  line-height:1.45;
+}
+#srsPanel .srs-batch-ratings{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:6px;
+}
+html body.studio-enabled #srsPanel .srs-batch-rate{
+  min-height:44px;
+  padding:6px 4px;
+  border:1px solid var(--line-dark);
+  border-radius:var(--radius-10px);
+  background:var(--surface) !important;
+  color:var(--ink-strong) !important;
+  font-size:12px;
+  font-weight:650;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+}
+html body.studio-enabled #srsPanel .srs-batch-rate small{
+  font-size:10.5px;
+  font-weight:500;
+  color:var(--sub);
+}
+html body.studio-enabled #srsPanel .srs-batch-rate.is-active,
+html body.studio-enabled #srsPanel .srs-batch-rate[aria-pressed="true"]{
+  background:var(--button-active-bg) !important;
+  border-color:var(--button-active-bg) !important;
+  color:var(--button-active-text) !important;
+}
+html body.studio-enabled #srsPanel .srs-batch-rate.is-active small,
+html body.studio-enabled #srsPanel .srs-batch-rate[aria-pressed="true"] small{
+  color:var(--button-active-text) !important;
+}
+
+/* 8. Sentence Order Builder */
+#srsPanel .srs-sentence-slots{
+  min-height:56px;
+  padding:10px;
+  border:1.5px dashed var(--line-dark);
+  border-radius:var(--radius-14px);
+  background:var(--paper);
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+#srsPanel .srs-sentence-slots.is-correct{
+  border-style:solid;
+  border-color:var(--green);
+  background:color-mix(in srgb,var(--green) 12%,var(--surface));
+}
+#srsPanel .srs-sentence-slots.is-wrong{
+  border-style:solid;
+  border-color:var(--red);
+  background:color-mix(in srgb,var(--red) 12%,var(--surface));
+}
+#srsPanel .srs-slot-placeholder{
+  font-size:13px;
+  color:var(--sub);
+}
+#srsPanel .srs-sentence-tools{
+  display:flex;
+  justify-content:flex-end;
+}
+html body.studio-enabled #srsPanel .srs-sentence-reset{
+  min-height:36px;
+  padding:4px 12px;
+  border:1px solid var(--line-dark);
+  border-radius:var(--radius-pill);
+  background:var(--surface) !important;
+  color:var(--ink-strong) !important;
+  font-size:12.5px;
+  font-weight:600;
+}
+#srsPanel .srs-sentence-bank{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:8px;
+}
+html body.studio-enabled #srsPanel .srs-word-tile{
+  min-height:44px;
+  min-width:44px;
+  padding:8px 12px;
+  border:1px solid var(--line-dark);
+  border-radius:var(--radius-10px);
+  background:var(--surface) !important;
+  color:var(--ink-strong) !important;
+  font-size:16px;
+  font-weight:650;
+}
+html body.studio-enabled #srsPanel .srs-word-tile.is-placed{
+  background:var(--accent-light) !important;
+  border-color:var(--accent) !important;
+  color:var(--accent-dark) !important;
+}
+html[data-theme="dark"] body.studio-enabled #srsPanel .srs-word-tile.is-placed{
+  background:color-mix(in srgb,var(--accent) 26%,var(--surface)) !important;
+  color:var(--ink-strong) !important;
+}
+html body.studio-enabled #srsPanel .srs-word-tile:disabled{
+  opacity:.4;
+}
+#srsPanel .srs-sentence-status{
+  margin:0;
+  font-size:13px;
+  font-weight:600;
+}
+
+/* 9. Rating Suggestion Highlight, Dark Contrast & Batch Next CTA */
+#srsPanel #srsRatings button.is-suggested{
+  outline:2px solid var(--button-active-bg);
+  outline-offset:2px;
+}
+html[data-theme="dark"] body.studio-enabled #srsPanel #srsRatings button[data-rating="again"]{
+  background:color-mix(in srgb,var(--red) 18%,var(--surface)) !important;
+  border-color:color-mix(in srgb,var(--red) 45%,var(--line)) !important;
+  color:var(--ink-strong) !important;
+}
+html[data-theme="dark"] body.studio-enabled #srsPanel #srsRatings button[data-rating="hard"]{
+  background:var(--paper) !important;
+  border-color:var(--line-dark) !important;
+  color:var(--ink-strong) !important;
+}
+html[data-theme="dark"] body.studio-enabled #srsPanel #srsRatings button[data-rating="good"]{
+  background:color-mix(in srgb,var(--green) 18%,var(--surface)) !important;
+  border-color:color-mix(in srgb,var(--green) 45%,var(--line)) !important;
+  color:var(--ink-strong) !important;
+}
+html[data-theme="dark"] body.studio-enabled #srsPanel #srsRatings button[data-rating="easy"]{
+  background:color-mix(in srgb,var(--accent) 20%,var(--surface)) !important;
+  border-color:color-mix(in srgb,var(--accent) 45%,var(--line)) !important;
+  color:var(--ink-strong) !important;
+}
+html[data-theme="dark"] body.studio-enabled #srsPanel #srsRatings button small{
+  color:var(--ink) !important;
+  opacity:1 !important;
+}
+html body.studio-enabled #srsPanel .srs-batch-next{
+  width:100%;
+  min-height:52px;
+  margin-top:14px;
+  padding:12px 18px;
+  border:1px solid var(--button-active-bg) !important;
+  border-radius:var(--radius-btn);
+  background:var(--button-active-bg) !important;
+  color:var(--button-active-text) !important;
+  font-size:14.5px;
+  font-weight:700;
+  box-shadow:none;
+}
+
+/* 10. Recall Input dark/light spacing */
+#srsPanel #memoryRecall{
+  margin-top:2px;
+  border:1px solid var(--line-dark);
+  border-radius:var(--radius-btn);
+  background:var(--surface);
+  color:var(--ink-strong);
+}
+
+/* 11. Mobile adjustments inside SRS focus mode */
+@media (max-width:720px), (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  #srsPanel .srs-method-buttons{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  /* Hide redundant method picker and duplicate progress text inside mobile focus mode */
+  body.mobile-ux.mobile-focus[data-mobile-focus-kind="srs"] #srsPanel > .srs-method-picker{
+    display:none !important;
+  }
+  body.mobile-ux.mobile-focus[data-mobile-focus-kind="srs"] #srsPanel > #srsProgress{
+    position:absolute !important;
+    width:1px !important;
+    height:1px !important;
+    padding:0 !important;
+    margin:0 !important;
+    overflow:hidden !important;
+    clip-path:inset(50%) !important;
+    white-space:nowrap !important;
+  }
+  body.mobile-ux.mobile-focus[data-mobile-focus-kind="srs"] #srsPanel #srsCard{
+    padding:16px !important;
+  }
+}
