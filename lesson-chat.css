@@ -31,3 +31,8 @@ html body.studio-enabled #lessonChatButton[data-chat-icon-only]{
  font-size:22px;
  line-height:1;
 }
+
+/* Keep the Flashcards launcher above the fixed grading bar in landscape. */
+html body.studio-enabled.mobile-card-mode.mobile-mini-rail.mobile-focus #lessonChatButton[data-chat-icon-only]{
+ bottom:calc(82px + var(--safe-b,0px))!important;
+}

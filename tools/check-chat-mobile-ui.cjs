@@ -40,5 +40,64 @@ const {chromium,webkit}=require('playwright'),http=require('http'),fs=require('f
  console.log('PASS chat',width,'font, focus scale, launcher, immediate message, inline spinner, close during request, reduced-motion ring');
  await page.close();
  }
+ for(const width of [390,844,1440]){
+  const mobile=width<900;
+  const page=await browser.newPage({viewport:{width,height:width===844?390:844},isMobile:mobile,hasTouch:mobile,serviceWorkers:'block'});
+  page.setDefaultTimeout(8000);
+  const requests=[],errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route('https://**/*',r=>r.abort());
+  await page.route('**/account-config.json',r=>r.fulfill({json:{enabled:false}}));
+  await page.route('**/translation-config.json',r=>r.fulfill({json:{enabled:true,endpoint:'https://test.invalid/translate'}}));
+  await page.route('**/lesson-ask',r=>{requests.push(r.request().postDataJSON());return r.fulfill({json:{answer:'OK'}});});
+  await page.goto('http://127.0.0.1:'+server.address().port+'/app-hoc-hsk.html');
+  await page.waitForFunction(()=>window.HSKStudio&&window.HSKFlashcardBridge&&document.body.dataset.studioHub==='home');
+  const hit=async selector=>mobile?page.locator(selector).tap():page.locator(selector).click();
+  const launcher=page.locator('#lessonChatButton');
+  assert(await launcher.isHidden());
+  await page.evaluate(()=>{
+   window.HSKAccountDashboard={user:{uid:'test',getIdToken:async()=> 'test'}};
+   HSKStudio.navigate('learn');
+   openRelatedWord(wordKey(words.find(w=>w.han==='比较'&&Number(w.hsk)===3)));
+  });
+  await page.waitForTimeout(600);
+  await launcher.waitFor();
+  assert.match(await launcher.getAttribute('aria-label'),/比较/);
+  await hit('#lessonChatButton');
+  await page.locator('#lessonChatInput').fill('Từ này nghĩa gì?');
+  await hit('#lessonChatSend');
+  await page.locator('#lessonChatMessages .assistant').waitFor();
+  assert.equal(requests[0].lesson.words[0].han,'比较');
+  await hit('#lessonChatClose');
+  await page.locator('#exampleBtn').evaluate(n=>n.scrollIntoView({block:'center'}));
+  await page.waitForTimeout(400);
+  await hit('#exampleBtn');
+  const sentence=page.locator('#example .practice-example .dictionary-cn').nth(1);
+  await sentence.evaluate(n=>n.scrollIntoView({block:'center'}));
+  await page.waitForTimeout(450);
+  await sentence.evaluate(n=>{
+   const range=document.createRange();
+   range.setStart(n.firstChild,0);range.setEnd(n.firstChild,2);
+   getSelection().removeAllRanges();getSelection().addRange(range);
+  });
+  await page.locator('#lessonSelectionPrompt').waitFor();
+  assert.match(await page.locator('#lessonSelectionPrompt label').innerText(),/相比/);
+  if(!mobile)await page.locator('#lessonSelectionInput').fill('Dùng thế nào?');
+  await hit('#lessonSelectionForm button[type=submit]');
+  await page.locator('#lessonChatMessages .assistant').nth(1).waitFor();
+  assert.equal(requests[1].lesson.words[0].han,'相比');
+  assert.match(requests[1].question,/相比大城市/);
+  assert.equal(requests[1].lesson.id,'open-dictionary');
+  await hit('#lessonChatClose');
+  await hit(mobile?'.mobile-card-actions button:last-child':'#next');
+  await page.waitForTimeout(300);
+  assert.doesNotMatch(await launcher.getAttribute('aria-label'),/比较/);
+  assert.equal(await page.locator('#lessonChatMessages .user').count(),0);
+  await page.evaluate(()=>HSKStudio.navigate('home'));
+  await launcher.waitFor({state:'hidden'});
+  assert.deepEqual(errors,[]);
+  console.log('PASS flashcard chat',width);
+  await page.close();
+ }
  }finally{await browser?.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
