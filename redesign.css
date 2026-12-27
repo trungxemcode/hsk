@@ -9473,7 +9473,7 @@ html body:not(#_rd).studio-enabled #aboutPanel .stats-stack small{
 @media (max-width:720px), (orientation:landscape) and (max-height:500px) and (pointer:coarse){
   html body:not(#_rd).studio-enabled.mobile-ux #studioHome.overview-v216 :is(.overview-search,#homeDailyWord,.mobile-today-hero,#planToday,.overview-custom-lesson,.mobile-home-stats){
     margin-top:0 !important;
-    margin-bottom:12px !important;
+    margin-bottom:0 !important;
   }
   html body:not(#_rd).studio-enabled.mobile-ux #studioHome.overview-v216 .section-row{
     margin:14px 0 8px !important;
