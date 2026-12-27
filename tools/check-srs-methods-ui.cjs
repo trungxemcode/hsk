@@ -212,6 +212,15 @@ const http = require('node:http');
         const leftCount = await page.locator('.srs-match-tile.is-han').count();
         assert.ok(leftCount >= 2 && leftCount <= 4);
         if (theme === 'dark') await checkContrast(page, `srs-match-${width}`);
+        const matchBoxes = () => page.locator('.srs-match-tile').evaluateAll(tiles =>
+          tiles.map(tile => [tile.offsetLeft, tile.offsetTop, tile.offsetWidth, tile.offsetHeight]));
+        const initialBoxes = await matchBoxes();
+        for (let i = 0; i < leftCount; i++) {
+          const [, y, w, h] = initialBoxes[i];
+          const [, ry, rw, rh] = initialBoxes[i + leftCount];
+          assert.ok(Math.abs(w - rw) <= 1 && h === rh && y === ry, 'matching tiles must align');
+        }
+        assert.equal(await page.locator('.srs-match-pin:visible').count(), 0);
         // Deliberately pick one wrong pair if possible (different matchId)
         const wrongPicked = await page.evaluate(() => {
           const lefts = [...document.querySelectorAll('.srs-match-tile.is-han')];
@@ -226,6 +235,7 @@ const http = require('node:http');
         });
         assert.equal(wrongPicked, true);
         await page.waitForTimeout(60);
+        assert.deepEqual(await matchBoxes(), initialBoxes, 'wrong answer shifted tiles');
         // Match all pairs correctly
         await page.evaluate(() => {
           const lefts = [...document.querySelectorAll('.srs-match-tile.is-han')];
@@ -237,6 +247,8 @@ const http = require('node:http');
           }
         });
         await page.waitForTimeout(120);
+        assert.deepEqual(await matchBoxes(), initialBoxes, 'revealing pinyin shifted tiles');
+        assert.ok(await page.locator('.srs-match-pin:visible').count() > 0);
         assert.equal(await page.locator('#srsBatchNext').isVisible(), true);
         assert.equal(await page.locator('#srsRatings').isVisible(), false);
         assert.ok(await page.locator('.srs-batch-row').count() >= 2);

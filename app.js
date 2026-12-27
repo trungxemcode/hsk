@@ -1943,7 +1943,6 @@ renderSrs=function(){
    const lb=leftBtns.get(pair.id),rb=rightBtns.get(pair.id);
    if(lb){
     lb.disabled=true;lb.classList.remove('wrong');lb.classList.add('correct','is-matched');lb.setAttribute('aria-pressed','false');
-    if(pair.pin&&!lb.querySelector('.srs-match-pin'))lb.append(relationElement('small',pair.pin,'srs-match-pin'));
    }
    if(rb){rb.disabled=true;rb.classList.remove('wrong');rb.classList.add('correct','is-matched');rb.setAttribute('aria-pressed','false');}
   };
@@ -2049,6 +2048,7 @@ renderSrs=function(){
   for(const p of step.leftOrder){
    const b=document.createElement('button');b.type='button';b.className='srs-match-tile is-han';b.dataset.matchId=String(p.id);b.setAttribute('aria-pressed','false');
    b.append(relationElement('span',p.han,'srs-match-han'));
+   if(p.pin)b.append(relationElement('small',p.pin,'srs-match-pin'));
    b.onclick=()=>{
     if(finished||matchedIds.has(p.id))return;
     pickedLeft=pickedLeft===p.id?null:p.id;
