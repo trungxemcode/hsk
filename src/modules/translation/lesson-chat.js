@@ -41,7 +41,7 @@ function normalizeNewlines(s){return typeof s==='string'?s.replace(/\\\\|\\r\\n|
 function setSubtitle(text){const value=String(text||'').trim();title.textContent=value&&value!==heading.textContent.trim()?value:'';title.hidden=!title.textContent;}
 function syncDictionaryContext(){
  const next=dictionaryIsVisible()?dictionaryContext:null;
- if(!next&&lesson?.scope!=='dictionary')return;
+ if(!next&&(isCard()||lesson?.scope!=='dictionary'))return;
  if(next?.id===lesson?.id){lesson=next;return;}
  lesson=next;
  reset();close();hideSelectionPrompt();
@@ -156,7 +156,11 @@ async function sendQuestion(question,selection){
  }catch(error){if(current===serial)status.textContent=error.name==='AbortError'?'Hỏi đáp quá lâu. Hãy thử lại.':error instanceof TypeError?'Không kết nối được dịch vụ AI. Kiểm tra mạng rồi thử lại.':error.message;}
  finally{stopLoading?.();clearTimeout(timer);if(current===serial){pending=null;send.disabled=false;input.disabled=false;}}
 }
-window.addEventListener('hsk-lesson-context',event=>{const next=event.detail;if(!next&&dictionaryIsVisible()&&dictionaryContext){syncDictionaryContext();return;}const changed=next?.id!==lesson?.id;lesson=next;if(changed){reset();close();hideSelectionPrompt();}syncLauncher();setSubtitle(lesson?'Bài '+lesson.number+' · '+lesson.vi:'');if(!lesson)close();});
+window.addEventListener('hsk-lesson-context',event=>{
+ const next=event.detail;
+ // A late dismissal belongs to the hidden lesson, not the active deck.
+ if(!next&&isCard()){syncFlashcard();return;}
+ if(!next&&dictionaryIsVisible()&&dictionaryContext){syncDictionaryContext();return;}const changed=next?.id!==lesson?.id;lesson=next;if(changed){reset();close();hideSelectionPrompt();}syncLauncher();setSubtitle(lesson?'Bài '+lesson.number+' · '+lesson.vi:'');if(!lesson)close();});
 window.addEventListener('hsk-music-ask',event=>{const value=event.detail;if(!value?.lesson?.id?.startsWith('music-')||!value.question)return;if(lesson?.id!==value.lesson.id){reset();hideSelectionPrompt();}lesson=value.lesson;setSubtitle('Tra cứu lời · '+lesson.title);ask(value.question);});
 window.addEventListener('hsk-reading-ask',event=>{const value=event.detail;if(!value?.lesson?.id?.startsWith('reading-')||!value.question)return;if(lesson?.id!==value.lesson.id){reset();hideSelectionPrompt();}lesson=value.lesson;setSubtitle('Tra cứu bài đọc · '+lesson.title);ask(value.question);});
 window.addEventListener('hsk-reading-context-end',()=>{if(lesson?.id?.startsWith('reading-')){reset();close();hideSelectionPrompt();lesson=null;syncLauncher();}});

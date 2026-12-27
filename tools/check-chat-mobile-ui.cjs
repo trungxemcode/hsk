@@ -63,6 +63,12 @@ const {chromium,webkit}=require('playwright'),http=require('http'),fs=require('f
   await page.waitForTimeout(600);
   await launcher.waitFor();
   assert.match(await launcher.getAttribute('aria-label'),/比较/);
+  // Hidden panels can clear their own contexts after the deck has already opened.
+  for(const type of ['hsk-lesson-context','hsk-dictionary-chat-context']){
+   await page.evaluate(type=>window.dispatchEvent(new CustomEvent(type,{detail:null})),type);
+   assert(await launcher.isVisible(),type+' cleared the active flashcard');
+   assert.match(await launcher.getAttribute('aria-label'),/比较/);
+  }
   await hit('#lessonChatButton');
   await page.locator('#lessonChatInput').fill('Từ này nghĩa gì?');
   await hit('#lessonChatSend');
