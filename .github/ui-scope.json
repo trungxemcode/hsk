@@ -1,11 +1,11 @@
 {
-  "request": "Đa dạng hóa phương pháp ôn SRS (trộn thông minh, điền câu 4 đáp án, trắc nghiệm chữ Hán ↔ nghĩa, nối nghĩa, ghép câu, tự nhớ/thẻ lật) trên PC và mobile, sửa lỗi nút Xem đáp án/Câu tiếp theo/Kiểm tra bị lớp nền trắng che mất trong chế độ tập trung trên điện thoại (SRS, Quiz, Exam). Giữ nút chat AI của Flashcards hiển thị khi Bài học hoặc Từ điển đóng muộn, không đổi vị trí.",
+  "request": "Căn hai ô chữ Hán và nghĩa trong mỗi hàng Nối nghĩa SRS trên điện thoại và PC, giữ kích thước khi chọn, báo sai và hiện pinyin.",
   "excludedRoutes": [
-    "srs",
-    "learn"
+    "srs"
   ],
   "dataStableRoutes": [
     "home",
+    "learn",
     "quiz",
     "match-game",
     "sentence-game",

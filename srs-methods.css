@@ -257,16 +257,22 @@ html[data-theme="dark"] body.studio-enabled #srsPanel .srs-mcq-options button:no
 /* 6. Match Pairs Board */
 #srsPanel .srs-match-grid{
   display:grid;
-  grid-template-columns:minmax(0,0.92fr) minmax(0,1.08fr);
-  gap:10px;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-auto-flow:row dense;
+  gap:8px 10px;
   text-align:left;
 }
-#srsPanel .srs-match-col{
-  display:grid;
-  gap:8px;
-  align-content:start;
+/* Both columns share each row's height, including wrapped meanings. */
+#srsPanel .srs-match-col{display:contents}
+#srsPanel .srs-match-tile.is-han{grid-column:1}
+#srsPanel .srs-match-tile.is-mean{grid-column:2}
+#srsPanel .srs-match-tile:not(.is-matched) .srs-match-pin{visibility:hidden}
+#srsPanel .srs-match-tile:not(.is-matched) .srs-match-han:has(+ .srs-match-pin){
+  position:relative;
+  top:9px;
 }
 html body.studio-enabled #srsPanel .srs-match-tile{
+  align-self:stretch;
   min-height:52px;
   width:100%;
   padding:8px 10px;
