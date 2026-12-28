@@ -35,6 +35,7 @@
 <script src="./src/modules/notebook/notebook-tools-core.js" defer></script><script src="./src/modules/backup/backup-core.js" defer></script><script src="./src/modules/account/study-sync-core.js" defer></script><script src="./src/modules/account/study-sync.js" defer></script><script src="./src/modules/account/account-core.js?v=account-4" defer=""></script>
 <script src="./src/modules/account/account.js?v=account-3" defer=""></script>
 <script src="./src/modules/account/personal-ai-settings.js" defer></script>
+<script src="./src/modules/account/lockscreen-vocab-core.js" defer></script>
 <link rel="stylesheet" href="./ui-buttons.css"><link rel="stylesheet" href="./notebook.css"><script src="./src/modules/notebook/notebook.js" defer></script><link rel="stylesheet" href="./notebook-factory.css"><script src="./src/modules/notebook/notebook-factory.js" defer></script><script src="./src/modules/backup/backup-restore.js" defer></script>
 <script src="./src/modules/translation/translator.js" defer=""></script>
 <script src="./src/modules/translation/ocr.js" defer=""></script>
@@ -517,6 +518,35 @@
 <div class="account-actions"><button type="submit">Lưu cài đặt API</button><button id="personalAiRemove" type="button" hidden>Xóa API key</button></div>
 </form>
 <p id="personalAiStatus" class="hint" role="status"></p>
+</article><article class="account-detail" id="lockVocabSettings">
+<h3>Thanh từ vựng màn hình khoá</h3>
+<p class="hint">Hiện 1 thanh thông báo chữ Hán, Pinyin và nghĩa ngắn trên màn hình khoá; tự ghi đè từ cũ và đổi từ mới theo chu kỳ.</p>
+<button id="lockVocabToggle" type="button" aria-expanded="false" aria-controls="lockVocabBody">Mở cài đặt màn hình khoá</button>
+<div id="lockVocabBody" class="lock-vocab-body" hidden>
+<div class="lock-vocab-preview" id="lockVocabPreview" aria-label="Xem trước thanh thông báo màn hình khoá">
+<div class="lock-vocab-preview-head"><span class="lock-vocab-badge" aria-hidden="true">汉</span><strong>HSK · Màn hình khoá</strong><small id="lockVocabPreviewMeta">Xem trước</small></div>
+<p class="lock-vocab-preview-title" id="lockVocabPreviewTitle" lang="zh">制定 · zhì dìng</p>
+<p class="lock-vocab-preview-body" id="lockVocabPreviewBody">lập ra, thiết lập · HSK 5</p>
+</div>
+<label for="lockVocabSource">Nguồn từ vựng</label>
+<select id="lockVocabSource"><option value="mixed">Trộn cả từ đã học &amp; từ mới</option><option value="learned">Chỉ từ vựng đã học</option><option value="new">Chỉ từ vựng mới (chưa học)</option></select>
+<label for="lockVocabLevel">Phạm vi cấp HSK</label>
+<select id="lockVocabLevel"><option value="target">Theo mục tiêu HSK đang chọn</option><option value="1">HSK 1</option><option value="2">HSK 2</option><option value="3">HSK 3</option><option value="4">HSK 4</option><option value="5">HSK 5</option><option value="6">HSK 6</option><option value="all">Tất cả HSK 1–6</option></select>
+<label for="lockVocabInterval">Chu kỳ tự động đổi từ</label>
+<select id="lockVocabInterval"><option value="15">Mỗi 15 phút (đổi liên tục)</option><option value="30" selected>Mỗi 30 phút (khuyên dùng)</option><option value="60">Mỗi 1 giờ</option><option value="120">Mỗi 2 giờ</option><option value="240">Mỗi 4 giờ</option></select>
+<div class="lock-vocab-hours">
+<div class="lock-vocab-hour-field"><label for="lockVocabFrom">Khung giờ bật (từ)</label><select id="lockVocabFrom"></select></div>
+<div class="lock-vocab-hour-field"><label for="lockVocabTo">Đến</label><select id="lockVocabTo"></select></div>
+</div>
+<p id="lockVocabPoolInfo" class="hint"></p>
+<div class="account-actions lock-vocab-actions">
+<button id="lockVocabEnable" type="button" disabled>Bật thanh màn hình khoá</button>
+<button id="lockVocabNext" type="button" class="secondary-btn">Đổi từ / Xem thử ngay</button>
+<button id="lockVocabDisable" type="button" class="secondary-btn" disabled>Tắt</button>
+</div>
+<p id="lockVocabStatus" class="hint" role="status"></p>
+<p class="hint">Mẹo iPhone: Mở HSK từ biểu tượng Màn hình chính để bật Push. Vào Cài đặt iPhone → Thông báo → HSK, giữ bật Màn hình khoá và tắt Âm thanh để thanh từ vựng tự đổi êm ái.</p>
+</div>
 </article><article class="account-detail"><h3>Giọng đọc</h3><p class="hint">Chọn giọng thiết bị hoặc tải thêm giọng nghe offline.</p><button id="chineseVoiceSettings" type="button">Giọng tiếng Trung</button></article><article class="account-detail"><h3>Dữ liệu tải thêm</h3><p class="hint">Xem dung lượng, xóa gói không dùng.</p><button id="storageCleanupOpen" type="button">Dọn dẹp dung lượng</button></article><footer class="account-version"><div class="account-version-copy"><strong>Phiên bản hiện tại</strong><p id="studioVersion">Đang xác định phiên bản…</p></div><div class="offline-bar"><span id="offlineStatus" role="status">Đang chuẩn bị học offline…</span><button id="offlineCheck" type="button">Kiểm tra cập nhật</button><button id="offlineUpdate" hidden="">Cập nhật</button><button id="designSync" type="button" hidden>Đồng bộ giao diện</button><span id="designSyncStatus" role="status"></span></div></footer></section></section>
 <section id="translatorPanel" class="panel-box activity-panel" hidden="" aria-label="Dịch câu"><nav class="studio-search-tabs" aria-label="Các công cụ tra cứu"><button type="button" data-studio-go="search" data-search-tool="vocabulary">Từ vựng</button><button type="button" data-search-tool="handwriting" disabled>Vẽ chữ</button><button type="button" data-studio-go="translator" data-search-tool="translate">Dịch câu</button><button type="button" data-search-tool="image">Đọc ảnh</button></nav>
 <h2>Dịch câu Việt ↔ Trung</h2>

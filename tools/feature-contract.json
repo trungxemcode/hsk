@@ -2807,6 +2807,17 @@
         {"kind": "contains", "file": "practice-games.css", "value": "grid-auto-rows"},
         {"kind": "contains", "file": "practice-selector.css", "value": ".ps-option .ps-copy small"}
       ]
+    },
+    {
+      "id": "lockscreen-vocab-notification",
+      "name": "Thanh thông báo từ vựng màn hình khoá tự đổi từ",
+      "checks": [
+        {"kind": "file", "file": "src/modules/account/lockscreen-vocab-core.js", "value": ""},
+        {"kind": "file", "file": "send-lockscreen-vocab.py", "value": ""},
+        {"kind": "id", "file": "app-hoc-hsk.html", "value": "lockVocabSettings"},
+        {"kind": "contains", "file": "push.js", "value": "hsk_lock_on"},
+        {"kind": "contains", "file": "offline-worker.js", "value": "hsk-lockscreen-vocab"}
+      ]
     }
   ]
 }
