@@ -1,22 +1,7 @@
 {
-  "request": "Căn khoảng cách các hộp, chữ và mũi tên mở rộng trên 16 trang theo gói hsk-5.7.1-all-fixes, PC và điện thoại, sáng và tối. Giữ các sửa đổi SRS của bản 5.7.2.",
+  "request": "Thêm cài đặt thanh thông báo từ vựng màn hình khoá (từ đã học, từ mới, trộn cả hai; chữ Hán, Pinyin, vài nghĩa ngắn; tự ghi đè 1 thanh duy nhất và đổi từ theo chu kỳ) trong trang Cài đặt.",
   "excludedRoutes": [
-    "home",
-    "lessons",
-    "practice",
-    "learn",
-    "quiz",
-    "srs",
-    "mistakes",
-    "compare",
-    "notebook",
-    "match-game",
-    "sentence-game",
-    "exam",
-    "translator",
-    "account",
-    "profile",
-    "about"
+    "account"
   ],
   "dataStableRoutes": [],
   "stableDataFiles": [
@@ -40,8 +25,23 @@
     "lesson-content-hsk5.json",
     "lesson-content-hsk6.json"
   ],
-  "baselineScripts": {},
-  "contentPanelOverrides": {},
+  "baselineScripts": {
+    "compare": [
+      "app.js",
+      "src/ui/dictionary-relations.js"
+    ]
+  },
+  "contentPanelOverrides": {
+    "about": {
+      "#aboutPanel": "innerHTML"
+    },
+    "compare": {
+      "#compareIntro": "textContent"
+    },
+    "profile": {
+      "#studioKnownCount": "textContent"
+    }
+  },
   "sharedContentOverrides": {
     "SMALL.studio-filter-count": "textContent"
   }

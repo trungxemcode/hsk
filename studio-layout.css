@@ -863,3 +863,23 @@ html[data-theme=dark] .personal-ai-model-list,html[data-theme=dark] .personal-ai
 html[data-theme=dark] .personal-ai-model-card:hover{background:var(--palette-dark-surface)!important}
 html[data-theme=dark] .personal-ai-model-card.is-selected{background:var(--accent-light)!important;border-color:var(--accent)!important}
 
+/* Lock Screen vocabulary settings card (scoped to #lockVocabSettings only). */
+#lockVocabSettings .lock-vocab-body:not([hidden]){display:grid;gap:10px;margin-top:4px;width:100%;min-width:0}
+#lockVocabSettings .lock-vocab-body label{font-size:13px;font-weight:600;color:var(--ink-strong);margin:2px 0 -4px}
+#lockVocabSettings .lock-vocab-body select{width:100%;min-height:44px;box-sizing:border-box}
+#lockVocabSettings .lock-vocab-body p.hint{margin:0;line-height:1.5}
+#lockVocabSettings .lock-vocab-preview{border-radius:var(--radius-16px);padding:12px 14px;border:1px solid var(--line);background:var(--paper);display:grid;gap:4px;min-width:0}
+html[data-theme=dark] #lockVocabSettings .lock-vocab-preview{background:var(--paper);border-color:var(--palette-dark-line)}
+#lockVocabSettings .lock-vocab-preview-head{display:flex;align-items:center;gap:8px;min-width:0}
+#lockVocabSettings .lock-vocab-badge{width:22px;height:22px;border-radius:var(--radius-6px);display:inline-flex;align-items:center;justify-content:center;flex:none;font-size:12px;font-weight:700;background:var(--button-active-bg);color:var(--button-active-text)}
+#lockVocabSettings .lock-vocab-preview-head strong{font-size:12.5px;color:var(--ink-strong);white-space:nowrap}
+#lockVocabSettings .lock-vocab-preview-head small{margin-left:auto;font-size:11.5px;color:var(--muted);white-space:nowrap}
+#lockVocabSettings .lock-vocab-preview-title{font-size:17px;font-weight:700;margin:4px 0 0;color:var(--ink-strong);line-height:1.35;word-break:break-word}
+#lockVocabSettings .lock-vocab-preview-body{font-size:14px;margin:0;color:var(--ink);opacity:.9;line-height:1.45;word-break:break-word}
+html[data-theme=dark] #lockVocabSettings .lock-vocab-preview-title,html[data-theme=dark] #lockVocabSettings .lock-vocab-preview-head strong{color:var(--palette-dark-ink)}
+html[data-theme=dark] #lockVocabSettings .lock-vocab-preview-body{color:var(--palette-dark-ink)}
+#lockVocabSettings .lock-vocab-hours{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#lockVocabSettings .lock-vocab-hour-field{display:grid;gap:6px;min-width:0}
+#lockVocabSettings .lock-vocab-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 0}
+#lockVocabSettings .lock-vocab-actions button{min-height:44px;white-space:normal}
+@media(max-width:720px){#lockVocabSettings .lock-vocab-actions button{flex:1 1 auto}}
