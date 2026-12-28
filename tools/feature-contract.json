@@ -2818,6 +2818,16 @@
         {"kind": "contains", "file": "push.js", "value": "hsk_lock_on"},
         {"kind": "contains", "file": "offline-worker.js", "value": "hsk-lockscreen-vocab"}
       ]
+    },
+    {
+      "id": "lockscreen-scriptable-widget",
+      "name": "Widget cố định màn hình khoá iPhone qua Scriptable",
+      "checks": [
+        {"kind": "contains", "file": "src/modules/account/lockscreen-vocab-core.js", "value": "buildScriptableWidgetCode"},
+        {"kind": "id", "file": "app-hoc-hsk.html", "value": "lockWidgetDownload"},
+        {"kind": "id", "file": "app-hoc-hsk.html", "value": "lockWidgetCopy"},
+        {"kind": "contains", "file": "push.js", "value": "HSK-LockScreen.js"}
+      ]
     }
   ]
 }

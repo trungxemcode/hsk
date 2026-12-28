@@ -5,10 +5,11 @@
   const lockBox=$('lockVocabSettings'),lockEnable=$('lockVocabEnable'),lockDisable=$('lockVocabDisable'),lockNext=$('lockVocabNext');
   const lockSource=$('lockVocabSource'),lockLevel=$('lockVocabLevel'),lockInterval=$('lockVocabInterval'),lockFrom=$('lockVocabFrom'),lockTo=$('lockVocabTo');
   const lockStatus=$('lockVocabStatus'),lockPoolInfo=$('lockVocabPoolInfo');
+  const lockWidgetTap=$('lockWidgetTap'),lockWidgetDownload=$('lockWidgetDownload'),lockWidgetCopy=$('lockWidgetCopy'),lockWidgetStatus=$('lockWidgetStatus');
   const lockPreviewTitle=$('lockVocabPreviewTitle'),lockPreviewBody=$('lockVocabPreviewBody'),lockPreviewMeta=$('lockVocabPreviewMeta');
   const LockCore=window.HSKLockScreenVocabCore||null;
   const ownerUid=()=>{try{return JSON.parse(localStorage.getItem('hsk-account-meta-v1')||'{}').uid||'guest';}catch(_){return 'guest';}};
-  const defaultLockPrefs=()=>LockCore?LockCore.normalizePrefs({}):{enabled:false,source:'mixed',level:'target',intervalMinutes:30,fromHour:6,toHour:22};
+  const defaultLockPrefs=()=>LockCore?LockCore.normalizePrefs({}):{enabled:false,source:'mixed',level:'target',intervalMinutes:30,fromHour:6,toHour:22,widgetTapAction:'rotate'};
   let who=ownerUid();
   let prefs={enabled:false,updates:false,hour:20}, lockPrefs=defaultLockPrefs(), lockState=null, lockDeckKey='', sdk=null, config=null, timer, lockSyncChain=Promise.resolve();
   try { const value=JSON.parse(localStorage.getItem(KEY)||'null');if(value&&Number.isInteger(value.hour)&&value.hour>=0&&value.hour<=23)prefs={enabled:value.enabled===true,updates:value.updates===true,hour:value.hour}; } catch (_) {}
@@ -38,6 +39,7 @@
     if(lockInterval)lockInterval.value=String(lockPrefs.intervalMinutes);
     if(lockFrom)lockFrom.value=String(lockPrefs.fromHour);
     if(lockTo)lockTo.value=String(lockPrefs.toHour);
+    if(lockWidgetTap)lockWidgetTap.value=lockPrefs.widgetTapAction||'rotate';
   }
   function openLockDB(){
     return new Promise((resolve,reject)=>{
@@ -158,6 +160,89 @@
       }
     }catch(_){}
   }
+  async function buildWidgetPayload(){
+    if(!LockCore||!lockBox)return null;
+    await lockSyncChain;
+    if(!lockState||!Array.isArray(lockState.cards)||!lockState.cards.length)await syncLockVocabStore(false);
+    const cards=Array.isArray(lockState?.cards)?lockState.cards:[];
+    const level=lockState?.effectiveLevel||effectiveLockLevel();
+    const appUrl=new URL('./app-hoc-hsk.html',location.href).href;
+    const code=LockCore.buildScriptableWidgetCode({cards,effectiveLevel:level},lockPrefs,{appUrl,tapAction:lockPrefs.widgetTapAction});
+    return {code,count:cards.length,level};
+  }
+  async function copyWidgetScript(){
+    const payload=await buildWidgetPayload();
+    if(!payload||!payload.count){
+      if(lockWidgetStatus)lockWidgetStatus.textContent='Chưa có dữ liệu từ vựng để tạo Widget. Hãy chờ app tải xong rồi thử lại.';
+      return;
+    }
+    let copied=false;
+    try{
+      if(navigator.clipboard?.writeText){
+        await navigator.clipboard.writeText(payload.code);
+        copied=true;
+      }
+    }catch(_){}
+    if(!copied){
+      try{
+        const ta=document.createElement('textarea');
+        ta.value=payload.code;
+        ta.setAttribute('readonly','');
+        ta.style.position='fixed';
+        ta.style.left='-9999px';
+        document.body.append(ta);
+        ta.select();
+        copied=document.execCommand('copy');
+        ta.remove();
+      }catch(_){}
+    }
+    const levelText=payload.level==='all'?'HSK 1–6':'HSK '+payload.level;
+    if(lockWidgetStatus){
+      lockWidgetStatus.textContent=copied
+        ?'Đã sao chép mã Scriptable ('+payload.count+' từ · '+levelText+'). Mở Scriptable → bấm + → Dán và lưu tên HSK-LockScreen.'
+        :'Không sao chép tự động được trên trình duyệt này. Hãy bấm Tải / Gửi sang Scriptable (.js).';
+    }
+  }
+  async function downloadWidgetScript(){
+    const payload=await buildWidgetPayload();
+    if(!payload||!payload.count){
+      if(lockWidgetStatus)lockWidgetStatus.textContent='Chưa có dữ liệu từ vựng để tạo Widget. Hãy chờ app tải xong rồi thử lại.';
+      return;
+    }
+    const filename=LockCore?.SCRIPTABLE_FILENAME||'HSK-LockScreen.js';
+    const levelText=payload.level==='all'?'HSK 1–6':'HSK '+payload.level;
+    const canShareFiles=typeof File!=='undefined'&&typeof navigator.share==='function'&&typeof navigator.canShare==='function';
+    if(canShareFiles){
+      try{
+        const file=new File([payload.code],filename,{type:'text/javascript'});
+        if(navigator.canShare({files:[file]})){
+          await navigator.share({files:[file],title:filename});
+          if(lockWidgetStatus)lockWidgetStatus.textContent='Đã gửi '+filename+' ('+payload.count+' từ · '+levelText+'). Chọn Scriptable hoặc Lưu vào Tệp để cài Widget.';
+          return;
+        }
+      }catch(err){
+        if(err?.name==='AbortError'){
+          if(lockWidgetStatus)lockWidgetStatus.textContent='Đã huỷ chia sẻ tệp '+filename+'.';
+          return;
+        }
+      }
+    }
+    try{
+      const blob=new Blob([payload.code],{type:'text/javascript;charset=utf-8'});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url;
+      a.download=filename;
+      a.style.display='none';
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(()=>{try{URL.revokeObjectURL(url);}catch(_){}},1000);
+      if(lockWidgetStatus)lockWidgetStatus.textContent='Đã tải tệp '+filename+' ('+payload.count+' từ · '+levelText+'). Mở tệp này bằng app Scriptable trên iPhone.';
+    }catch(_){
+      if(lockWidgetStatus)lockWidgetStatus.textContent='Không tải được tệp '+filename+'. Hãy thử nút Sao chép mã Scriptable.';
+    }
+  }
   // Surface unsupported/configuration states on Home and Lock Screen settings as well as in SRS.
   new MutationObserver(()=>{
     if(!sdk){
@@ -198,7 +283,8 @@
         level:lockLevel?lockLevel.value:lockPrefs.level,
         intervalMinutes:lockInterval?Number(lockInterval.value):lockPrefs.intervalMinutes,
         fromHour:lockFrom?Number(lockFrom.value):lockPrefs.fromHour,
-        toHour:lockTo?Number(lockTo.value):lockPrefs.toHour
+        toHour:lockTo?Number(lockTo.value):lockPrefs.toHour,
+        widgetTapAction:lockWidgetTap?lockWidgetTap.value:lockPrefs.widgetTapAction
       };
       lockPrefs=LockCore?LockCore.normalizePrefs(raw):raw;
       applyLockControls();
@@ -212,6 +298,9 @@
     if(lockInterval)lockInterval.onchange=()=>onLockChange(false);
     if(lockFrom)lockFrom.onchange=()=>onLockChange(false);
     if(lockTo)lockTo.onchange=()=>onLockChange(false);
+    if(lockWidgetTap)lockWidgetTap.onchange=()=>onLockChange(false);
+    if(lockWidgetCopy)lockWidgetCopy.onclick=()=>{void copyWidgetScript();};
+    if(lockWidgetDownload)lockWidgetDownload.onclick=()=>{void downloadWidgetScript();};
     if(lockNext)lockNext.onclick=()=>{void rotateLockPreview();};
   }
   function show(){

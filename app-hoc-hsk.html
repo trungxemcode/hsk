@@ -520,7 +520,7 @@
 <p id="personalAiStatus" class="hint" role="status"></p>
 </article><article class="account-detail" id="lockVocabSettings">
 <h3>Thanh từ vựng màn hình khoá</h3>
-<p class="hint">Hiện 1 thanh thông báo chữ Hán, Pinyin và nghĩa ngắn trên màn hình khoá; tự ghi đè từ cũ và đổi từ mới theo chu kỳ.</p>
+<p class="hint">Ghim cố định chữ Hán, Pinyin và nghĩa ngắn ngay dưới đồng hồ màn hình khoá (qua Widget Scriptable), hoặc dùng thông báo Push dự phòng.</p>
 <button id="lockVocabToggle" type="button" aria-expanded="false" aria-controls="lockVocabBody">Mở cài đặt màn hình khoá</button>
 <div id="lockVocabBody" class="lock-vocab-body" hidden>
 <div class="lock-vocab-preview" id="lockVocabPreview" aria-label="Xem trước thanh thông báo màn hình khoá">
@@ -532,20 +532,45 @@
 <select id="lockVocabSource"><option value="mixed">Trộn cả từ đã học &amp; từ mới</option><option value="learned">Chỉ từ vựng đã học</option><option value="new">Chỉ từ vựng mới (chưa học)</option></select>
 <label for="lockVocabLevel">Phạm vi cấp HSK</label>
 <select id="lockVocabLevel"><option value="target">Theo mục tiêu HSK đang chọn</option><option value="1">HSK 1</option><option value="2">HSK 2</option><option value="3">HSK 3</option><option value="4">HSK 4</option><option value="5">HSK 5</option><option value="6">HSK 6</option><option value="all">Tất cả HSK 1–6</option></select>
+<p id="lockVocabPoolInfo" class="hint"></p>
+<section id="lockWidgetSection" class="lock-widget-section" aria-label="Widget cố định màn hình khoá">
+<h4>Widget cố định dưới đồng hồ (iPhone · Scriptable)</h4>
+<p class="hint">Luôn ghim cố định ngay dưới đồng hồ màn hình khoá, không bị đẩy vào Trung tâm thông báo, hoạt động cả khi offline.</p>
+<label for="lockWidgetTap">Khi chạm vào Widget trên màn hình khoá</label>
+<select id="lockWidgetTap"><option value="rotate">Chạm để đổi sang từ mới ngay (khuyên dùng)</option><option value="open">Mở thẳng thẻ từ này trong HSK</option></select>
+<div class="account-actions lock-vocab-actions">
+<button id="lockWidgetDownload" type="button">Tải / Gửi sang Scriptable (.js)</button>
+<button id="lockWidgetCopy" type="button" class="secondary-btn">Sao chép mã Scriptable</button>
+<button id="lockVocabNext" type="button" class="secondary-btn">Đổi từ / Xem thử ngay</button>
+</div>
+<p id="lockWidgetStatus" class="hint" role="status"></p>
+<details class="lock-widget-guide">
+<summary>Hướng dẫn ghim Widget lên màn hình khoá iPhone (4 bước)</summary>
+<ol class="lock-widget-steps">
+<li>Cài app miễn phí <strong>Scriptable</strong> trên App Store.</li>
+<li>Bấm <strong>Tải / Gửi sang Scriptable (.js)</strong> (hoặc <strong>Sao chép mã Scriptable</strong> → mở Scriptable → bấm <strong>+</strong> → Dán và lưu tên <code>HSK-LockScreen</code>).</li>
+<li>Nhấn giữ màn hình khoá iPhone → <strong>Tuỳ chỉnh</strong> → chạm khung dưới đồng hồ → thêm Widget <strong>Scriptable</strong> (cỡ chữ nhật) → chạm vào widget → chọn Script <code>HSK-LockScreen</code>.</li>
+<li><em>Mẹo đổi từ liên tục:</em> Widget tự đổi theo chu kỳ hệ thống (~15–30 phút) hoặc khi chạm vào widget. Để tự đổi mỗi lần mở máy dùng app, vào <strong>Phím tắt (Shortcuts) → Tự động hoá → Khi mở ứng dụng</strong> (Zalo, Safari, Facebook…) → chạy Script <code>HSK-LockScreen</code> (tắt <em>Hỏi trước khi chạy</em>).</li>
+</ol>
+</details>
+</section>
+<details id="lockPushDisclosure" class="lock-push-disclosure">
+<summary>Tuỳ chọn phụ: Thông báo Push theo giờ (Trung tâm thông báo)</summary>
+<div class="lock-push-inner">
 <label for="lockVocabInterval">Chu kỳ tự động đổi từ</label>
 <select id="lockVocabInterval"><option value="15">Mỗi 15 phút (đổi liên tục)</option><option value="30" selected>Mỗi 30 phút (khuyên dùng)</option><option value="60">Mỗi 1 giờ</option><option value="120">Mỗi 2 giờ</option><option value="240">Mỗi 4 giờ</option></select>
 <div class="lock-vocab-hours">
 <div class="lock-vocab-hour-field"><label for="lockVocabFrom">Khung giờ bật (từ)</label><select id="lockVocabFrom"></select></div>
 <div class="lock-vocab-hour-field"><label for="lockVocabTo">Đến</label><select id="lockVocabTo"></select></div>
 </div>
-<p id="lockVocabPoolInfo" class="hint"></p>
 <div class="account-actions lock-vocab-actions">
 <button id="lockVocabEnable" type="button" disabled>Bật thanh màn hình khoá</button>
-<button id="lockVocabNext" type="button" class="secondary-btn">Đổi từ / Xem thử ngay</button>
 <button id="lockVocabDisable" type="button" class="secondary-btn" disabled>Tắt</button>
 </div>
 <p id="lockVocabStatus" class="hint" role="status"></p>
-<p class="hint">Mẹo iPhone: Mở HSK từ biểu tượng Màn hình chính để bật Push. Vào Cài đặt iPhone → Thông báo → HSK, giữ bật Màn hình khoá và tắt Âm thanh để thanh từ vựng tự đổi êm ái.</p>
+<p class="hint">Mẹo iPhone: Mở HSK từ biểu tượng Màn hình chính để bật Push. Vào Cài đặt iPhone → Thông báo → HSK, giữ bật Màn hình khoá và tắt Âm thanh để thanh thông báo tự ghi đè êm ái.</p>
+</div>
+</details>
 </div>
 </article><article class="account-detail"><h3>Giọng đọc</h3><p class="hint">Chọn giọng thiết bị hoặc tải thêm giọng nghe offline.</p><button id="chineseVoiceSettings" type="button">Giọng tiếng Trung</button></article><article class="account-detail"><h3>Dữ liệu tải thêm</h3><p class="hint">Xem dung lượng, xóa gói không dùng.</p><button id="storageCleanupOpen" type="button">Dọn dẹp dung lượng</button></article><footer class="account-version"><div class="account-version-copy"><strong>Phiên bản hiện tại</strong><p id="studioVersion">Đang xác định phiên bản…</p></div><div class="offline-bar"><span id="offlineStatus" role="status">Đang chuẩn bị học offline…</span><button id="offlineCheck" type="button">Kiểm tra cập nhật</button><button id="offlineUpdate" hidden="">Cập nhật</button><button id="designSync" type="button" hidden>Đồng bộ giao diện</button><span id="designSyncStatus" role="status"></span></div></footer></section></section>
 <section id="translatorPanel" class="panel-box activity-panel" hidden="" aria-label="Dịch câu"><nav class="studio-search-tabs" aria-label="Các công cụ tra cứu"><button type="button" data-studio-go="search" data-search-tool="vocabulary">Từ vựng</button><button type="button" data-search-tool="handwriting" disabled>Vẽ chữ</button><button type="button" data-studio-go="translator" data-search-tool="translate">Dịch câu</button><button type="button" data-search-tool="image">Đọc ảnh</button></nav>

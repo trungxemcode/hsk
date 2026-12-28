@@ -883,3 +883,14 @@ html[data-theme=dark] #lockVocabSettings .lock-vocab-preview-body{color:var(--pa
 #lockVocabSettings .lock-vocab-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 0}
 #lockVocabSettings .lock-vocab-actions button{min-height:44px;white-space:normal}
 @media(max-width:720px){#lockVocabSettings .lock-vocab-actions button{flex:1 1 auto}}
+#lockVocabSettings .lock-widget-section{display:grid;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius-16px);background:var(--surface);min-width:0}
+html[data-theme=dark] #lockVocabSettings .lock-widget-section{background:var(--palette-dark-surface);border-color:var(--palette-dark-line)}
+#lockVocabSettings .lock-widget-section h4{margin:0;font-size:14.5px;font-weight:700;color:var(--ink-strong);line-height:1.4}
+html[data-theme=dark] #lockVocabSettings .lock-widget-section h4{color:var(--palette-dark-ink)}
+#lockVocabSettings .lock-widget-guide,#lockVocabSettings .lock-push-disclosure{border:1px solid var(--line);border-radius:var(--radius-14px);padding:10px 12px;background:var(--paper);min-width:0}
+html[data-theme=dark] #lockVocabSettings .lock-widget-guide,html[data-theme=dark] #lockVocabSettings .lock-push-disclosure{background:var(--paper);border-color:var(--palette-dark-line)}
+#lockVocabSettings :is(.lock-widget-guide,.lock-push-disclosure)>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ink-strong);line-height:1.4}
+html[data-theme=dark] #lockVocabSettings :is(.lock-widget-guide,.lock-push-disclosure)>summary{color:var(--palette-dark-ink)}
+#lockVocabSettings .lock-widget-steps{margin:10px 0 0;padding-left:18px;display:grid;gap:6px;font-size:13px;line-height:1.5;color:var(--ink)}
+html[data-theme=dark] #lockVocabSettings .lock-widget-steps{color:var(--palette-dark-ink)}
+#lockVocabSettings .lock-push-inner{display:grid;gap:10px;margin-top:10px;min-width:0}
