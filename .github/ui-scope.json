@@ -1,5 +1,5 @@
 {
-  "request": "Thêm cài đặt thanh thông báo từ vựng màn hình khoá (từ đã học, từ mới, trộn cả hai; chữ Hán, Pinyin, vài nghĩa ngắn; tự ghi đè 1 thanh duy nhất và đổi từ theo chu kỳ) trong trang Cài đặt.",
+  "request": "Thêm Widget cố định màn hình khoá iPhone qua Scriptable (ghim dưới đồng hồ, tự xoay từ offline, chạm đổi từ hoặc mở thẻ, hướng dẫn Shortcuts) và thu gọn thông báo Push theo giờ thành tuỳ chọn phụ trong trang Cài đặt.",
   "excludedRoutes": [
     "account"
   ],

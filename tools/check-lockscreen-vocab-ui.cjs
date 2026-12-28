@@ -25,8 +25,8 @@ async function testCoreUnit() {
   }
 
   // Test prefs normalization including toHour > fromHour rule.
-  const norm = Core.normalizePrefs({ enabled: true, source: 'bad', level: '99', intervalMinutes: 999, fromHour: 20, toHour: 5 });
-  assert.deepEqual(norm, { enabled: true, source: 'mixed', level: 'target', intervalMinutes: 30, fromHour: 20, toHour: 21 });
+  const norm = Core.normalizePrefs({ enabled: true, source: 'bad', level: '99', intervalMinutes: 999, fromHour: 20, toHour: 5, widgetTapAction: 'bad' });
+  assert.deepEqual(norm, { enabled: true, source: 'mixed', level: 'target', intervalMinutes: 30, fromHour: 20, toHour: 21, widgetTapAction: 'rotate' });
 
   // Build learned, new, and mixed decks.
   const hsk1 = words.filter(w => String(w.hsk) === '1');
@@ -58,6 +58,136 @@ async function testCoreUnit() {
     state = step.nextState;
   }
   console.log('PASS core unit: concise meanings, normalization, learned/new/mixed decks, non-repeating rotation');
+}
+
+async function testScriptableWidgetRuntime() {
+  const deck = {
+    effectiveLevel: '3',
+    cards: [
+      { key: '3|游戏|yóuxì', han: '游戏', pin: 'yóuxì', shortMean: 'trò chơi', hsk: '3', kind: 'new' },
+      { key: '3|学习|xuéxí', han: '学习', pin: 'xuéxí', shortMean: 'học tập', hsk: '3', kind: 'learned' },
+      { key: '3|朋友|péngyou', han: '朋友', pin: 'péngyou', shortMean: 'bạn bè', hsk: '3', kind: 'learned' },
+      { key: '3|制定|zhì dìng', han: '制定', pin: 'zhì dìng', shortMean: 'lập ra, thiết lập', hsk: '5', kind: 'new' }
+    ]
+  };
+  const files = new Map();
+  const makeMockEnv = (overrides = {}) => {
+    const widgets = [];
+    const outputs = [];
+    let alertsPresented = 0;
+    const makeNode = () => {
+      const texts = [];
+      const stacks = [];
+      const node = {
+        texts,
+        stacks,
+        setPadding() {},
+        addSpacer() {},
+        layoutHorizontally() {},
+        centerAlignContent() {},
+        addText(t) {
+          const el = { text: String(t) };
+          texts.push(el);
+          return el;
+        },
+        addStack() {
+          const s = makeNode();
+          stacks.push(s);
+          return s;
+        }
+      };
+      return node;
+    };
+    const ctx = vm.createContext({
+      FileManager: {
+        local() {
+          return {
+            documentsDirectory: () => '/mock-docs',
+            joinPath: (a, b) => a + '/' + b,
+            fileExists: p => files.has(p),
+            readString: p => files.get(p),
+            writeString: (p, v) => files.set(p, v)
+          };
+        }
+      },
+      ListWidget: function () { return makeNode(); },
+      Font: {
+        boldSystemFont: s => ({ s }),
+        mediumSystemFont: s => ({ s }),
+        regularSystemFont: s => ({ s }),
+        semiboldSystemFont: s => ({ s }),
+        systemFont: s => ({ s })
+      },
+      Color: Object.assign(function (hex) { this.hex = hex; }, { white: () => ({ hex: '#fff' }) }),
+      LinearGradient: function () {},
+      Alert: function () {
+        this.addAction = () => {};
+        this.addCancelAction = () => {};
+        this.presentAlert = async () => { alertsPresented++; return 2; };
+      },
+      Safari: { open() {} },
+      Script: {
+        setWidget(w) { widgets.push(w); },
+        setShortcutOutput(v) { outputs.push(v); },
+        complete() {}
+      },
+      config: { runsInWidget: true, widgetFamily: 'accessoryRectangular', runsWithSiri: false },
+      args: {},
+      Date,
+      Math,
+      JSON,
+      Set,
+      Array,
+      Number,
+      String,
+      encodeURIComponent,
+      ...overrides
+    });
+    return { ctx, widgets, outputs, getAlerts: () => alertsPresented };
+  };
+
+  const rotateCode = Core.buildScriptableWidgetCode(deck, { source: 'mixed', level: '3', intervalMinutes: 15, widgetTapAction: 'rotate' });
+  const flattenTexts = node => [
+    ...node.texts.map(t => t.text),
+    ...node.stacks.flatMap(flattenTexts)
+  ];
+
+  const titles = [];
+  for (let i = 0; i < 5; i++) {
+    const env = makeMockEnv();
+    await vm.runInContext(`(async()=>{${rotateCode}})()`, env.ctx);
+    assert.equal(env.widgets.length, 1);
+    const w = env.widgets[0];
+    assert.ok(w.refreshAfterDate instanceof Date, 'refreshAfterDate must be set');
+    assert.equal(w.url, 'scriptable:///run/HSK-LockScreen', 'rotate mode taps scriptable URL');
+    const allText = flattenTexts(w);
+    const han = allText[0];
+    if (titles.length) assert.notEqual(han, titles[titles.length - 1], 'widget refresh must not repeat previous word');
+    titles.push(han);
+    assert.ok(allText.some(t => t.includes('HSK ')), 'metadata row must include HSK level');
+    assert.equal(env.getAlerts(), 0);
+  }
+
+  // Inline Lock Screen widget renders a single compact text line.
+  const inlineEnv = makeMockEnv({ config: { runsInWidget: true, widgetFamily: 'accessoryInline' } });
+  await vm.runInContext(`(async()=>{${rotateCode}})()`, inlineEnv.ctx);
+  assert.equal(inlineEnv.widgets[0].texts.length, 1);
+  assert.ok(inlineEnv.widgets[0].texts[0].text.includes('·'));
+
+  // Open mode points directly to app-hoc-hsk.html?mode=learn&lockWord=...
+  const openCode = Core.buildScriptableWidgetCode(deck, { source: 'mixed', level: '3', widgetTapAction: 'open' });
+  const openEnv = makeMockEnv();
+  await vm.runInContext(`(async()=>{${openCode}})()`, openEnv.ctx);
+  assert.ok(openEnv.widgets[0].url.includes('app-hoc-hsk.html?mode=learn&lockWord='));
+
+  // Shortcuts silent mode refreshes widget and sets output without opening Alert.
+  const shortcutEnv = makeMockEnv({ config: { runsInWidget: false, runsWithSiri: false }, args: { shortcutParameter: 'next' } });
+  await vm.runInContext(`(async()=>{${rotateCode}})()`, shortcutEnv.ctx);
+  assert.equal(shortcutEnv.widgets.length, 1);
+  assert.equal(shortcutEnv.outputs.length, 1);
+  assert.equal(shortcutEnv.getAlerts(), 0);
+
+  console.log('PASS Scriptable widget VM: accessoryRectangular, accessoryInline, non-repeat rotation, tap open/rotate, silent Shortcut');
 }
 
 async function testServiceWorkerPush() {
@@ -208,6 +338,17 @@ async function testBrowserUI() {
         try { localStorage.setItem('hsk-theme-v1', theme); } catch (_) {}
         Object.defineProperty(navigator, 'standalone', { configurable: true, value: true });
         Object.defineProperty(window, 'PushManager', { configurable: true, value: function () {} });
+        window.__copiedWidget = '';
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: { writeText: async txt => { window.__copiedWidget = txt; } }
+        });
+        window.__downloadedWidget = '';
+        const origClick = HTMLAnchorElement.prototype.click;
+        HTMLAnchorElement.prototype.click = function () {
+          if (this.download) { window.__downloadedWidget = this.download; return; }
+          return origClick.apply(this, arguments);
+        };
         const subscription = {
           optedIn: false,
           id: null,
@@ -241,23 +382,47 @@ async function testBrowserUI() {
       assert.equal(await page.locator('#lockVocabSettings').isVisible(), true, 'visible on account');
       assert.equal(await page.locator('#lockVocabBody').isVisible(), false, 'collapsed by default');
 
-      // Expand card.
+      // Expand card: fixed Scriptable widget section is visible first, Push disclosure is collapsed by default.
       await page.locator('#lockVocabToggle').click();
       assert.equal(await page.locator('#lockVocabBody').isVisible(), true, 'body expands');
       assert.equal(await page.locator('#lockVocabToggle').getAttribute('aria-expanded'), 'true');
+      assert.equal(await page.locator('#lockWidgetSection').isVisible(), true, 'widget section visible first');
+      assert.equal(await page.locator('#lockPushDisclosure').evaluate(n => n.open), false, 'push disclosure collapsed by default');
 
-      // Check zero horizontal overflow.
+      // Switch source/level and tap action, copy and download Scriptable widget.
+      await page.selectOption('#lockVocabSource', 'new');
+      await page.selectOption('#lockVocabLevel', '1');
+      await page.selectOption('#lockWidgetTap', 'open');
+      await page.locator('#lockWidgetCopy').click();
+      await page.waitForFunction(() => window.__copiedWidget.includes('HSK Lock Screen Widget (Scriptable)'), { timeout: 5000 });
+      const copied = await page.evaluate(() => window.__copiedWidget);
+      assert.ok(copied.includes('const TAP_ACTION = "open";'), 'copied widget reflects tap action');
+      assert.ok(copied.includes('HSK 1'), 'copied widget reflects selected HSK level');
+      assert.match(await page.locator('#lockWidgetStatus').innerText(), /Đã sao chép mã Scriptable/);
+
+      await page.locator('#lockWidgetDownload').click();
+      await page.waitForFunction(() => window.__downloadedWidget === 'HSK-LockScreen.js', { timeout: 5000 });
+      assert.match(await page.locator('#lockWidgetStatus').innerText(), /HSK-LockScreen\.js/);
+
+      // Rotate preview and verify word changes.
+      const firstTitle = await page.locator('#lockVocabPreviewTitle').innerText();
+      await page.locator('#lockVocabNext').click();
+      await page.waitForFunction(prev => document.getElementById('lockVocabPreviewTitle').innerText !== prev, firstTitle, { timeout: 5000 });
+      assert.equal(await page.locator('#lockVocabPreviewMeta').innerText(), 'Vừa đổi từ');
+
+      // Open secondary Push disclosure and verify zero regression.
+      await page.locator('#lockPushDisclosure > summary').click();
+      assert.equal(await page.locator('#lockPushDisclosure').evaluate(n => n.open), true);
+
+      // Check zero horizontal overflow with everything expanded.
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
       assert.equal(overflow, false, `horizontal overflow at ${cfg.width} ${cfg.theme}`);
 
-      // Switch source/level/interval/hours and verify tags <= 9.
-      await page.selectOption('#lockVocabSource', 'new');
-      await page.selectOption('#lockVocabLevel', '1');
       await page.selectOption('#lockVocabInterval', '15');
       await page.selectOption('#lockVocabFrom', '7');
       await page.selectOption('#lockVocabTo', '21');
 
-      // Enable Lock Screen vocab channel.
+      // Enable Lock Screen vocab Push channel.
       await page.locator('#lockVocabEnable').click();
       await page.waitForFunction(() => window.__lockPushMock.tags?.hsk_lock_on === '1', { timeout: 10000 });
       const tags = await page.evaluate(() => window.__lockPushMock.tags);
@@ -268,12 +433,6 @@ async function testBrowserUI() {
       assert.equal(tags.hsk_lock_to, '21');
       assert.equal(tags.hsk_lock_level, '1');
       assert.equal(tags.hsk_push_on, '0', 'must not auto-enable SRS reminders');
-
-      // Rotate preview and verify word changes.
-      const firstTitle = await page.locator('#lockVocabPreviewTitle').innerText();
-      await page.locator('#lockVocabNext').click();
-      await page.waitForFunction(prev => document.getElementById('lockVocabPreviewTitle').innerText !== prev, firstTitle, { timeout: 5000 });
-      assert.equal(await page.locator('#lockVocabPreviewMeta').innerText(), 'Vừa đổi từ');
 
       // Enable SRS reminder, disable Lock Screen vocab -> must NOT unsubscribe OneSignal.
       await page.locator('#pushEnable').evaluate(n => n.click());
@@ -304,6 +463,7 @@ async function testBrowserUI() {
 
 (async () => {
   await testCoreUnit();
+  await testScriptableWidgetRuntime();
   await testServiceWorkerPush();
   await testBrowserUI();
 })().catch(e => {
