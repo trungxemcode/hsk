@@ -27,45 +27,46 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
    for(const theme of ['light','dark']){
     await page.evaluate(theme=>{document.documentElement.dataset.theme=theme;window.HSKStudio.navigate('search')},theme);
     async function check(mode){
-     const selected=mode==='search'?'search':'translator';
+     const selected='vocabulary';
      const panel='#'+(mode==='search'?'searchPanel':'translatorPanel');
      assert.equal(await page.locator(panel).isVisible(),true,mode+' panel visible');
-     for(const tab of ['vocabulary','handwriting','translate','image']){
+     for(const tab of ['vocabulary','handwriting','image']){
       const button=page.locator(panel+' .studio-search-tabs [data-search-tool="'+tab+'"]');
-      assert.equal(await button.getAttribute('aria-pressed'),String(tab===(selected==='search'?'vocabulary':'translate')),mode+'/'+tab+' aria-pressed');
-      assert.equal(await button.evaluate(el=>el.classList.contains('active')),tab===(selected==='search'?'vocabulary':'translate'),mode+'/'+tab+' active class');
+      assert.equal(await button.getAttribute('aria-pressed'),String(tab===selected),mode+'/'+tab+' aria-pressed');
+      assert.equal(await button.evaluate(el=>el.classList.contains('active')),tab===selected,mode+'/'+tab+' active class');
      }
      const buttons=page.locator(panel+' .studio-search-tabs button');
      await page.evaluate(()=>document.activeElement?.blur?.());
      // CSS color transitions may not settle at the same speed on headless Chrome/CI.
      // Wait for actual visual contrast rather than asserting in the first animation frame.
-     const selectedIndex=mode==='search'?0:2,otherIndex=mode==='search'?2:0;
+     const selectedIndex=0,otherIndex=2;
      await page.waitForFunction(({selector,selectedIndex,otherIndex})=>{
       const buttons=[...document.querySelectorAll(selector)];
       // Compare the exact two tabs asserted below. A third idle tab can
       // have a distinct background before the selected tab finishes painting.
-      return buttons.length===4&&buttons[selectedIndex]?.getAttribute('aria-pressed')==='true'
+      return buttons.length===3&&buttons[selectedIndex]?.getAttribute('aria-pressed')==='true'
        &&buttons[otherIndex]?.getAttribute('aria-pressed')==='false'
        &&getComputedStyle(buttons[selectedIndex]).backgroundColor!==getComputedStyle(buttons[otherIndex]).backgroundColor;
      },{selector:panel+' .studio-search-tabs button',selectedIndex,otherIndex},{timeout:5000});
      const colors=await buttons.evaluateAll(bs=>bs.map(el=>getComputedStyle(el).backgroundColor));
      assert.notEqual(colors[selectedIndex],colors[otherIndex],mode+' visually distinguishes chosen tab');
-     const chosen=await buttons.nth(mode==='search'?0:2).getAttribute('aria-current');
+     const chosen=await buttons.nth(0).getAttribute('aria-current');
      assert.equal(chosen,'page',mode+' current');
      const nav=page.locator(width<721?'#mobileDock [data-studio-go="search"]':'.sidebar .side-nav [data-studio-go="search"]:not([data-nav-action])');
      assert.equal(await nav.evaluate(el=>el.classList.contains('active')),true,'parent search stays selected');
     }
     await check('search');
     const tabs=page.locator('#searchPanel .studio-search-tabs button'),boxes=await tabs.evaluateAll(bs=>bs.map(b=>{const r=b.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};}));
-    assert.equal(boxes.length,4);assert(boxes.every(b=>Math.abs(b.y-boxes[0].y)<1&&b.h>=44),'four compact buttons on one row');
-    assert(boxes[3].x+boxes[3].w<=width,'tools fit the viewport');
+    assert.deepEqual(await tabs.allTextContents(),['Tra cứu','Vẽ chữ','Đọc ảnh']);
+    assert.equal(boxes.length,3);assert(boxes.every(b=>Math.abs(b.y-boxes[0].y)<1&&b.h>=44),'three compact buttons on one row');
+    assert(boxes[2].x+boxes[2].w<=width,'tools fit the viewport');
     await page.locator('#handwritingOpen').click();await page.waitForFunction(()=>document.body.dataset.searchTool==='handwriting');
     assert.equal(await page.locator('#handwritingOptions').getAttribute('open'),null,'secondary controls collapsed');
     assert.equal(await page.locator('#handwritingCandidates').isVisible(),false,'empty results do not reserve a blank toolbar');
     if(width<721){assert.equal(await page.locator('.mobile-focus-bar progress').isVisible(),false,'drawing has no fake session progress');assert.equal(await page.locator('.handwriting-head').isVisible(),true,'drawing keeps its own compact close/title bar');assert.equal(await page.locator('.mobile-focus-bar').isVisible(),false,'no duplicate focus header');assert.equal(await page.locator('#studioHeader').isVisible(),true,'drawing retains the common header');assert.equal(await page.locator('#mobileDock').isVisible(),true,'drawing retains normal page navigation');await page.locator('#menuBtn').click();assert.equal(await page.locator('#drawer').getAttribute('aria-hidden'),'false');assert.equal(await page.locator('#drawer [data-nav-action="image"]').isVisible(),false,'one combined text/image translation menu');assert.equal(await page.locator('#drawer .drawer-route-nav [data-studio-go="search"]').getAttribute('aria-label'),'Tra cứu & dịch');await page.locator('#drawerClose').click();}
     assert.equal(await page.locator('#handwritingCanvas').isVisible(),true);assert.equal(await page.locator('.dictionary-modes').isVisible(),false);assert.equal(await page.locator('#searchForm').isVisible(),false);
     assert.equal(await page.locator('#handwritingOpen').getAttribute('aria-pressed'),'true');
-    if(process.env.HSK_SCREENSHOT_DIR&&width===390&&theme==='light'){fs.mkdirSync(process.env.HSK_SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.HSK_SCREENSHOT_DIR,'search-four-tools.png')});}
+    if(process.env.HSK_SCREENSHOT_DIR&&width===390&&theme==='light'){fs.mkdirSync(process.env.HSK_SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.HSK_SCREENSHOT_DIR,'search-three-tools.png')});}
     const canvas=await page.locator('#handwritingCanvas').boundingBox();assert(canvas.width<=300&&canvas.height<=300,'drawing canvas stays compact');
     await page.mouse.move(canvas.x+canvas.width*.25,canvas.y+canvas.height*.25);await page.mouse.down();await page.mouse.move(canvas.x+canvas.width*.7,canvas.y+canvas.height*.7,{steps:8});await page.mouse.up();
     assert.equal(await page.locator('#handwritingUndo').isDisabled(),false,'real stroke enables undo');await page.waitForFunction(()=>!document.getElementById('handwritingRecognize').disabled);assert.equal(await page.locator('#handwritingRecognize').isDisabled(),false);
@@ -84,7 +85,7 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 
     assert.equal(await page.locator('#translationForm').isVisible(),true);assert.equal(await page.locator('.ocr-panel').isVisible(),false);
     await page.locator('#translatorPanel [data-search-tool="vocabulary"]').click();await check('search');
-    await page.locator('#searchPanel .studio-search-tabs [data-studio-go="translator"]').click();
+    await page.evaluate(()=>window.HSKSearchTools.open('translate'));
     await check('translator');
     await page.locator('#translatorPanel .studio-search-tabs [data-studio-go="search"]').click();
     await check('search');
@@ -112,7 +113,7 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
     assert.equal(await next.getAttribute('aria-selected'),'true','click still selects a word after dragging');
     await page.locator('#searchInput').fill('xin chào');
     await page.locator('#searchInput').press('Enter');
-    await page.waitForFunction(()=>document.querySelector('#openDictionary .search-master-han')?.textContent==='嗨');
+    await page.waitForFunction(()=>document.querySelector('#openDictionary .search-master-han')?.textContent==='你好');
     const hanziSizes=await page.evaluate(()=>[
      '#openDictionary .open-hanzii-active .dictionary-row-han',
      '#openDictionary .search-master-han',
@@ -120,7 +121,7 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
     ].map(selector=>parseFloat(getComputedStyle(document.querySelector(selector)).fontSize)));
     assert(hanziSizes[0]>=34&&hanziSizes[1]>=18&&hanziSizes[2]>=19,'Chinese text remains readable across screen sizes and themes '+hanziSizes);
     const greetings=await page.locator('#openDictionary .search-master-han').allTextContents();
-    assert(greetings.indexOf('你好')>0&&greetings.indexOf('致敬')>greetings.indexOf('你好'),'HSK, common greetings, and other matches are ranked in order');
+    assert(greetings[0]==='你好'&&greetings.indexOf('嗨')>0&&greetings.indexOf('致敬')>greetings.indexOf('你好'),'everyday greetings before informal or indirect alternatives');
     assert.equal(await page.locator('#openDictionary .open-hanzii-active .dictionary-ai').count(),0,'usage card removed from the entry');
     assert.equal(await page.locator('#openDictionary .open-dict-filters').getByText(/^(HSK|Hay tra) \(/).count(),0,'ranking stays out of the UI');
    }
@@ -139,6 +140,8 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
    const actions=entry.locator('.search-detail-actions');
    const entryActions=actions.locator('button');
    const badge=entry.locator('.search-hero-head .search-row-badge');
+   assert.equal(await entry.locator('.dictionary-row-han').first().textContent(),'你好');
+   await page.locator('#openDictionary .search-master-item').filter({hasText:'嗨'}).first().click();
    assert.equal(await badge.textContent(),'HSK 6');
    assert.equal(await entry.locator('.search-hero-head .search-hero-verified').count(),0,'HSK level already indicates membership');
    assert.equal(await entry.locator('.search-hero-meta .search-level-label').count(),0);
@@ -207,6 +210,39 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
    await query.press('Enter');
    await entry.locator('.search-hero-head .search-row-badge').filter({hasText:/^HSK 1$/}).waitFor();
    assert.equal(await badge.textContent(),'HSK 1');
+   const translations=[];
+   await page.route('https://chat-test.invalid/translate',async r=>{
+    const payload=r.request().postDataJSON();
+    translations.push(payload);
+    if(payload.text==='你想去哪里？')await new Promise(resolve=>setTimeout(resolve,400));
+    return r.fulfill({json:{hsk:payload.hsk,direction:payload.direction,chinese:'明天见。',vietnamese:'Hẹn gặp ngày mai.',pinyin:'Míngtiān jiàn.',explanation:'Lời hẹn',note:'',outOfVocabulary:[]}});
+   });
+   const inline=page.locator('#lookupTranslation');
+   await query.fill('xin chào');await query.press('Enter');
+   await page.waitForFunction(()=>document.querySelector('#openDictionary .search-master-han')?.textContent==='你好');
+   assert.equal(translations.length,0);
+   for(const [text,dir] of [['bánhxốpmây','vi-zh'],['Tôi muốn hẹn gặp bạn vào sáng mai ở nhà ga','vi-zh'],['今天下午你想跟我一起去买东西吗？','zh-vi'],['明天早上我们一起去公园散步吧','zh-vi']]){
+    await query.fill(text);
+    assert.equal(await inline.isVisible(),false);
+    const before=translations.length;
+    await query.press('Enter');
+    await inline.locator('#translationResult').waitFor();
+    assert.equal(translations.length,before+1);
+    assert.equal(translations.at(-1).text,text);
+    assert.equal(translations.at(-1).direction,dir);
+    assert.equal(await query.inputValue(),text);
+    assert.equal(await inline.locator('#translation-pinyin').textContent(),'Míngtiān jiàn.');
+   }
+   await query.fill('你想去哪里？');
+   const sent=page.waitForRequest('https://chat-test.invalid/translate');
+   await query.press('Enter');
+   await sent;
+   await query.fill('你好');await query.press('Enter');
+   await page.waitForFunction(()=>document.querySelector('#openDictionary .search-master-han')?.textContent==='你好');
+   assert.equal(await inline.isVisible(),false);
+   assert.equal(await page.locator('#translationResult').isVisible(),false);
+   await page.locator('#searchPanel [data-search-tool="image"]').click();
+   assert.equal(await page.locator('#translatorPanel #translationResult').count(),1);
    assert.deepEqual(errors,[], 'no page script errors');
    console.log('PASS search subtabs '+width+'px both themes and navigation');
    await page.close();

@@ -269,12 +269,12 @@ renderIcons();
   $('activeTitle').textContent=(['search','translator'].includes(name)&&searchNames[document.body.dataset.searchTool])||labels[name]||'HSK Flashcards';
   let activeSideGroup=null;
   document.querySelectorAll('[data-studio-go],[data-search-tool]').forEach(b=>{
-   // "translator" belongs to the global Search section, but is a distinct local tab.
+   const activeTool=document.body.dataset.searchTool==='translate'?'vocabulary':document.body.dataset.searchTool;
    const localTab=!!b.closest('.studio-search-tabs');
    const navGroup=b.closest('.side-nav .nav-group,.drawer-route-nav .nav-group');
    const group=navGroup||b.closest('.nav-flyout');
    const menuRoute=['quiz','srs','mistakes','compare','match-game','sentence-game','writing','passive','placement'].includes(name)?'practice':name==='translator'?'search':name;
-   const selected=group?(b.dataset.navAction?b.dataset.navAction===name:b.dataset.studioGo===menuRoute):localTab?b.dataset.searchTool===(document.body.dataset.searchTool||(name==='translator'?'translate':'vocabulary')):b.dataset.studioGo===(parents[name]||name);
+   const selected=group?(b.dataset.navAction?b.dataset.navAction===name:b.dataset.studioGo===menuRoute):localTab?b.dataset.searchTool===(activeTool||'vocabulary'):b.dataset.studioGo===(parents[name]||name);
    b.classList.toggle('active',selected);
    if(navGroup&&selected&&!b.closest('.side-nav'))navGroup.open=true;
    if(localTab)b.setAttribute('aria-pressed',String(selected));

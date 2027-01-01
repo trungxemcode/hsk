@@ -6,6 +6,42 @@ const cache=new Map(),direction=document.getElementById('translationDirection');
 function syncDirection(){document.getElementById('translationLevelLabel').textContent=direction.value==='zh-vi'?'Trình độ giải thích':'Trình độ đích';document.getElementById('translationInputLabel').textContent=direction.value==='zh-vi'?'Câu tiếng Trung':'Câu tiếng Việt';input.placeholder=direction.value==='zh-vi'?'Nhập hoặc lấy chữ tiếng Trung từ ảnh…':'Nhập câu tiếng Việt cần dịch…';}
 syncDirection();
 direction.addEventListener('change',()=>{syncDirection();input.dispatchEvent(new Event('input',{bubbles:true}));});
+// Keep one result, cache, authenticated request and follow-up conversation for both entry points.
+const inline=document.getElementById('lookupTranslation');
+const lookupInput=document.getElementById('searchInput');
+function resetLookupTranslation(){
+ if(!inline||inline.hidden)return;
+ inline.hidden=true;
+ form.after(status,result);
+ input.dispatchEvent(new Event('input'));
+ status.textContent='';
+}
+lookupInput?.addEventListener('input',resetLookupTranslation);
+window.addEventListener('hsk-search-rendered',resetLookupTranslation);
+window.addEventListener('hsk-account-ready',resetLookupTranslation);
+window.addEventListener('hsk-image-translated',resetLookupTranslation);
+document.getElementById('translatorBtn').addEventListener('click',()=>{
+ if(inline&&!inline.hidden){
+  inline.hidden=true;
+  form.after(status,result);
+ }
+});
+window.addEventListener('hsk-translate-lookup',event=>{
+ const text=event.detail.text;
+ if(!inline||lookupInput.value.trim()!==text)return;
+ inline.hidden=false;
+ inline.lastElementChild.before(status,result);
+ if(text.length>input.maxLength){
+  status.textContent='Vui lòng chia câu thành các phần tối đa '+input.maxLength+' ký tự.';
+  result.hidden=true;
+  return;
+ }
+ direction.value=/\p{Script=Han}/u.test(text)?'zh-vi':'vi-zh';
+ syncDirection();
+ input.value=text;
+ input.dispatchEvent(new Event('input'));
+ translate();
+});
 function close(){document.body.classList.remove('show-translator');panel.hidden=true;}
 document.getElementById('translatorBtn').addEventListener('click',()=>{
  document.body.classList.remove('drawer-open','show-about','show-account','show-admin');document.body.classList.add('show-translator');
@@ -33,7 +69,7 @@ async function translate(event){
  const user=window.HSKAccountDashboard?.user;if(!user){status.textContent='Hãy đăng nhập tài khoản app trước khi dịch.';return;}
  clearConversation();currentTranslation=null;pending?.abort();const current=++serial;pending=new AbortController();const controller=pending;
  const key=JSON.stringify([user.uid,text,hsk,translationDirection]);lastText=text;
- if(cache.has(key)){render(cache.get(key));status.textContent='Đã hiển thị bản dịch trước đó.';button.disabled=false;return;}
+ if(cache.has(key)){pending=null;render(cache.get(key));status.textContent='Đã hiển thị bản dịch trước đó.';button.disabled=false;return;}
  button.disabled=true;status.textContent=translationDirection==='zh-vi'?'AI dịch Trung → Việt đang load…':'AI dịch theo HSK '+hsk+' đang load…';result.hidden=true;
  const stopLoading=window.HSKLoading?.showAI(translationDirection==='zh-vi'?'AI dịch Trung → Việt đang load...':'AI dịch theo HSK '+hsk+' đang load...',{size:text.length,detail:'Đang gửi câu cần dịch cho AI...',signal:controller.signal});
  const timer=setTimeout(()=>controller.abort(),70000);

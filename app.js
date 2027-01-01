@@ -433,13 +433,13 @@ function runSearch() {
  const strongCount=rawMatches.filter(r=>r.band>=4).length;
  const hasRealMatch=rawMatches.some(r=>r.band>=2);
  const filteredMatches=strongCount>=1?rawMatches.filter(r=>r.band>=3):(hasRealMatch?rawMatches.filter(r=>r.band>=2):rawMatches);
+ for(const match of filteredMatches)match.daily=R?.dailyUsage(query,match.w)||0;
  searchMatches=filteredMatches.sort((a,b)=>{
   const aHan=Number(a.exact&&a.kind==='han'),bHan=Number(b.exact&&b.kind==='han');
   if(bHan!==aHan)return bHan-aHan;
   if(b.tier!==a.tier)return b.tier-a.tier;
   if(b.band!==a.band)return b.band-a.band;
-  const aHsk=Number(a.w.hsk)||99,bHsk=Number(b.w.hsk)||99;
-  if(aHsk!==bHsk)return aHsk-bHsk;
+  if(a.daily!==b.daily)return b.daily-a.daily;
   return b.rank-a.rank||b.score-a.score||Number(!b.w.isExtended)-Number(!a.w.isExtended)||a.w.han.length-b.w.han.length||a.i-b.i;
  });
  renderSearch();

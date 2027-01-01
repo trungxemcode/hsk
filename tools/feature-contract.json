@@ -2828,6 +2828,16 @@
         {"kind": "id", "file": "app-hoc-hsk.html", "value": "lockWidgetCopy"},
         {"kind": "contains", "file": "push.js", "value": "HSK-LockScreen.js"}
       ]
+    },
+    {
+      "id": "lookup-daily-translation",
+      "name": "Tra cứu theo độ thông dụng và tự dịch khi thiếu mục từ",
+      "checks": [
+        {"kind": "id", "file": "app-hoc-hsk.html", "value": "lookupTranslation"},
+        {"kind": "contains", "file": "src/modules/dictionary/search-core.js", "value": "dailyUsage"},
+        {"kind": "contains", "file": "src/modules/dictionary/open-dictionary.js", "value": "hsk-translate-lookup"},
+        {"kind": "contains", "file": "src/modules/translation/translator.js", "value": "hsk-translate-lookup"}
+      ]
     }
   ]
 }

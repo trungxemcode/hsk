@@ -43,7 +43,7 @@ flowchart TD
 | `src/modules/shell/home-overview.js` | Trang chủ, từ vựng/ngày, tiến độ, CTA | Chỉ trình bày tiến độ thật; không tự thưởng điểm khi xem/nghe từ |
 | `redesign.css`, `style.css`, `studio-layout.css`, `mobile-ux.css`, `ui-buttons.css` | Token, layout và lớp giao diện | Kiểm tra selector thắng thực tế; dùng token hiện có, tránh chồng override vô hạn |
 
-Thanh bên PC và drawer dùng chung nhóm chức năng lớn. Công cụ chỉ dẫn tới Tra cứu & dịch (bốn tab bên trong); các kiểu luyện/ôn đi qua màn chọn chế độ. `studio.js:title()` dùng `menuRoute` để tô đúng mục cha khi mở chế độ con, giữ route/API và dữ liệu từng chế độ.
+Thanh bên PC và drawer dùng chung nhóm chức năng lớn. Công cụ chỉ dẫn tới Tra cứu & dịch (Tra cứu, Vẽ chữ, Đọc ảnh). Khi người dùng gửi truy vấn, Tra cứu ưu tiên mục từ khớp, xếp theo tần suất từ wordFrequency trong cùng nhóm, rồi tự dịch ngay trong trang nếu không có kết quả phù hợp. Gõ để xem gợi ý không kích hoạt dịch câu. Nút tùy chỉnh mở lại chiều dịch và HSK của bộ dịch cũ. Các kiểu luyện/ôn đi qua màn chọn chế độ. `studio.js:title()` dùng `menuRoute` để tô đúng mục cha khi mở chế độ con, giữ route/API và dữ liệu từng chế độ.
 
 Trên điện thoại, Vẽ chữ là màn tra cứu thường, giữ header/dock chung; chỉ phiên học/thi mới dùng focus toàn màn hình. Menu Công cụ gộp đường vào dịch văn bản/ảnh; trong màn ảnh, `ocrFast` là thao tác chính, `ocrRead` được chuyển vào `mobileOCROptions`. Giữ chính nút có handler và phục hồi vị trí, nhãn khi về desktop.
 

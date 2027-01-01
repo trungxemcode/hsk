@@ -185,6 +185,10 @@ const MIME = {
       });
       assert.equal(translatorHiddenCount, true, 'Hidden feature buttons must be hidden for learner');
 
+      await page.evaluate(()=>window.HSKStudio.navigate('search'));
+      await page.locator('#searchInput').fill('明天早上你有时间吗？');
+      await page.locator('#searchInput').press('Enter');
+      assert.equal(await page.locator('#lookupTranslation').isVisible(),false,'Hidden translator cannot run through search');
       // Regular user clicking VIP-restricted Podcast stays blocked & shows notice
       await page.evaluate(() => window.HSKStudio.navigate('podcast'));
       assert.equal(await page.locator('#podcastPanel').isVisible(), false, 'Podcast should remain closed for regular user when VIP-only');
