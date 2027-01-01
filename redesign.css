@@ -9706,3 +9706,58 @@ html body:not(#_rd).studio-enabled #comparePanel #compareGroups > :first-child{
 #lookupTranslation #translation-chinese{font-size:22px;line-height:1.6}
 #lookupTranslation #translation-pinyin{color:var(--accent)}
 #lookupTranslation #translationQuestion{font-size:16px;max-width:100%}
+
+/* Handwriting stays over the current search, including the iOS safe area. */
+html body.studio-enabled #searchPanel dialog#handwritingPanel{
+  position:fixed;inset:auto 0 0;box-sizing:border-box;margin:0 auto;
+  width:min(100%,480px);max-width:100%;max-height:92dvh;
+  padding:10px 16px calc(12px + env(safe-area-inset-bottom));
+  border:0;border-radius:var(--radius-18px) var(--radius-18px) 0 0;
+  background:var(--surface);color:var(--ink);overflow:auto;overscroll-behavior:contain;
+}
+#handwritingPanel::backdrop{background:var(--mobile-backdrop)}
+html body.studio-enabled #searchPanel #handwritingPanel .handwriting-head{align-items:center;justify-content:space-between}
+html body.studio-enabled #searchPanel #handwritingPanel .handwriting-head strong{font-size:18px;color:var(--ink)}
+html body.studio-enabled #searchPanel #handwritingPanel #handwritingClose{
+  width:auto;background:var(--palette-clear);color:var(--accent) !important;font-size:16px;border:0;box-shadow:none;
+}
+#handwritingPreview{display:block;white-space:nowrap;overflow-x:auto;font-size:22px;font-weight:600;line-height:1.5}
+#handwritingPreview:empty{display:none}
+#handwritingPanel .handwriting-strip{
+  height:54px;display:flex;align-items:center;border-block:1px solid var(--line);font-size:14px;color:var(--sub)
+}
+#handwritingPanel #handwritingCandidates{display:flex;overflow-x:auto;gap:4px;margin:0;scrollbar-width:none}
+#handwritingCandidates:not(:empty)+span{display:none}
+html body.studio-enabled #searchPanel #handwritingPanel #handwritingCandidates button{
+  flex:none;min-width:44px;min-height:44px;line-height:1;font-size:25px;padding:6px;
+  border:0;background:var(--palette-clear);color:var(--ink)
+}
+html body.studio-enabled #searchPanel #handwritingPanel #handwritingCandidates button:first-child{color:var(--accent)}
+html body.studio-enabled #searchPanel #handwritingPanel .handwriting-board{width:min(100%,300px,38dvh);margin:12px auto;background-color:var(--palette-white)}
+html body.studio-enabled #searchPanel #handwritingPanel .handwriting-edit-actions{
+  display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px;gap:8px;margin:0;
+}
+html body.studio-enabled #searchPanel #handwritingPanel .handwriting-edit-actions button{
+  display:flex;align-items:center;justify-content:center;padding:0;min-width:0;min-height:44px;
+  border-radius:var(--radius-pill);background:var(--surface);border:1px solid var(--line);color:var(--ink);
+}
+html body.studio-enabled #searchPanel #handwritingPanel #handwritingSubmit{
+  background:var(--accent) !important;color:var(--palette-white) !important;font-size:16px !important;border:0;
+}
+html body.studio-enabled #searchPanel #handwritingPanel #handwritingStatus{min-height:20px;display:block}
+#handwritingPanel #handwritingCorrectChar{font-size:20px}
+@media(min-width:721px){
+  html body.studio-enabled #searchPanel dialog#handwritingPanel{inset:0;margin:auto;border-radius:var(--radius-18px)}
+}
+@media(prefers-reduced-motion:no-preference) and (max-width:720px){
+  html body.studio-enabled #searchPanel dialog#handwritingPanel[open]{animation:lookup-draw-in .22s ease-out}
+  @keyframes lookup-draw-in{from{transform:translateY(100%)}to{transform:translateY(0)}}
+}
+
+html body.studio-enabled #searchPanel #handwritingPanel .handwriting-head::before{
+  content:"";position:absolute;inset:7px 0 auto;margin:auto;width:42px;height:4px;
+  border-radius:var(--radius-pill);background:var(--line-dark)
+}
+html body.studio-enabled #searchPanel #handwritingPanel #handwritingStatus{font-size:13px;color:var(--sub);line-height:1.4}
+#handwritingPanel .handwriting-strip span{color:var(--sub)}
+#handwritingPanel .handwriting-strip:has(#handwritingCandidates:not(:empty)) span{display:none}

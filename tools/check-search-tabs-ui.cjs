@@ -60,19 +60,43 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
     assert.deepEqual(await tabs.allTextContents(),['Tra cứu','Vẽ chữ','Đọc ảnh']);
     assert.equal(boxes.length,3);assert(boxes.every(b=>Math.abs(b.y-boxes[0].y)<1&&b.h>=44),'three compact buttons on one row');
     assert(boxes[2].x+boxes[2].w<=width,'tools fit the viewport');
-    await page.locator('#handwritingOpen').click();await page.waitForFunction(()=>document.body.dataset.searchTool==='handwriting');
+    if(width<721){await page.locator('#menuBtn').click();assert.equal(await page.locator('#drawer').getAttribute('aria-hidden'),'false');assert.equal(await page.locator('#drawer [data-nav-action="image"]').isVisible(),false,'one combined text/image translation menu');assert.equal(await page.locator('#drawer .drawer-route-nav [data-studio-go="search"]').getAttribute('aria-label'),'Tra cứu & dịch');await page.locator('#drawerClose').click();}
+    const field=page.locator('#searchInput'),sheet=page.locator('#handwritingPanel');
+    await field.fill('你');
+    await page.locator('#handwritingOpen').click();
+    assert.equal(await sheet.evaluate(el=>el.matches(':modal')),true);
+    assert.equal(await page.evaluate(()=>document.body.dataset.searchTool),'vocabulary');
+    await sheet.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
+    if(width<721)assert.ok(Math.abs(await sheet.evaluate(el=>el.getBoundingClientRect().bottom-innerHeight))<2);
     assert.equal(await page.locator('#handwritingOptions').getAttribute('open'),null,'secondary controls collapsed');
     assert.equal(await page.locator('#handwritingCandidates').isVisible(),false,'empty results do not reserve a blank toolbar');
-    if(width<721){assert.equal(await page.locator('.mobile-focus-bar progress').isVisible(),false,'drawing has no fake session progress');assert.equal(await page.locator('.handwriting-head').isVisible(),true,'drawing keeps its own compact close/title bar');assert.equal(await page.locator('.mobile-focus-bar').isVisible(),false,'no duplicate focus header');assert.equal(await page.locator('#studioHeader').isVisible(),true,'drawing retains the common header');assert.equal(await page.locator('#mobileDock').isVisible(),true,'drawing retains normal page navigation');await page.locator('#menuBtn').click();assert.equal(await page.locator('#drawer').getAttribute('aria-hidden'),'false');assert.equal(await page.locator('#drawer [data-nav-action="image"]').isVisible(),false,'one combined text/image translation menu');assert.equal(await page.locator('#drawer .drawer-route-nav [data-studio-go="search"]').getAttribute('aria-label'),'Tra cứu & dịch');await page.locator('#drawerClose').click();}
-    assert.equal(await page.locator('#handwritingCanvas').isVisible(),true);assert.equal(await page.locator('.dictionary-modes').isVisible(),false);assert.equal(await page.locator('#searchForm').isVisible(),false);
-    assert.equal(await page.locator('#handwritingOpen').getAttribute('aria-pressed'),'true');
+    if(width<721){assert.equal(await page.locator('.mobile-focus-bar progress').isVisible(),false,'drawing has no fake session progress');assert.equal(await page.locator('.handwriting-head').isVisible(),true,'drawing keeps its own compact close/title bar');assert.equal(await page.locator('.mobile-focus-bar').isVisible(),false,'no duplicate focus header');assert.equal(await page.locator('#studioHeader').isVisible(),true,'drawing retains the common header');assert.equal(await page.locator('#mobileDock').isVisible(),true,'drawing retains normal page navigation');}
+    assert.equal(await page.locator('#handwritingCanvas').isVisible(),true);assert.equal(await page.locator('.dictionary-modes').isVisible(),false);assert.equal(await page.locator('#searchForm').isVisible(),true);
+    assert.equal(await page.locator('#handwritingOpen').getAttribute('aria-expanded'),'true');
     if(process.env.HSK_SCREENSHOT_DIR&&width===390&&theme==='light'){fs.mkdirSync(process.env.HSK_SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.HSK_SCREENSHOT_DIR,'search-three-tools.png')});}
     const canvas=await page.locator('#handwritingCanvas').boundingBox();assert(canvas.width<=300&&canvas.height<=300,'drawing canvas stays compact');
     await page.mouse.move(canvas.x+canvas.width*.25,canvas.y+canvas.height*.25);await page.mouse.down();await page.mouse.move(canvas.x+canvas.width*.7,canvas.y+canvas.height*.7,{steps:8});await page.mouse.up();
     assert.equal(await page.locator('#handwritingUndo').isDisabled(),false,'real stroke enables undo');await page.waitForFunction(()=>!document.getElementById('handwritingRecognize').disabled);assert.equal(await page.locator('#handwritingRecognize').isDisabled(),false);
+    const candidate=page.locator('#handwritingCandidates button').first();
+    await candidate.waitFor();
+    const chosenChar=await candidate.textContent();
+    await candidate.click();
+    assert.equal(await field.inputValue(),'你'+chosenChar);
+    assert.equal(await sheet.isVisible(),true);
+    await page.locator('#handwritingBackspace').click();
+    assert.equal(await field.inputValue(),'你');
+    await page.mouse.move(canvas.x+canvas.width*.2,canvas.y+canvas.height*.2);
+    await page.mouse.down();await page.mouse.move(canvas.x+canvas.width*.8,canvas.y+canvas.height*.7,{steps:8});await page.mouse.up();
     await page.locator('#handwritingClear').click();assert.equal(await page.locator('#handwritingUndo').isDisabled(),true,'clear resets drawing state');
     await page.locator('#handwritingOptions>summary').click();assert.equal(await page.locator('#handwritingForget').isVisible(),true,'sample controls remain reachable');await page.locator('#handwritingOptions>summary').click();
     await page.locator('#handwritingClose').click();await check('search');
+    assert.equal(await field.inputValue(),'你');
+    await page.locator('#handwritingOpen').click();
+    await page.locator('#handwritingSubmit').click();
+    await page.waitForFunction(()=>document.querySelector('#openDictionary .search-master-han')?.textContent==='你');
+    assert.equal(await sheet.isVisible(),false);
+    await page.locator('#handwritingOpen').click();
+    await page.keyboard.press('Escape');await sheet.waitFor({state:'hidden'});
     await page.locator('#searchPanel [data-search-tool="image"]').click();await page.waitForFunction(()=>document.body.dataset.searchTool==='image');
     assert.equal(await page.locator('#ocrChoose').isVisible(),true);assert.equal(await page.locator('#translationForm').isVisible(),false);
     if(width<721){assert.equal(await page.locator('#ocrFast').textContent(),'Đọc và dịch ảnh');assert.equal(await page.locator('#ocrRead').isVisible(),false,'OCR-only is secondary');await page.locator('#mobileOCROptions > summary').click();assert.equal(await page.locator('#ocrRead').isVisible(),true,'OCR-only remains reachable');await page.locator('#mobileOCROptions > summary').click();}else{assert.equal(await page.locator('#ocrFast').textContent(),'Dịch ảnh một lượt (thử nghiệm)');assert.equal(await page.locator('#ocrRead').isVisible(),true,'PC controls are unchanged');}

@@ -297,8 +297,11 @@ renderIcons();
   const alreadyOnRoute=coreView()===target;
   const previousTool=document.body.dataset.searchTool;
   if(!alreadyOnRoute)navigate(target);
+  if(tool==='handwriting'){
+   if(!$('handwritingOpen').disabled&&!$('handwritingPanel').open)$('handwritingOpen').click();
+   return;
+  }
   document.body.dataset.searchTool=tool;
-  if(tool==='handwriting'&&$('handwritingPanel').hidden&&!$('handwritingOpen').disabled)$('handwritingOpen').onclick?.();
   if(tool==='vocabulary'&&!$('handwritingPanel').hidden)$('handwritingClose').click();
   if(tool==='image')document.querySelector('.ocr-panel').open=true;
   title(tool==='translate'||tool==='image'?'translator':'search',true);
@@ -395,7 +398,7 @@ renderIcons();
   if(featureGate&&!featureGate.allowed){window.HSKResourceSync.notifyBlocked(featureGate,labels[name]||'Tính năng này');return;}
   if(!ready&&!['writing','placement','profile','account','translator','about','admin','music','music-play','podcast'].includes(name))return;
   if(!ready)routeChosenBeforeReady=true;
-  if(name==='search'&&!$('handwritingPanel').hidden)$('handwritingClose').click();
+  if($('handwritingPanel').open)$('handwritingClose').click();
   if(name==='search'||name==='translator')document.body.dataset.searchTool=name==='search'?'vocabulary':'translate';
   if(name==='writing'&&!$('writingPractice').open){window.HSKWritingPractice?.open();return;}
   if(name==='placement'&&!$('placementDialog').open){window.HSKPlacement?.open();return;}
@@ -471,10 +474,9 @@ renderIcons();
  }
 
  $('accountBtn').addEventListener('click',()=>setAccountPage('account'));
- document.querySelectorAll('[data-search-tool]:not([data-studio-go])').forEach(b=>b.addEventListener('click',()=>chooseSearchTool(b.dataset.searchTool)));
+ document.querySelectorAll('[data-search-tool]:not([data-studio-go]):not(#handwritingOpen)').forEach(b=>b.addEventListener('click',()=>chooseSearchTool(b.dataset.searchTool)));
  const syncHandwritingTools=()=>document.querySelectorAll('[data-search-tool="handwriting"]').forEach(b=>{if(b!==$('handwritingOpen'))b.disabled=$('handwritingOpen').disabled;});
  new MutationObserver(syncHandwritingTools).observe($('handwritingOpen'),{attributes:true,attributeFilter:['disabled']});syncHandwritingTools();
- $('handwritingClose').addEventListener('click',()=>{document.body.dataset.searchTool='vocabulary';title('search');document.querySelector('#searchPanel [data-search-tool="vocabulary"]').focus({preventScroll:true});});
  $('handwritingMeaningSearch').addEventListener('click',()=>chooseSearchTool('vocabulary'));
  $('ocrUse').addEventListener('click',()=>{const text=$('ocrText').value.trim();if(text&&text.length<=500)chooseSearchTool('translate');},true);
  window.HSKSearchTools={open:chooseSearchTool};

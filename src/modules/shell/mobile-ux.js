@@ -37,7 +37,6 @@ document.querySelectorAll('.side-nav [data-studio-go=home] span,#mobileDock [dat
 const examCard=document.querySelector('.hub-card[data-studio-go=exam]');if(examCard){text(examCard.querySelector('strong'),'Bài tập HSK');text(examCard.querySelector('small'),'Nghe, đọc, viết theo cấp.');}
 text(document.querySelector('.hub-card[data-studio-go=srs] strong'),'Ôn theo lịch');text(document.querySelector('.hub-card[data-studio-go=srs] small'),'Những từ cần ôn hôm nay.');text(document.querySelector('.side-quick [data-studio-go=srs] span'),'Ôn theo lịch');
 text(document.querySelector('#quizPanel>p.hint'),'Chọn đáp án. Kết quả đúng/sai cập nhật lịch ôn.');
-text(document.querySelector('#handwritingPanel>p.hint'),'Vẽ một chữ, rồi chọn gợi ý đúng.');
 const privacy=[...document.querySelectorAll('#handwritingPanel>p.hint')].find(n=>n.textContent.startsWith('Nhận dạng offline chạy'));if(privacy){disclosure(privacy,'Quyền riêng tư khi nhận dạng');const brief=el('p','Nhận dạng AI cần mạng và gửi ảnh ô vẽ để xử lý.','hint');document.querySelector('#handwritingPanel .handwriting-actions').after(brief);}
 for(const id of ['planAI','planAIToggle']){const note=$(id)?.closest('label')?.nextElementSibling;if(note?.matches('p.hint'))text(note,'AI dùng thống kê học tổng hợp và cần đăng nhập. Khi học chậm, bạn chọn giãn hạn hoặc học bù.');}
 let practiceEntered=false;
@@ -51,12 +50,13 @@ const passiveToggle=btn('▶ Phát',()=>window.HSKPassive?.toggle(),'mobile-pass
 const add=btn('+ Thêm từ',()=>window.HSKNotebook?.openEditor(), 'mobile-add-word');add.id='mobileNotebookAdd';const searchLabel=$('notebook-search').parentElement,notebook=$('notebookPanel');notebook.insertBefore(add,searchLabel);const games=el('div',undefined,'mobile-notebook-games');for(const [label,target]of [['Điền từ','Điền từ vào ví dụ'],['Ghép thẻ','Ghép thẻ'],['Trắc nghiệm','Trắc nghiệm']])games.append(btn(label,()=>{window.HSKNotebookFactory?.startCurrent(target==='Ghép thẻ'?'matching':target==='Trắc nghiệm'?'quiz':'cloze');$('notebookSession').scrollIntoView({block:'start',behavior:reduce.matches?'auto':'smooth'});}));notebook.insertBefore(games,searchLabel.nextSibling);const factoryToggle=btn('Bộ sưu tập & công cụ',()=>{const open=notebook.classList.toggle('mobile-tools-open');factoryToggle.setAttribute('aria-expanded',String(open));if(open)$('notebookFactory').scrollIntoView({block:'start',behavior:reduce.matches?'auto':'smooth'});},'mobile-notebook-tools-toggle');factoryToggle.setAttribute('aria-expanded','false');notebook.append(factoryToggle);const notebookSession=$('notebookSession'),notebookSessionAnchor=document.createComment('notebook session home');notebookSession.before(notebookSessionAnchor);
 // Optional fields stay in the same form, retaining validation and submit behavior.
 const optional=el('details',undefined,'mobile-notebook-optional');optional.append(el('summary','Thêm ví dụ / ghi chú'));for(const id of ['notebook-save-example','notebook-save-note'])optional.append($(id).parentElement);$('notebook-save-deck').parentElement.before(optional);
-const handPanel=$('handwritingPanel'),handBoard=handPanel.querySelector('.handwriting-board'),handEdits=handPanel.querySelector('.handwriting-edit-actions'),candidates=$('handwritingCandidates');const handEditAnchor=document.createComment('handwriting edit location'),candidateAnchor=document.createComment('candidate location');handEdits.before(handEditAnchor);candidates.before(candidateAnchor);
+const handPanel=$('handwritingPanel');
 // Keep secondary controls available behind one disclosure, without duplicating the drawing workflow.
 const handOptions=el('details',undefined,'handwriting-options clean-disclosure');handOptions.id='handwritingOptions';handOptions.append(el('summary','Tùy chọn & dữ liệu'));handPanel.append(handOptions);
+handOptions.append(handPanel.querySelector('.handwriting-actions'),$('handwritingCorrection'));
 for(const node of [...handPanel.children])if(node!==handOptions&&(node.matches('.handwriting-advanced-settings,.handwriting-share,.clean-disclosure,.handwriting-credit')||['handwritingLearningStatus','handwritingForget','handwritingMeaningSearch'].includes(node.id)))handOptions.append(node);
 const handAiNote=[...handPanel.querySelectorAll(':scope > p.hint')].find(n=>n.textContent.startsWith('Nhận dạng AI cần mạng'));if(handAiNote)handOptions.prepend(handAiNote);
-text(handPanel.querySelector('.handwriting-head strong'),'Vẽ chữ Hán');text($('handwritingUndo'),'Hoàn tác');text($('handwritingRecognize'),'Nhận dạng');text($('handwritingAI'),'Nhờ AI');
+text($('handwritingRecognize'),'Nhận dạng');text($('handwritingAI'),'Nhờ AI');
 
 // Keep the original action nodes and handlers. Only their position changes in focus mode.
 const fixedBackdrop=el('div',undefined,'mobile-fixed-action-backdrop');fixedBackdrop.hidden=true;fixedBackdrop.setAttribute('aria-hidden','true');(main||area||body).append(fixedBackdrop);
@@ -103,7 +103,6 @@ function update(){frame=0;const mobile=media.matches;body.classList.toggle('mobi
  if(mobile&&notebookSession.parentElement!==notebook)notebook.insertBefore(notebookSession,games.nextSibling);else if(!mobile&&notebookSession.parentElement===notebook)notebookSessionAnchor.after(notebookSession);
  if(!mobile&&!statsDetails.open)statsDetails.open=true;
  const ps=$('homePlanSettings');if(!planAnchor){planAnchor=document.createComment('plan settings home');ps.before(planAnchor);}if(mobile&&ps.parentElement!==planSheet.node)planSheet.node.append(ps);if(!mobile&&ps.parentElement===planSheet.node){closeDialog(planSheet.node);planAnchor.after(ps);}
- if(mobile){if(handEdits.parentElement!==handPanel){handBoard.before(handEdits,candidates);}}else if(handEdits.parentElement===handPanel){handEditAnchor.after(handEdits);candidateAnchor.after(candidates);}
  if(!mobile&&!optional.open)optional.open=true;
  if(!mobile&&!feedbackSheet.node.open)feedbackSource=null;
  const savedResult=[...($('placementEntry')?.querySelectorAll('button')||[])].some(b=>b.textContent==='Xem kết quả đánh giá');if(heroResult.hidden===savedResult)heroResult.hidden=!savedResult;

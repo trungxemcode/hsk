@@ -1,8 +1,7 @@
 {
-  "request": "Tra cứu và dịch câu chung một ô, xếp từ theo độ thông dụng, ba nút Tra cứu, Vẽ chữ và Đọc ảnh trên PC và điện thoại.",
+  "request": "Vẽ chữ mở khung nổi ngay trên Tra cứu, chọn chữ đưa vào ô tìm kiếm trên PC và điện thoại.",
   "excludedRoutes": [
-    "search",
-    "translator"
+    "search"
   ],
   "dataStableRoutes": [],
   "stableDataFiles": [
