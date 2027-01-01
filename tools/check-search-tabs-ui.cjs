@@ -79,6 +79,26 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
     assert.equal(await page.locator('#handwritingUndo').isDisabled(),false,'real stroke enables undo');await page.waitForFunction(()=>!document.getElementById('handwritingRecognize').disabled);assert.equal(await page.locator('#handwritingRecognize').isDisabled(),false);
     const candidate=page.locator('#handwritingCandidates button').first();
     await candidate.waitFor();
+    if(width===390&&theme==='light'){
+     // Uneven spacing and an open bottom box. Exercise the actual local worker.
+     await page.locator('#handwritingClear').click();
+     const lines=[
+      [[13,0],[12,3],[12,5],[6,18],[3,26],[0,30]], [[8,17],[9,19],[9,26],[8,42],[7,54]],
+      [[26,0],[30,3],[35,7]], [[24,13],[25,12],[31,12],[34,12],[38,12]],
+      [[28,20],[29,21],[38,20]], [[26,29],[28,28],[31,28],[37,26]],
+      [[25,36],[26,35],[28,35],[28,41],[30,48],[32,50]],
+      [[31,35],[33,34],[41,34],[43,35],[44,37],[44,40],[43,42],[39,46],[38,48]]
+     ];
+     for(const line of lines){
+      for(const [i,[x,y]] of line.entries()){
+       await page.mouse.move(canvas.x+canvas.width*(x+15)/75,canvas.y+canvas.height*(y+10)/75);
+       if(i===0)await page.mouse.down();
+      }
+      await page.mouse.up();
+     }
+     await candidate.waitFor();
+     assert.equal(await candidate.textContent(),'信','rank an uneven handwritten character before unrelated shapes');
+    }
     const chosenChar=await candidate.textContent();
     await candidate.click();
     assert.equal(await field.inputValue(),'你'+chosenChar);

@@ -2,6 +2,62 @@
 (function(root){
  'use strict';
  const SIZE=32,CELLS=SIZE*SIZE,DIAGONAL=Math.SQRT2;
+ // Accumulate local stroke directions without relying on pen order or direction.
+ function descriptor(strokes,live){
+  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+  for(const stroke of strokes)for(const [x,y] of stroke){
+   left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
+  }
+  const w=right-left,h=bottom-top,span=Math.max(w,h);
+  // Smooth only dense touch samples, keeping stroke ends and long segments intact.
+  if(live)strokes=strokes.map(line=>line.map((point,i)=>{
+   const prev=line[i-1],next=line[i+1];
+   if(!prev||!next)return point;
+   const [x,y]=point;
+   if(Math.hypot(prev[0]-x,prev[1]-y)>span*.05||Math.hypot(next[0]-x,next[1]-y)>span*.05)return point;
+   return [(prev[0]+2*x+next[0])/4,(prev[1]+2*y+next[1])/4];
+  }));
+  const sx=1/Math.max(w,span*.45),sy=1/Math.max(h,span*.45);
+  const bins=new Float64Array(5*5*4);
+  const seen=new Set();
+  let length=0;
+  for(const stroke of strokes)for(let i=1;i<stroke.length;i++){
+   let a=stroke[i-1],b=stroke[i];
+   if(a[0]>b[0]||a[0]===b[0]&&a[1]>b[1])[a,b]=[b,a];
+   const key=a[0]+','+a[1]+','+b[0]+','+b[1];
+   if(seen.has(key))continue;
+   seen.add(key);
+   const dx=(b[0]-a[0])*sx,dy=(b[1]-a[1])*sy;
+   const len=Math.hypot(dx,dy);
+   if(!len||!Number.isFinite(len))continue;
+   // Four orientations per cell. Blend adjacent bins near angle boundaries.
+   const angle=Math.atan2(dy,dx)*4/Math.PI;
+   const dir=Math.floor(angle),mix=Math.max(0,Math.min(1,(angle-dir-.25)*2));
+   const steps=Math.ceil(len*20),weight=len/steps;
+   length+=len;
+   for(let j=0;j<steps;j++){
+    const f=(j+.5)/steps;
+    // Keep both interpolation neighbours inside the 5 x 5 grid.
+    const x=2+3.98*((a[0]-left-w/2)*sx+dx*f),y=2+3.98*((a[1]-top-h/2)*sy+dy*f);
+    const u=Math.floor(x),v=Math.floor(y);
+    for(let row=v;row<=v+1;row++)for(let col=u;col<=u+1;col++){
+     const offset=(row*5+col)*4;
+     const mass=weight*(1-Math.abs(x-col))*(1-Math.abs(y-row));
+     bins[offset+(dir&3)]+=mass*(1-mix);
+     bins[offset+((dir+1)&3)]+=mass*mix;
+    }
+   }
+  }
+  if(!length)return null;
+  const vector=Float32Array.from(bins,v=>Math.sqrt(v/length));
+  return {vector,length:Math.fround(length)};
+ }
+ function directionCost(a,b){
+  let sum=0;
+  for(let i=0;i<a.vector.length;i++)sum+=(a.vector[i]-b.vector[i])**2;
+  // Reference glyphs leave small gaps at junctions that writers often connect.
+  return sum+0.45*Math.abs(Math.log(a.length/b.length*.83));
+ }
  function rasterize(strokes){
   const points=strokes.flat();
   if(!points.length)return null;
@@ -38,7 +94,9 @@
   return values;
  }
  function fromBitmap(character,bitmap,source='base'){if(!bitmap||bitmap.length!==CELLS)return null;const ink=[];for(let i=0;i<CELLS;i++)if(bitmap[i])ink.push(i);if(ink.length<4)return null;return {character,source,ink,distances:distance(bitmap)};}
- function template(character,strokes){const bitmap=rasterize(strokes);return fromBitmap(character,bitmap);}
+ function template(character,strokes){const bitmap=rasterize(strokes),item=fromBitmap(character,bitmap);
+  if(item)item.directions=descriptor(strokes,!character);
+  return item;}
  function prepare(data){if(data.version!==1||data.characters.length!==data.samples.length)throw Error('Dữ liệu mẫu chữ không hợp lệ.');return Array.from(data.characters,(character,i)=>template(character,data.samples[i])).filter(Boolean);}
  function shapeScore(query,candidate){
   let a=0,b=0;for(const i of query.ink)a+=candidate.distances[i]**2;for(const i of candidate.ink)b+=query.distances[i]**2;
@@ -52,7 +110,8 @@
   }
   const scores=new Map();for(const candidate of templates){
    const score=shapeScore(query,candidate);
-   const group=scores.get(candidate.character)||{base:Infinity,personal:[]};
+   const group=scores.get(candidate.character)||{base:Infinity,direction:Infinity,personal:[]};
+   if(query.directions&&candidate.directions)group.direction=Math.min(group.direction,directionCost(query.directions,candidate.directions));
    if(candidate.source==='personal'){
     const key=candidate.ink.join(',');
     if(labels.get(key).size===1&&!group.personal.some(item=>item.key===key))group.personal.push({score,candidate,key});
@@ -60,7 +119,9 @@
    scores.set(candidate.character,group);
   }
   const ranked=Array.from(scores,([character,group])=>{
-   let score=group.base;
+   // Retain tight bitmap matches. For distorted outlines, use direction
+   // evidence with a smaller contribution from the original shape distance.
+   let score=Math.min(group.base,6*group.direction+.09*group.base);
    if(group.personal.length&&Number.isFinite(group.base)){
     const personal=group.personal.sort((a,b)=>a.score-b.score),nearest=personal[0];
     // A saved shape can be recalled immediately when nearly identical. Generalize
@@ -68,7 +129,7 @@
     const supported=personal.slice(1).some(item=>item.score<=3&&shapeScore(nearest.candidate,item.candidate)<=3);
     if(nearest.score<=.35||supported&&nearest.score<=3){
      const residual=supported?.15:.35;
-     score=Math.min(score,nearest.score+group.base*residual);
+     score=Math.min(score,nearest.score+score*residual);
     }
    }
    return {character,score};

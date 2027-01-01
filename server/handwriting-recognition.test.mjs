@@ -10,13 +10,16 @@ const sample=(label,strokes)=>core.fromBitmap(label,core.rasterize(strokes),'per
 const rank=(strokes,extra=[])=>core.recognize(strokes,[...base,...extra]);
 
 test('a confirmed near-identical drawing has immediate influence without duplicate confirmations',()=>{
- const strokes=fixtures['你'],saved=sample('你',strokes);
- const before=rank(strokes);
- const after=rank(strokes,[saved]);
- assert.ok(!before.some(c=>c.character==='你'),'fixture exposes baseline failure');
- assert.equal(after[0].character,'你');
- assert.deepEqual(rank(strokes,[saved,saved,saved]),after);
- assert.deepEqual(rank(strokes.map(s=>s.slice().reverse()).reverse(),[saved]),after);
+ for(const label of ['你','田','甲','申']){
+  const strokes=fixtures[label],saved=sample(label,strokes);
+  const before=rank(strokes);
+  const after=rank(strokes,[saved]);
+  if(label==='你')assert.ok(before.slice(0,3).some(c=>c.character===label),'rough 你 is already a likely match');
+  else assert.ok(!before.some(c=>c.character===label),'fixture exposes baseline failure for '+label);
+  assert.equal(after[0].character,label);
+  assert.deepEqual(rank(strokes,[saved,saved,saved]),after);
+  assert.deepEqual(rank(strokes.map(s=>s.slice().reverse()).reverse(),[saved]),after);
+ }
 });
 test('contradictory labels for the same personal bitmap are ignored',()=>{
  const strokes=fixtures['你'];
