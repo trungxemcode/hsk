@@ -1,57 +1,56 @@
 {
-  "date": "2026-10-12",
-  "approach": "Axis-normalized, order-independent 32x32 bitmap / symmetric squared chamfer + ink density; confirmed personal variants require at least three consistent samples and rerank by at most ten percent",
+  "date": "2027-01-01",
+  "approach": "moment-normalized multi-scale orientation histograms (3x3 + 6x6 x 6 bins) fused with Tomoe bitmap-skeleton directions, reranked by canonical smooth sub-stroke Hungarian assignment and 4D oriented point cloud chamfer; 32x32 bitmap kept for personal near-shape recall and distinct local support",
   "supportedCharacters": 2603,
-  "prepareMs": 95.7878,
-  "recognitionMedianMs": 2.1947000000000116,
-  "recognitionP95Ms": 2.6193999999999846,
+  "prepareMs": 1030.989071,
+  "recognitionMedianMs": 20.11231499999849,
+  "recognitionP95Ms": 33.592477999998664,
   "orderInvariantCharacters": 2603,
   "strokeOrderAndSegmentationChecks": 160,
   "personalInfluence": {
-    "singleSample": "no effect",
-    "consistentSamples": 3,
-    "maxRerankPercent": 10
+    "singleSample": "near-shape recall only",
+    "generalization": "two distinct nearby confirmed shapes"
   },
   "metrics": {
     "independent-clean": {
       "cases": 40,
-      "top1": 17,
-      "top5": 26,
-      "top10": 27,
-      "recall5": 0.65,
-      "recall10": 0.675
+      "top1": 33,
+      "top5": 39,
+      "top10": 39,
+      "recall5": 0.975,
+      "recall10": 0.975
     },
     "size-position": {
       "cases": 120,
-      "top1": 51,
-      "top5": 78,
-      "top10": 81,
-      "recall5": 0.65,
-      "recall10": 0.675
+      "top1": 99,
+      "top5": 117,
+      "top10": 117,
+      "recall5": 0.975,
+      "recall10": 0.975
     },
     "independent-rough": {
       "cases": 240,
-      "top1": 99,
-      "top5": 139,
-      "top10": 158,
-      "recall5": 0.5791666666666667,
-      "recall10": 0.6583333333333333
+      "top1": 183,
+      "top5": 222,
+      "top10": 224,
+      "recall5": 0.925,
+      "recall10": 0.9333333333333333
     },
     "missing-stroke": {
       "cases": 39,
-      "top1": 3,
-      "top5": 6,
-      "top10": 9,
-      "recall5": 0.15384615384615385,
-      "recall10": 0.23076923076923078
+      "top1": 6,
+      "top5": 14,
+      "top10": 17,
+      "recall5": 0.358974358974359,
+      "recall10": 0.4358974358974359
     }
   },
   "perCharacter": {
     "一": {
       "cases": 10,
-      "top1": 4,
-      "top5": 4,
-      "top10": 4
+      "top1": 8,
+      "top5": 8,
+      "top10": 8
     },
     "二": {
       "cases": 11,
@@ -62,140 +61,140 @@
     "三": {
       "cases": 11,
       "top1": 10,
-      "top5": 10,
+      "top5": 11,
       "top10": 11
     },
     "十": {
       "cases": 11,
-      "top1": 9,
-      "top5": 10,
-      "top10": 10
+      "top1": 10,
+      "top5": 11,
+      "top10": 11
     },
     "人": {
-      "cases": 11,
-      "top1": 6,
-      "top5": 10,
-      "top10": 10
-    },
-    "入": {
       "cases": 11,
       "top1": 10,
       "top5": 10,
       "top10": 10
     },
-    "八": {
-      "cases": 11,
-      "top1": 1,
-      "top5": 1,
-      "top10": 1
-    },
-    "大": {
-      "cases": 11,
-      "top1": 2,
-      "top5": 9,
-      "top10": 9
-    },
-    "太": {
+    "入": {
       "cases": 11,
       "top1": 11,
       "top5": 11,
       "top10": 11
     },
-    "犬": {
+    "八": {
       "cases": 11,
       "top1": 5,
+      "top5": 8,
+      "top10": 8
+    },
+    "大": {
+      "cases": 11,
+      "top1": 9,
       "top5": 10,
+      "top10": 10
+    },
+    "太": {
+      "cases": 11,
+      "top1": 9,
+      "top5": 11,
+      "top10": 11
+    },
+    "犬": {
+      "cases": 11,
+      "top1": 7,
+      "top5": 11,
       "top10": 11
     },
     "天": {
       "cases": 11,
-      "top1": 5,
+      "top1": 9,
       "top5": 10,
       "top10": 10
     },
     "木": {
       "cases": 11,
-      "top1": 1,
-      "top5": 7,
-      "top10": 8
+      "top1": 10,
+      "top5": 10,
+      "top10": 11
     },
     "本": {
       "cases": 11,
-      "top1": 0,
-      "top5": 0,
-      "top10": 0
+      "top1": 10,
+      "top5": 10,
+      "top10": 11
     },
     "末": {
       "cases": 11,
-      "top1": 1,
-      "top5": 3,
-      "top10": 9
+      "top1": 10,
+      "top5": 11,
+      "top10": 11
     },
     "未": {
       "cases": 11,
-      "top1": 0,
-      "top5": 2,
-      "top10": 3
+      "top1": 1,
+      "top5": 10,
+      "top10": 10
     },
     "土": {
       "cases": 11,
-      "top1": 8,
-      "top5": 9,
+      "top1": 10,
+      "top5": 10,
       "top10": 10
     },
     "士": {
       "cases": 11,
-      "top1": 0,
-      "top5": 0,
-      "top10": 0
+      "top1": 10,
+      "top5": 10,
+      "top10": 10
     },
     "口": {
       "cases": 11,
-      "top1": 4,
-      "top5": 10,
-      "top10": 11
+      "top1": 0,
+      "top5": 8,
+      "top10": 10
     },
     "日": {
       "cases": 11,
       "top1": 1,
-      "top5": 9,
-      "top10": 9
+      "top5": 11,
+      "top10": 11
     },
     "目": {
       "cases": 11,
-      "top1": 1,
-      "top5": 3,
-      "top10": 3
+      "top1": 9,
+      "top5": 11,
+      "top10": 11
     },
     "田": {
       "cases": 11,
       "top1": 0,
-      "top5": 0,
-      "top10": 0
+      "top5": 1,
+      "top10": 1
     },
     "由": {
       "cases": 11,
-      "top1": 4,
-      "top5": 4,
-      "top10": 8
+      "top1": 10,
+      "top5": 10,
+      "top10": 10
     },
     "甲": {
       "cases": 11,
       "top1": 0,
-      "top5": 0,
-      "top10": 0
+      "top5": 6,
+      "top10": 6
     },
     "申": {
       "cases": 11,
       "top1": 0,
-      "top5": 0,
-      "top10": 0
+      "top5": 7,
+      "top10": 7
     },
     "中": {
       "cases": 11,
-      "top1": 0,
-      "top5": 0,
-      "top10": 1
+      "top1": 10,
+      "top5": 10,
+      "top10": 10
     },
     "王": {
       "cases": 11,
@@ -211,21 +210,21 @@
     },
     "主": {
       "cases": 11,
-      "top1": 4,
-      "top5": 5,
-      "top10": 6
+      "top1": 10,
+      "top5": 10,
+      "top10": 10
     },
     "干": {
       "cases": 11,
-      "top1": 8,
-      "top5": 9,
+      "top1": 10,
+      "top5": 10,
       "top10": 10
     },
     "千": {
       "cases": 11,
-      "top1": 2,
-      "top5": 5,
-      "top10": 5
+      "top1": 8,
+      "top5": 10,
+      "top10": 10
     },
     "牛": {
       "cases": 11,
@@ -235,57 +234,57 @@
     },
     "午": {
       "cases": 11,
-      "top1": 1,
-      "top5": 7,
-      "top10": 9
-    },
-    "山": {
-      "cases": 11,
-      "top1": 5,
+      "top1": 10,
       "top5": 10,
       "top10": 10
     },
+    "山": {
+      "cases": 11,
+      "top1": 10,
+      "top5": 10,
+      "top10": 11
+    },
     "小": {
       "cases": 11,
-      "top1": 6,
-      "top5": 6,
-      "top10": 7
+      "top1": 10,
+      "top5": 10,
+      "top10": 10
     },
     "少": {
       "cases": 11,
-      "top1": 9,
-      "top5": 9,
-      "top10": 9
+      "top1": 10,
+      "top5": 10,
+      "top10": 10
     },
     "水": {
       "cases": 11,
-      "top1": 10,
+      "top1": 11,
       "top5": 11,
       "top10": 11
     },
     "火": {
       "cases": 11,
-      "top1": 1,
-      "top5": 6,
-      "top10": 6
+      "top1": 10,
+      "top5": 11,
+      "top10": 11
     },
     "明": {
       "cases": 11,
-      "top1": 0,
-      "top5": 0,
-      "top10": 1
+      "top1": 1,
+      "top5": 11,
+      "top10": 11
     },
     "好": {
       "cases": 11,
-      "top1": 1,
-      "top5": 7,
-      "top10": 9
+      "top1": 11,
+      "top5": 11,
+      "top10": 11
     },
     "你": {
       "cases": 11,
-      "top1": 0,
-      "top5": 1,
-      "top10": 2
+      "top1": 11,
+      "top5": 11,
+      "top10": 11
     }
   },
   "confusableGroups": [
@@ -294,9 +293,9 @@
       "results": {
         "你": {
           "cases": 11,
-          "top1": 0,
-          "top5": 1,
-          "top10": 2
+          "top1": 11,
+          "top5": 11,
+          "top10": 11
         },
         "他": null,
         "休": null,
@@ -309,14 +308,14 @@
         "日": {
           "cases": 11,
           "top1": 1,
-          "top5": 9,
-          "top10": 9
+          "top5": 11,
+          "top10": 11
         },
         "目": {
           "cases": 11,
-          "top1": 1,
-          "top5": 3,
-          "top10": 3
+          "top1": 9,
+          "top5": 11,
+          "top10": 11
         },
         "白": null,
         "自": null
@@ -327,15 +326,15 @@
       "results": {
         "未": {
           "cases": 11,
-          "top1": 0,
-          "top5": 2,
-          "top10": 3
+          "top1": 1,
+          "top5": 10,
+          "top10": 10
         },
         "末": {
           "cases": 11,
-          "top1": 1,
-          "top5": 3,
-          "top10": 9
+          "top1": 10,
+          "top5": 11,
+          "top10": 11
         }
       }
     },
@@ -344,28 +343,11 @@
       "results": {
         "土": {
           "cases": 11,
-          "top1": 8,
-          "top5": 9,
-          "top10": 10
-        },
-        "士": {
-          "cases": 11,
-          "top1": 0,
-          "top5": 0,
-          "top10": 0
-        }
-      }
-    },
-    {
-      "characters": "人入",
-      "results": {
-        "人": {
-          "cases": 11,
-          "top1": 6,
+          "top1": 10,
           "top5": 10,
           "top10": 10
         },
-        "入": {
+        "士": {
           "cases": 11,
           "top1": 10,
           "top5": 10,
@@ -374,19 +356,36 @@
       }
     },
     {
+      "characters": "人入",
+      "results": {
+        "人": {
+          "cases": 11,
+          "top1": 10,
+          "top5": 10,
+          "top10": 10
+        },
+        "入": {
+          "cases": 11,
+          "top1": 11,
+          "top5": 11,
+          "top10": 11
+        }
+      }
+    },
+    {
       "characters": "木本",
       "results": {
         "木": {
           "cases": 11,
-          "top1": 1,
-          "top5": 7,
-          "top10": 8
+          "top1": 10,
+          "top5": 10,
+          "top10": 11
         },
         "本": {
           "cases": 11,
-          "top1": 0,
-          "top5": 0,
-          "top10": 0
+          "top1": 10,
+          "top5": 10,
+          "top10": 11
         }
       }
     }
@@ -394,1151 +393,297 @@
   "failures": [
     {
       "character": "一",
-      "kind": "independent-clean",
+      "kind": "independent-rough",
       "rank": 0,
-      "score": 39.412461135624255,
-      "candidates": "咖伞呻却命吟味畔衅牛"
-    },
-    {
-      "character": "一",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 39.412461135624255,
-      "candidates": "咖伞呻却命吟味畔衅牛"
-    },
-    {
-      "character": "一",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 39.412461135624255,
-      "candidates": "咖伞呻却命吟味畔衅牛"
-    },
-    {
-      "character": "一",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 39.412461135624255,
-      "candidates": "咖伞呻却命吟味畔衅牛"
+      "score": 8.736574776891137,
+      "candidates": "三兴斗亏头云专号关丢"
     },
     {
       "character": "一",
       "kind": "independent-rough",
       "rank": 0,
-      "score": 32.84987839780754,
-      "candidates": "气氧飞块铁取吨味叹聪"
-    },
-    {
-      "character": "一",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 32.84987839780754,
-      "candidates": "气氧飞块铁取吨味叹聪"
+      "score": 8.80580667470173,
+      "candidates": "三兴斗亏云头专号卡丢"
     },
     {
       "character": "二",
       "kind": "missing-stroke",
       "rank": 0,
-      "score": 39.412461135624255,
-      "candidates": "咖伞呻却命吟味畔衅牛"
-    },
-    {
-      "character": "十",
-      "kind": "missing-stroke",
-      "rank": 0,
-      "score": 39.412461135624255,
-      "candidates": "咖伞呻却命吟味畔衅牛"
+      "score": 3.4780155578069687,
+      "candidates": "一十六斗卡兴千午干辛"
     },
     {
       "character": "人",
       "kind": "missing-stroke",
       "rank": 0,
-      "score": 29.119774902696182,
-      "candidates": "户一声启肩虏夕岩痛乡"
-    },
-    {
-      "character": "入",
-      "kind": "missing-stroke",
-      "rank": 0,
-      "score": 35.83587862528724,
-      "candidates": "纵气权奴趴忆队电氧乳"
-    },
-    {
-      "character": "八",
-      "kind": "independent-clean",
-      "rank": 0,
-      "score": 16.426000020754216,
-      "candidates": "烈只片熊然码纬耗糕风"
-    },
-    {
-      "character": "八",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 16.426000020754216,
-      "candidates": "烈只片熊然码纬耗糕风"
-    },
-    {
-      "character": "八",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 16.426000020754216,
-      "candidates": "烈只片熊然码纬耗糕风"
-    },
-    {
-      "character": "八",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 16.426000020754216,
-      "candidates": "烈只片熊然码纬耗糕风"
+      "score": 7.336666391281201,
+      "candidates": "夕少力必尸户为办以片"
     },
     {
       "character": "八",
       "kind": "independent-rough",
       "rank": 0,
-      "score": 15.827648257819979,
-      "candidates": "片纠列州川利判到别洲"
+      "score": 3.0772972677760544,
+      "candidates": "川门州月洲闪风们内帅"
     },
     {
       "character": "八",
       "kind": "independent-rough",
       "rank": 0,
-      "score": 16.844854430040183,
-      "candidates": "片只纠列约们州门贝员"
-    },
-    {
-      "character": "八",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 15.887544789402964,
-      "candidates": "片纠川州烈列朽洲熊酝"
-    },
-    {
-      "character": "八",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 21.00088207658537,
-      "candidates": "烈的码门熊片纬纠州照"
-    },
-    {
-      "character": "八",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 19.395064716318625,
-      "candidates": "门烈州的码熊纠纬酝照"
+      "score": 3.014606777377872,
+      "candidates": "川门州洲闪风从帅灯灿"
     },
     {
       "character": "八",
       "kind": "missing-stroke",
       "rank": 0,
-      "score": 29.119774902696182,
-      "candidates": "户一声启肩虏夕岩痛乡"
-    },
-    {
-      "character": "大",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 7.426764255122381,
-      "candidates": "六穴太犬汰武力式煮天"
+      "score": 7.625057841687814,
+      "candidates": "少力必夕尸户办以功从"
     },
     {
       "character": "大",
       "kind": "missing-stroke",
       "rank": 0,
-      "score": 10.888898690792406,
-      "candidates": "少产介才步奢夕声严户"
+      "score": 3.4576964938290398,
+      "candidates": "十头才广升步士于力寸"
     },
     {
       "character": "天",
       "kind": "missing-stroke",
       "rank": 0,
-      "score": 8.163390271471144,
-      "candidates": "严尸歹产炉扩梦步旷妒"
-    },
-    {
-      "character": "木",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 4.905190901415712,
-      "candidates": "右方攻术未拿看者古余"
-    },
-    {
-      "character": "木",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 4.910548340924576,
-      "candidates": "右太方未古术攻禽拿隶"
-    },
-    {
-      "character": "木",
-      "kind": "missing-stroke",
-      "rank": 0,
-      "score": 4.7997537893333995,
-      "candidates": "才介方矛考牙拿者命渗"
-    },
-    {
-      "character": "本",
-      "kind": "independent-clean",
-      "rank": 0,
-      "score": 5.034317668164531,
-      "candidates": "虫由攻难愈隶冰右拿赤"
-    },
-    {
-      "character": "本",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 5.034317668164531,
-      "candidates": "虫由攻难愈隶冰右拿赤"
-    },
-    {
-      "character": "本",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 5.034317668164531,
-      "candidates": "虫由攻难愈隶冰右拿赤"
-    },
-    {
-      "character": "本",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 5.034317668164531,
-      "candidates": "虫由攻难愈隶冰右拿赤"
-    },
-    {
-      "character": "本",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 5.345309619001301,
-      "candidates": "点虫柬森束沐成兔味急"
-    },
-    {
-      "character": "本",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 5.442864507401649,
-      "candidates": "点床冰成难咸森术虫池"
-    },
-    {
-      "character": "本",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 3.7999104563784254,
-      "candidates": "水未术承点柬木东成永"
-    },
-    {
-      "character": "本",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 5.365917155506939,
-      "candidates": "木未加扛束权水杠扣衣"
-    },
-    {
-      "character": "本",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 5.213492573867447,
-      "candidates": "难虫珠由戏点沐赤冰咸"
-    },
-    {
-      "character": "本",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 4.933231763525646,
-      "candidates": "攻隶右虫成森咸煮禽由"
-    },
-    {
-      "character": "本",
-      "kind": "missing-stroke",
-      "rank": 0,
-      "score": 6.088180179935684,
-      "candidates": "术木示冰沐虫东米由难"
-    },
-    {
-      "character": "末",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 4.50131173236398,
-      "candidates": "采来亲班某崇乘宏紊茫"
-    },
-    {
-      "character": "末",
-      "kind": "missing-stroke",
-      "rank": 0,
-      "score": 6.574127389059643,
-      "candidates": "芽齐审市守帘宰宁布苦"
-    },
-    {
-      "character": "未",
-      "kind": "independent-clean",
-      "rank": 0,
-      "score": 5.443688825082293,
-      "candidates": "亲来崇采茫床若某宏兼"
-    },
-    {
-      "character": "未",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 5.443688825082293,
-      "candidates": "亲来崇采茫床若某宏兼"
-    },
-    {
-      "character": "未",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 5.443688825082293,
-      "candidates": "亲来崇采茫床若某宏兼"
-    },
-    {
-      "character": "未",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 5.443688825082293,
-      "candidates": "亲来崇采茫床若某宏兼"
-    },
-    {
-      "character": "未",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 3.975117947296826,
-      "candidates": "来采亲兼米床果浪紊崇"
-    },
-    {
-      "character": "未",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 4.585131390332131,
-      "candidates": "若寿苦府著紊者修舟奈"
-    },
-    {
-      "character": "未",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 4.77592960303214,
-      "candidates": "亲宏崇娘岩兼迸紊浪送"
+      "score": 2.668457049406687,
+      "candidates": "于干尸千开严产井买歹"
     },
     {
       "character": "未",
       "kind": "missing-stroke",
       "rank": 0,
-      "score": 5.074483563895402,
-      "candidates": "齐苦守芽寄宰舟井手夺"
+      "score": 1.7972564126699966,
+      "candidates": "井开牛丰并干末午千来"
     },
     {
       "character": "土",
       "kind": "missing-stroke",
       "rank": 0,
-      "score": 2.131664492320113,
-      "candidates": "十干千卡于寸子个予专"
-    },
-    {
-      "character": "士",
-      "kind": "independent-clean",
-      "rank": 0,
-      "score": 10.014773097144616,
-      "candidates": "于贪寸主肯贵丈尘盒才"
-    },
-    {
-      "character": "士",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 10.014773097144616,
-      "candidates": "于贪寸主肯贵丈尘盒才"
-    },
-    {
-      "character": "士",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 10.014773097144616,
-      "candidates": "于贪寸主肯贵丈尘盒才"
-    },
-    {
-      "character": "士",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 10.014773097144616,
-      "candidates": "于贪寸主肯贵丈尘盒才"
-    },
-    {
-      "character": "士",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 10.868273199219631,
-      "candidates": "吁啃嗦喷呀哼寸咳嘈嘴"
-    },
-    {
-      "character": "士",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 7.855748716941278,
-      "candidates": "寸童肯素堂嚏主贪才贵"
-    },
-    {
-      "character": "士",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 10.813737343930073,
-      "candidates": "堂嚏主宜室觉索寸盆望"
-    },
-    {
-      "character": "士",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 8.632382652726658,
-      "candidates": "寸才方于贪亏言吵责肯"
-    },
-    {
-      "character": "士",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 8.110937612845314,
-      "candidates": "寸亏贪于肯含责贵古言"
-    },
-    {
-      "character": "士",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 10.370468768045546,
-      "candidates": "寸童堂嚏啃素索竞竟喷"
+      "score": 0.9464389884129024,
+      "candidates": "十干千寸斗于七牛半士"
     },
     {
       "character": "士",
       "kind": "missing-stroke",
       "rank": 0,
-      "score": 5.399115094228057,
-      "candidates": "十干于千寸卡亏中专予"
+      "score": 0.8930269628153632,
+      "candidates": "十干寸千于斗下卡七牛"
     },
     {
-      "character": "日",
-      "kind": "independent-rough",
+      "character": "口",
+      "kind": "missing-stroke",
       "rank": 0,
-      "score": 10.025818295512725,
-      "candidates": "匹阿匪污丽四陌附旧眶"
-    },
-    {
-      "character": "日",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 8.697942297137548,
-      "candidates": "匹丽旧目匪医阴因区四"
-    },
-    {
-      "character": "目",
-      "kind": "independent-clean",
-      "rank": 0,
-      "score": 6.188819848950952,
-      "candidates": "因园团闻国困网圆匹削"
-    },
-    {
-      "character": "目",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 6.188819848950952,
-      "candidates": "因园团闻国困网圆匹削"
-    },
-    {
-      "character": "目",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 6.188819848950952,
-      "candidates": "因园团闻国困网圆匹削"
-    },
-    {
-      "character": "目",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 6.188819848950952,
-      "candidates": "因园团闻国困网圆匹削"
-    },
-    {
-      "character": "目",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 5.767593784702554,
-      "candidates": "医匪丽眶因醒园匹国距"
-    },
-    {
-      "character": "目",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 5.205214398854531,
-      "candidates": "匪医附区臣眶滥匹湿能"
-    },
-    {
-      "character": "目",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 6.138107599953899,
-      "candidates": "匹能匪岂因医眶隔丽湿"
-    },
-    {
-      "character": "目",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 5.513015389767876,
-      "candidates": "匪医眶岂丽能匹隔附臣"
+      "score": 2.6086113898914043,
+      "candidates": "门日问同目盯闪刊叮旧"
     },
     {
       "character": "田",
       "kind": "independent-clean",
       "rank": 0,
-      "score": 6.519499216187483,
-      "candidates": "闹困围因图阴园闲固目"
+      "score": 1.9963716888662593,
+      "candidates": "围园国由困团旺匪固用"
     },
     {
       "character": "田",
       "kind": "size-position",
       "rank": 0,
-      "score": 6.519499216187483,
-      "candidates": "闹困围因图阴园闲固目"
+      "score": 1.9963716888662593,
+      "candidates": "围园国由困团旺匪固用"
     },
     {
       "character": "田",
       "kind": "size-position",
       "rank": 0,
-      "score": 6.519499216187483,
-      "candidates": "闹困围因图阴园闲固目"
+      "score": 1.9963716888662593,
+      "candidates": "围园国由困团旺匪固用"
     },
     {
       "character": "田",
       "kind": "size-position",
       "rank": 0,
-      "score": 6.519499216187483,
-      "candidates": "闹困围因图阴园闲固目"
+      "score": 1.9963716888662593,
+      "candidates": "围园国由困团旺匪固用"
     },
     {
       "character": "田",
       "kind": "independent-rough",
       "rank": 0,
-      "score": 6.020818083415034,
-      "candidates": "闹困目围因图阴园匹闲"
+      "score": 1.9253533591597491,
+      "candidates": "围由园国旧困西团匪固"
     },
     {
       "character": "田",
       "kind": "independent-rough",
       "rank": 0,
-      "score": 6.9992106983419795,
-      "candidates": "围陌困闹园因匹丽国湿"
+      "score": 1.9205667092957066,
+      "candidates": "围由西园国团困固匪因"
     },
     {
       "character": "田",
       "kind": "independent-rough",
       "rank": 0,
-      "score": 5.582530675521762,
-      "candidates": "医丽滔匪滑眶湿掰陌晤"
+      "score": 1.951840423155298,
+      "candidates": "围国园团困匹匪固旺因"
     },
     {
       "character": "田",
       "kind": "independent-rough",
       "rank": 0,
-      "score": 5.9352406120441135,
-      "candidates": "围丽国困陌因医园匹图"
+      "score": 1.808455395251233,
+      "candidates": "围国旧园由困团固因旺"
     },
     {
       "character": "田",
       "kind": "independent-rough",
       "rank": 0,
-      "score": 5.188278103938364,
-      "candidates": "因国围图困目闲闭固阴"
-    },
-    {
-      "character": "田",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 5.401441306366386,
-      "candidates": "旧匪丽医滔因臣眶国匹"
+      "score": 1.8134613219587843,
+      "candidates": "围由旧园国困旺团匪固"
     },
     {
       "character": "田",
       "kind": "missing-stroke",
       "rank": 0,
-      "score": 9.080056144573883,
-      "candidates": "目因问日阴匹园困闲闹"
-    },
-    {
-      "character": "由",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 5.88444256466492,
-      "candidates": "色把拓自向起恕扫勃纽"
-    },
-    {
-      "character": "由",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 6.626789516164614,
-      "candidates": "色把扫白向自坐匆恕拓"
+      "score": 2.1418082488711456,
+      "candidates": "目日匹园国巨固因自旧"
     },
     {
       "character": "由",
       "kind": "missing-stroke",
       "rank": 0,
-      "score": 8.913700071497995,
-      "candidates": "日目因阴匹困闭问园围"
-    },
-    {
-      "character": "甲",
-      "kind": "independent-clean",
-      "rank": 0,
-      "score": 6.156144539469036,
-      "candidates": "币那军昂串障乖学酬团"
-    },
-    {
-      "character": "甲",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 6.156144539469036,
-      "candidates": "币那军昂串障乖学酬团"
-    },
-    {
-      "character": "甲",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 6.156144539469036,
-      "candidates": "币那军昂串障乖学酬团"
-    },
-    {
-      "character": "甲",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 6.156144539469036,
-      "candidates": "币那军昂串障乖学酬团"
+      "score": 2.4594763335132037,
+      "candidates": "目日匹园巨国旧固自因"
     },
     {
       "character": "甲",
       "kind": "independent-rough",
       "rank": 0,
-      "score": 6.580922955603559,
-      "candidates": "币军学那乖串宰带季否"
+      "score": 2.018286059498667,
+      "candidates": "申围审园串再国匪旺耻"
     },
     {
       "character": "甲",
       "kind": "independent-rough",
       "rank": 0,
-      "score": 6.899983842474618,
-      "candidates": "币那障军渺弹串昂学滞"
+      "score": 2.1811229753159243,
+      "candidates": "申围耻再园旺匪国阻牢"
     },
     {
       "character": "甲",
       "kind": "independent-rough",
       "rank": 0,
-      "score": 5.176043773269259,
-      "candidates": "军学牢障耻宰渺乖弹添"
+      "score": 2.0063859464522076,
+      "candidates": "申牢审围耻串匪旺再取"
     },
     {
       "character": "甲",
       "kind": "independent-rough",
       "rank": 0,
-      "score": 5.1221952798049735,
-      "candidates": "军障浑学渺牢弹窜乖宰"
-    },
-    {
-      "character": "甲",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 6.53618842802077,
-      "candidates": "耻学职渺私和乖军吊渗"
-    },
-    {
-      "character": "甲",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 6.979539035913992,
-      "candidates": "军渺币障浑常窜宰审带"
+      "score": 2.5194632815543496,
+      "candidates": "申围耻西旺园国串乖面"
     },
     {
       "character": "甲",
       "kind": "missing-stroke",
       "rank": 0,
-      "score": 9.080056144573883,
-      "candidates": "目因问日阴匹园困闲闹"
-    },
-    {
-      "character": "申",
-      "kind": "independent-clean",
-      "rank": 0,
-      "score": 6.716952207960608,
-      "candidates": "淘班嘲湖茫瞒海涮粥陷"
-    },
-    {
-      "character": "申",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 6.716952207960608,
-      "candidates": "淘班嘲湖茫瞒海涮粥陷"
-    },
-    {
-      "character": "申",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 6.716952207960608,
-      "candidates": "淘班嘲湖茫瞒海涮粥陷"
-    },
-    {
-      "character": "申",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 6.716952207960608,
-      "candidates": "淘班嘲湖茫瞒海涮粥陷"
+      "score": 2.331157208720434,
+      "candidates": "目日匹园国巨旧自固因"
     },
     {
       "character": "申",
       "kind": "independent-rough",
       "rank": 0,
-      "score": 4.931667074443454,
-      "candidates": "暗海除晴瞎睁昧密睹晤"
+      "score": 2.4411402846480876,
+      "candidates": "击围旺耻匪园阻国西困"
     },
     {
       "character": "申",
       "kind": "independent-rough",
       "rank": 0,
-      "score": 6.006890466235569,
-      "candidates": "酝陷架际陆柴溶肚聪班"
+      "score": 2.395639578871341,
+      "candidates": "围串审国宙匪悔阻曲田"
     },
     {
       "character": "申",
       "kind": "independent-rough",
       "rank": 0,
-      "score": 5.53779169679599,
-      "candidates": "海窃瞎盼架密若柴班暗"
-    },
-    {
-      "character": "申",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 4.576732989984058,
-      "candidates": "昧沫乘溶眯班嘛来浪准"
-    },
-    {
-      "character": "申",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 5.38554714937035,
-      "candidates": "昧海班柴架眯乘睬隘啦"
-    },
-    {
-      "character": "申",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 5.939544917884584,
-      "candidates": "酝班准渐职窜牵宰擎窗"
+      "score": 2.105230170280797,
+      "candidates": "由击围电园阻国匪耻旺"
     },
     {
       "character": "申",
       "kind": "missing-stroke",
       "rank": 0,
-      "score": 9.080056144573883,
-      "candidates": "目因问日阴匹园困闲闹"
-    },
-    {
-      "character": "中",
-      "kind": "independent-clean",
-      "rank": 0,
-      "score": 4.751380159356198,
-      "candidates": "巾幸字学串季牵津牢啡"
-    },
-    {
-      "character": "中",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 4.751380159356198,
-      "candidates": "巾幸字学串季牵津牢啡"
-    },
-    {
-      "character": "中",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 4.751380159356198,
-      "candidates": "巾幸字学串季牵津牢啡"
-    },
-    {
-      "character": "中",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 4.751380159356198,
-      "candidates": "巾幸字学串季牵津牢啡"
-    },
-    {
-      "character": "中",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 7.4680769910386156,
-      "candidates": "和扣伞参私咖初尔牵字"
-    },
-    {
-      "character": "中",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 6.081081776235284,
-      "candidates": "伞巾幸命牢字申宇拿学"
-    },
-    {
-      "character": "中",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 6.522884209316777,
-      "candidates": "巾学幸字牵啡李串昧孝"
-    },
-    {
-      "character": "中",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 5.816540878597138,
-      "candidates": "巾字牢牵串丰率李学季"
-    },
-    {
-      "character": "中",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 4.246334513809246,
-      "candidates": "巾字幸串学牢牵申啡宇"
+      "score": 2.331157208720434,
+      "candidates": "目日匹园国巨旧自固因"
     },
     {
       "character": "中",
       "kind": "missing-stroke",
       "rank": 0,
-      "score": 11.456514853603021,
-      "candidates": "门口日目匹四乙闷阴已"
+      "score": 3.2901259426252345,
+      "candidates": "日口匹目己已四园门国"
     },
     {
       "character": "王",
       "kind": "missing-stroke",
       "rank": 0,
-      "score": 7.809514879608329,
-      "candidates": "甲下干于予子千平耳早"
-    },
-    {
-      "character": "主",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 7.042180491952405,
-      "candidates": "空重室宝宣宜斑尘交坐"
-    },
-    {
-      "character": "主",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 4.658092346498254,
-      "candidates": "支史交宜更直宣灾定完"
-    },
-    {
-      "character": "主",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 7.132267950329304,
-      "candidates": "查直垄差史坐宠尘空宣"
-    },
-    {
-      "character": "主",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 6.821226621551556,
-      "candidates": "庄左应些空完差望座宪"
+      "score": 1.9932211493042014,
+      "candidates": "干下千于丰平耳午中市"
     },
     {
       "character": "主",
       "kind": "missing-stroke",
       "rank": 0,
-      "score": 3.7337451055241386,
-      "candidates": "中申牛宁守宇市巾帘牢"
+      "score": 2.3931215711824234,
+      "candidates": "丰市中干千牛羊半午下"
     },
     {
       "character": "干",
       "kind": "missing-stroke",
       "rank": 0,
-      "score": 11.263183645576232,
-      "candidates": "二工乙卫三了正王己已"
-    },
-    {
-      "character": "千",
-      "kind": "independent-clean",
-      "rank": 0,
-      "score": 5.463546182507115,
-      "candidates": "半午手早平年子乎爷耳"
-    },
-    {
-      "character": "千",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 5.463546182507115,
-      "candidates": "半午手早平年子乎爷耳"
-    },
-    {
-      "character": "千",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 5.463546182507115,
-      "candidates": "半午手早平年子乎爷耳"
-    },
-    {
-      "character": "千",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 5.463546182507115,
-      "candidates": "半午手早平年子乎爷耳"
-    },
-    {
-      "character": "千",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 7.068111582586058,
-      "candidates": "半午手早年平爷辛罕耳"
+      "score": 1.50236546348827,
+      "candidates": "二三工王立卫主土己正"
     },
     {
       "character": "千",
       "kind": "missing-stroke",
       "rank": 0,
-      "score": 19.786314699945898,
-      "candidates": "二艺工乞巴已宽王尤正"
+      "score": 1.5471070731771106,
+      "candidates": "二三工立王土主己已之"
     },
     {
       "character": "牛",
       "kind": "missing-stroke",
       "rank": 0,
-      "score": 11.932935954136001,
-      "candidates": "虹奴血把纽企叔叙色仪"
-    },
-    {
-      "character": "午",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 7.682096131907534,
-      "candidates": "印毕牛申宇年牢举中郎"
+      "score": 3.2351671388198455,
+      "candidates": "土上三丘生止王立互尘"
     },
     {
       "character": "午",
       "kind": "missing-stroke",
       "rank": 0,
-      "score": 12.350962007935662,
-      "candidates": "虹色把生奴包纽企血土"
-    },
-    {
-      "character": "山",
-      "kind": "missing-stroke",
-      "rank": 0,
-      "score": 15.85402585785446,
-      "candidates": "土生主良波止色比臣流"
-    },
-    {
-      "character": "小",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 11.01784752917829,
-      "candidates": "序庙店扁难鸡在座雇启"
-    },
-    {
-      "character": "小",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 11.728916323046905,
-      "candidates": "难序库岸庙雇店外座孝"
-    },
-    {
-      "character": "小",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 12.583586853176918,
-      "candidates": "冻在房公感曲亦难存庇"
+      "score": 3.1297475051103945,
+      "candidates": "土上三丘生王立互止五"
     },
     {
       "character": "小",
       "kind": "missing-stroke",
       "rank": 0,
-      "score": 19.702709718078797,
-      "candidates": "川片月州启刺肩刑利刻"
-    },
-    {
-      "character": "少",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 11.37445777023791,
-      "candidates": "乡台办夕多白啦韧吩舒"
+      "score": 4.316178442781273,
+      "candidates": "川月儿州刀对列付外闪"
     },
     {
       "character": "少",
       "kind": "missing-stroke",
       "rank": 0,
-      "score": 11.098683433535413,
-      "candidates": "杰乐床小示虫出难承山"
-    },
-    {
-      "character": "火",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 7.545678787987121,
-      "candidates": "太虫大汰六出天穴止宏"
-    },
-    {
-      "character": "火",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 9.12452349837709,
-      "candidates": "六宏汰虫吹止攻武啸赋"
-    },
-    {
-      "character": "火",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 6.882952714913963,
-      "candidates": "太大六天穴女汰灾虫犬"
-    },
-    {
-      "character": "火",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 9.238990366505064,
-      "candidates": "宏虫六汰点武成柬庇床"
-    },
-    {
-      "character": "火",
-      "kind": "missing-stroke",
-      "rank": 0,
-      "score": 6.852531537348207,
-      "candidates": "少夕声步产介户吵分奢"
-    },
-    {
-      "character": "明",
-      "kind": "independent-clean",
-      "rank": 0,
-      "score": 4.364576079666576,
-      "candidates": "闭阂阐固阔闹晒闲团国"
-    },
-    {
-      "character": "明",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 4.364576079666576,
-      "candidates": "闭阂阐固阔闹晒闲团国"
-    },
-    {
-      "character": "明",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 4.364576079666576,
-      "candidates": "闭阂阐固阔闹晒闲团国"
-    },
-    {
-      "character": "明",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 4.364576079666576,
-      "candidates": "闭阂阐固阔闹晒闲团国"
-    },
-    {
-      "character": "明",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 4.48726997873883,
-      "candidates": "瞧断附殴眶萌渐酷暄薪"
-    },
-    {
-      "character": "明",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 4.933265607642623,
-      "candidates": "酌踢蹈晒瞧瞎萌陋菌断"
-    },
-    {
-      "character": "明",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 4.194037214654389,
-      "candidates": "闲阐阂闹刚闭阔涮阴阅"
-    },
-    {
-      "character": "明",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 4.954703166517595,
-      "candidates": "闭阂闲固闹晒刚阐粥断"
-    },
-    {
-      "character": "明",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 4.4301222001366485,
-      "candidates": "阐闹围阔固晒国闭阂涮"
-    },
-    {
-      "character": "明",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 4.49098678433757,
-      "candidates": "酌跑晒踢蹈瞧菌萌溅隧"
-    },
-    {
-      "character": "好",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 5.635025604720389,
-      "candidates": "矩纺妨辨疗穷僻辫财留"
-    },
-    {
-      "character": "好",
-      "kind": "missing-stroke",
-      "rank": 0,
-      "score": 6.19538575680494,
-      "candidates": "疗苟辨筒财封衍穷辫河"
-    },
-    {
-      "character": "你",
-      "kind": "independent-clean",
-      "rank": 0,
-      "score": 4.814435242533149,
-      "candidates": "怀弥惊坏体综休浊悔练"
-    },
-    {
-      "character": "你",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 4.814435242533149,
-      "candidates": "怀弥惊坏体综休浊悔练"
-    },
-    {
-      "character": "你",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 4.814435242533149,
-      "candidates": "怀弥惊坏体综休浊悔练"
-    },
-    {
-      "character": "你",
-      "kind": "size-position",
-      "rank": 0,
-      "score": 4.814435242533149,
-      "candidates": "怀弥惊坏体综休浊悔练"
-    },
-    {
-      "character": "你",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 5.738151946287841,
-      "candidates": "穷留您悔储衍缠筒怀假"
-    },
-    {
-      "character": "你",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 5.441442249860234,
-      "candidates": "弥苏练综您溶悔恋滨惮"
-    },
-    {
-      "character": "你",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 4.9512903321722375,
-      "candidates": "怀惊悔综弥洁治穷留沛"
-    },
-    {
-      "character": "你",
-      "kind": "independent-rough",
-      "rank": 0,
-      "score": 5.571956954414306,
-      "candidates": "穷综惊弥湾悔洁惦贴留"
-    },
-    {
-      "character": "你",
-      "kind": "missing-stroke",
-      "rank": 0,
-      "score": 6.757736488691622,
-      "candidates": "价情贫穷湾惊劳听衍河"
+      "score": 2.812200314802251,
+      "candidates": "小川州儿从几瓜凡山水"
     }
   ],
   "limitation": "Component decomposition data is not shipped, so this build learns confirmed whole-glyph variants only. Geometric fixtures and controlled distortions are not a representative multi-writer real-handwriting benchmark or physical iPhone test."

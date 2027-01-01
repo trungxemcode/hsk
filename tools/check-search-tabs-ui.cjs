@@ -67,6 +67,9 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
     assert.equal(await sheet.evaluate(el=>el.matches(':modal')),true);
     assert.equal(await page.evaluate(()=>document.body.dataset.searchTool),'vocabulary');
     await sheet.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
+    await page.locator('#handwritingClose').focus();
+    const closeColors=await page.locator('#handwritingClose').evaluate(el=>({color:getComputedStyle(el).color,bg:getComputedStyle(el).backgroundColor}));
+    assert.notEqual(closeColors.color,closeColors.bg,'Xong button stays legible when focused');
     if(width<721)assert.ok(Math.abs(await sheet.evaluate(el=>el.getBoundingClientRect().bottom-innerHeight))<2);
     assert.equal(await page.locator('#handwritingOptions').getAttribute('open'),null,'secondary controls collapsed');
     assert.equal(await page.locator('#handwritingCandidates').isVisible(),false,'empty results do not reserve a blank toolbar');
@@ -98,6 +101,23 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
      }
      await candidate.waitFor();
      assert.equal(await candidate.textContent(),'信','rank an uneven handwritten character before unrelated shapes');
+     // Non-standard 8-stroke 很 (hookless, vertical drawn before top-right corner).
+     await page.locator('#handwritingClear').click();
+     const henLines=[
+      [[0.44,0.16],[0.25,0.41]],[[0.47,0.27],[0.31,0.52]],[[0.40,0.41],[0.40,0.56],[0.38,0.73],[0.39,0.81]],
+      [[0.58,0.21],[0.60,0.21],[0.60,0.31],[0.57,0.58],[0.54,0.80]],
+      [[0.61,0.26],[0.78,0.16],[0.81,0.21],[0.81,0.27],[0.78,0.35],[0.75,0.35]],
+      [[0.63,0.32],[0.68,0.33],[0.80,0.26]],[[0.85,0.48],[0.77,0.60]],[[0.64,0.57],[0.73,0.62],[0.81,0.72]]
+     ];
+     for(const line of henLines){
+      for(const [i,[x,y]] of line.entries()){
+       await page.mouse.move(canvas.x+canvas.width*x,canvas.y+canvas.height*y);
+       if(i===0)await page.mouse.down();
+      }
+      await page.mouse.up();
+     }
+     await candidate.waitFor();
+     assert.equal(await candidate.textContent(),'很','rank hookless reordered 很 at position 1');
     }
     const chosenChar=await candidate.textContent();
     await candidate.click();
