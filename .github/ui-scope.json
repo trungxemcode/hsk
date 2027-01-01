@@ -1,5 +1,5 @@
 {
-  "request": "Vẽ chữ mở khung nổi ngay trên Tra cứu, chọn chữ đưa vào ô tìm kiếm trên PC và điện thoại.",
+  "request": "Cải thiện thứ tự gợi ý nhận dạng nét vẽ trong Tra cứu trên PC và điện thoại. Không thay đổi bố cục.",
   "excludedRoutes": [
     "search"
   ],

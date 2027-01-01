@@ -44,7 +44,7 @@ Source: HSK repository on GitHub `main`. Verified against release 2.16 (2026-10-
 ## Handwriting, AI and server
 | Feature | Primary files | Boundary |
 | --- | --- | --- |
-| Offline handwriting | `src/modules/handwriting/handwriting.js` -> `handwriting-worker.js` -> `src/modules/handwriting/handwriting-core.js` | Strokes normalized to 32×32 bitmap; matching independent of stroke order |
+| Offline handwriting | `src/modules/handwriting/handwriting.js` -> `handwriting-worker.js` -> `src/modules/handwriting/handwriting-core.js` | 32×32 bitmap plus a 5×5 grid of local stroke directions, independent of drawing order. Only dense query points are smoothed. Saved bitmaps retain their existing format. |
 | Personal handwriting | `src/modules/handwriting/handwriting-learning.js`, `content/handwriting-personal-components.md` | Uses confirmed whole-character samples; cross-character component reuse **not implemented** |
 | Optional neural model | `src/modules/handwriting/handwriting-neural.js`, `src/modules/handwriting/handwriting-neural-core.js` | On-device model; personal examples do not retrain weights |
 | Online handwriting AI | `handwriting.js::recognizeWithAI` | Authenticated `/handwriting-recognize` |
