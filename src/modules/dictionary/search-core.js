@@ -420,7 +420,17 @@ const EVERYDAY_EXTRA_WORDS = [
   { han: '账号', pin: 'zhànghào', hv: 'Trướng hiệu', mean: 'tài khoản; tên tài khoản', posSenses: [{ pos: 'Danh từ', mean: 'tài khoản (mạng xã hội, ngân hàng, ứng dụng)' }], examples: [{ cn: '请输入您的登录账号和密码。', pin: 'Qǐng shūrù nín de dēnglù zhànghào hé mìmǎ.', vi: 'Vui lòng nhập tài khoản đăng nhập và mật khẩu của bạn.' }] }
 ];
 
+// Compare usage only within the same match quality. HSK is a fallback for
+// sparse corpus entries, not a gate that excludes conversational expressions.
+function dailyUsage(query, word, level = word.hsk) {
+  const frequency = Math.max(corpusFrequencyScore(word.han), corpusFrequencyScore(word.trad));
+  const everyday = word.everydayBonus ? 10 : 0;
+  const familiarity = Math.round((HSK_COMMONALITY_BONUS[level] || 0) / 4);
+  const personal = Math.min(4, Math.floor(searchFrequencyBoost(query, word) / 8));
+  return frequency * 3 + Math.max(everyday, familiarity) + personal;
+}
 const HSKSearchRanking = {
+  dailyUsage,
   KEY: SEARCH_FREQ_KEY,
   everydayWords: EVERYDAY_EXTRA_WORDS,
   wordKey: searchWordKey,

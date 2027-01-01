@@ -4243,7 +4243,7 @@ html body:not(#_rd).studio-enabled summary:is(:active,:focus-visible) * { color:
 /* Four direct lookup tools, with one compact row on phones. */
 html body:not(#_rd).studio-enabled .studio-search-tabs {
   display:grid !important;
-  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
   width:100% !important;
   gap:6px !important;
   padding:0 !important;
@@ -6961,7 +6961,7 @@ html body:not(#_rd).studio-enabled #searchPanel :is(#searchResults,#openDictiona
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) #translatorPanel > .studio-search-tabs{
     display:grid !important;
-    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
     margin:0 0 14px !important;
   }
   html body:not(#_rd).studio-enabled.mobile-ux:not([data-studio-hub="music"]):not([data-studio-hub="music-play"]) :is(#searchPanel > .studio-search-tabs,#translatorPanel > .studio-search-tabs,.writing-mode-bar,.mobile-notebook-games) > button{
@@ -9699,3 +9699,10 @@ html body:not(#_rd).studio-enabled #comparePanel #compareGroups > :first-child{
 
 
 
+
+#lookupTranslation{overflow-wrap:anywhere}
+#lookupTranslation[hidden],body[data-search-tool="handwriting"] #lookupTranslation{display:none !important}
+#lookupTranslation #translationResult{margin:12px 0;padding:16px;border-radius:18px;background:var(--surface);color:var(--ink)}
+#lookupTranslation #translation-chinese{font-size:22px;line-height:1.6}
+#lookupTranslation #translation-pinyin{color:var(--accent)}
+#lookupTranslation #translationQuestion{font-size:16px;max-width:100%}

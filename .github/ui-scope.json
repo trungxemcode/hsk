@@ -1,7 +1,8 @@
 {
-  "request": "Thêm Widget cố định màn hình khoá iPhone qua Scriptable (ghim dưới đồng hồ, tự xoay từ offline, chạm đổi từ hoặc mở thẻ, hướng dẫn Shortcuts) và thu gọn thông báo Push theo giờ thành tuỳ chọn phụ trong trang Cài đặt.",
+  "request": "Tra cứu và dịch câu chung một ô, xếp từ theo độ thông dụng, ba nút Tra cứu, Vẽ chữ và Đọc ảnh trên PC và điện thoại.",
   "excludedRoutes": [
-    "account"
+    "search",
+    "translator"
   ],
   "dataStableRoutes": [],
   "stableDataFiles": [

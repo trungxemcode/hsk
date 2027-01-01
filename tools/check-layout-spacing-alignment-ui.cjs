@@ -134,7 +134,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),http=require('node:
       });
       for(const dx of aboutInfo)assert.ok(dx<=2,`about ${width} stat label not centered: dx=${dx}`);
 
-      // 6. translator status gap & mobile 4-column segmented tabs
+      // 6. translator status gap & mobile 3-column segmented tabs
       await nav('translator');
       const tr=await page.evaluate(()=>{
         const f=document.getElementById('translationForm').getBoundingClientRect();
@@ -144,7 +144,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),http=require('node:
         return {gap:s.top-f.bottom,cols};
       });
       assert.ok(tr.gap>=10,`translator ${width} #translationStatus gap too small: ${tr.gap}`);
-      if(mobile)assert.equal(tr.cols,4,`translator mobile tabs should be 4-column segmented control, got ${tr.cols}`);
+      if(mobile)assert.equal(tr.cols,3,`translator mobile tabs should be 3-column segmented control, got ${tr.cols}`);
 
       // 7. notebook desktop width, factory summary alignment, mobile row alignment
       await nav('notebook');
