@@ -464,6 +464,11 @@
   if(box.hidden)return;
   const fallback=general&&submitted&&/\p{L}/u.test(q)?()=>{
    if(token===serial&&B.query().trim()===q&&!$('searchPanel').hidden&&document.body.dataset.searchTool!=='handwriting'){
+    const gate=window.HSKResourceSync?.checkFeature?.('translator');
+    if(gate&&!gate.allowed){
+     if(gate.reason==='vip-required')window.HSKResourceSync.notifyBlocked(gate,'Dịch câu');
+     return;
+    }
     status.hidden=true;
     window.dispatchEvent(new CustomEvent('hsk-translate-lookup',{detail:{text:q}}));
    }

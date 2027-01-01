@@ -37,7 +37,12 @@ const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:
   for(const dy of [.3,.7]){await page.mouse.move(board.x+board.width*.2,board.y+board.height*dy);await page.mouse.down();await page.mouse.move(board.x+board.width*.8,board.y+board.height*dy,{steps:10});await page.mouse.up();}
   const two=await ink();assert.ok(two>0);await page.locator('#handwritingUndo').click();const one=await ink();assert.ok(one>0&&one<two);await page.locator('#handwritingUndo').click();assert.equal(await ink(),0);assert.ok(await page.locator('#handwritingUndo').isDisabled());assert.match(await page.locator('#handwritingStatus').innerText(),/hoàn tác hết/);
   await page.locator('#handwritingClose').click();
-  await page.locator('#searchPanel [data-studio-go="translator"]').click();assert.ok(await page.locator('#translationInput').isVisible());await page.locator('#ocrCapture').locator('..').locator('summary').click().catch(()=>{});assert.equal(await page.locator('#ocrFile').count(),1);
+  await page.locator('#searchInput').fill('明天早上你有时间吗？');
+  await page.locator('#searchInput').press('Enter');
+  await page.locator('#lookupTranslation [data-studio-go="translator"]').click();
+  assert.equal(await page.locator('#translationDirection').inputValue(),'zh-vi');
+  assert.equal(await page.locator('#translationInput').inputValue(),'明天早上你有时间吗？');
+  assert.ok(await page.locator('#translationInput').isVisible());await page.locator('#ocrCapture').locator('..').locator('summary').click().catch(()=>{});assert.equal(await page.locator('#ocrFile').count(),1);
   await nav('lessons');await page.evaluate(async()=>{history.replaceState(null,'','#lesson/standard-2-03');await window.HSKLessonNav.open();});assert.equal(await page.locator('.lesson-section-nav button').count(),4);for(const name of ['Từ vựng','Đọc & hội thoại','Ngữ pháp','Luyện tập']){await lessonTab(name);}
   assert.equal(await page.locator('#lessonChatButton').count(),1);
   await nav('review');await page.locator('#reviewModeDisclosure>summary').click();await page.locator('#reviewClearAll').click();await page.locator('[data-practice-option="srs"] input').check();await page.locator('#reviewStartModes').click();await page.locator('#srsStart').click();assert.ok(await page.locator('#srsCard').isVisible());await page.locator('#srsReveal').click();assert.ok(await page.locator('#srsRatings').isVisible());
