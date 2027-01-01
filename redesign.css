@@ -9702,7 +9702,7 @@ html body:not(#_rd).studio-enabled #comparePanel #compareGroups > :first-child{
 
 #lookupTranslation{overflow-wrap:anywhere}
 #lookupTranslation[hidden],body[data-search-tool="handwriting"] #lookupTranslation{display:none !important}
-#lookupTranslation #translationResult{margin:12px 0;padding:16px;border-radius:18px;background:var(--surface);color:var(--ink)}
+#lookupTranslation #translationResult{margin:12px 0;padding:16px;border-radius:var(--radius-18px);background:var(--surface);color:var(--ink)}
 #lookupTranslation #translation-chinese{font-size:22px;line-height:1.6}
 #lookupTranslation #translation-pinyin{color:var(--accent)}
 #lookupTranslation #translationQuestion{font-size:16px;max-width:100%}

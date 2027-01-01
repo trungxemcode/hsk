@@ -211,7 +211,7 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
    await entry.locator('.search-hero-head .search-row-badge').filter({hasText:/^HSK 1$/}).waitFor();
    assert.equal(await badge.textContent(),'HSK 1');
    const translations=[];
-   await page.route('https://chat-test.invalid/translate',r=>{
+   await page.route('https://chat-test.invalid/translate',async r=>{
     const payload=r.request().postDataJSON();
     translations.push(payload);
     if(payload.text==='你想去哪里？')await new Promise(resolve=>setTimeout(resolve,400));
