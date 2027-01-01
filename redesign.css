@@ -6714,6 +6714,12 @@ html body:not(#_rd).studio-enabled #searchPanel #searchResults.has-master-detail
     padding:0 12px !important;
     font-size:15px !important;
   }
+  /* Prevent iOS focus zoom without restricting pinch zoom. */
+  @supports (-webkit-touch-callout: none){
+    html body:not(#_rd).studio-enabled #searchPanel #searchForm #searchInput{
+      font-size:16px !important;
+    }
+  }
   html body:not(#_rd).studio-enabled #searchPanel #searchForm button[type="submit"]{
     min-height:42px !important;
     height:42px !important;
