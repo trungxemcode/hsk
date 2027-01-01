@@ -129,7 +129,7 @@
     const supported=personal.slice(1).some(item=>item.score<=3&&shapeScore(nearest.candidate,item.candidate)<=3);
     if(nearest.score<=.35||supported&&nearest.score<=3){
      const residual=supported?.15:.35;
-     score=Math.min(score,nearest.score+group.base*residual);
+     score=Math.min(score,nearest.score+score*residual);
     }
    }
    return {character,score};
