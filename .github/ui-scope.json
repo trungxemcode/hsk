@@ -1,5 +1,5 @@
 {
-  "request": "Cải thiện thứ tự gợi ý nhận dạng nét vẽ trong Tra cứu trên PC và điện thoại. Không thay đổi bố cục.",
+  "request": "Nâng cấp nhận dạng chữ viết tay offline (chuẩn hóa trọng tâm, khớp nét con và hướng nét Tomoe) và sửa nền focus/active của nút Xong trong khung vẽ Tra cứu. Không thay đổi bố cục.",
   "excludedRoutes": [
     "search"
   ],

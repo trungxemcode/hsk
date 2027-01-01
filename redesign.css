@@ -9719,7 +9719,10 @@ html body.studio-enabled #searchPanel dialog#handwritingPanel{
 html body.studio-enabled #searchPanel #handwritingPanel .handwriting-head{align-items:center;justify-content:space-between}
 html body.studio-enabled #searchPanel #handwritingPanel .handwriting-head strong{font-size:18px;color:var(--ink)}
 html body.studio-enabled #searchPanel #handwritingPanel #handwritingClose{
-  width:auto;background:var(--palette-clear);color:var(--accent) !important;font-size:16px;border:0;box-shadow:none;
+  width:auto;background:var(--palette-clear) !important;color:var(--accent) !important;font-size:16px;border:0;box-shadow:none;
+}
+html body.studio-enabled #searchPanel #handwritingPanel #handwritingClose:is(:hover,:active,:focus-visible):not(:disabled){
+  background:color-mix(in srgb,var(--accent) 12%,var(--palette-clear)) !important;color:var(--accent) !important;
 }
 #handwritingPreview{display:block;white-space:nowrap;overflow-x:auto;font-size:22px;font-weight:600;line-height:1.5}
 #handwritingPreview:empty{display:none}
