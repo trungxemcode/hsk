@@ -140,30 +140,30 @@
     <input type="number" id="jumpInput" placeholder="Nhập số thứ tự (1-N)" min="1">
     <button id="jumpBtn">Nhảy đến thẻ</button>
   </div><div id="jumpStatus"></div><div id="learningStats" aria-live="polite"></div></div><div class="tool-card"><h3>Từ liên quan</h3><div id="wordRelations" class="card-relations"></div></div></div></div></section>
-  <section id="searchPanel" class="panel-box activity-panel" hidden=""><nav class="studio-search-tabs" aria-label="Các công cụ tra cứu"><button type="button" data-studio-go="search" data-search-tool="vocabulary">Tra cứu</button><button id="handwritingOpen" data-search-tool="handwriting" type="button" aria-controls="handwritingPanel" aria-expanded="false" disabled="">Vẽ chữ</button><button type="button" data-search-tool="image">Đọc ảnh</button></nav>
+  <section id="searchPanel" class="panel-box activity-panel" hidden=""><nav class="studio-search-tabs" aria-label="Các công cụ tra cứu"><button type="button" data-studio-go="search" data-search-tool="vocabulary">Tra cứu</button><button id="handwritingOpen" data-search-tool="handwriting" type="button" aria-haspopup="dialog" aria-controls="handwritingPanel" aria-expanded="false" disabled="">Vẽ chữ</button><button type="button" data-search-tool="image">Đọc ảnh</button></nav>
     <h2>Tìm kiếm từ vựng</h2>
     <form id="searchForm" class="field-row"><input id="searchInput" aria-label="Từ hoặc nghĩa cần tra" placeholder="Nhập từ, pinyin hoặc câu cần dịch" autocomplete="off"><button type="submit">Tìm kiếm</button></form>
     <section id="lookupTranslation" hidden aria-label="Dịch tự động">
       <p class="hint">Không có mục từ phù hợp. Dịch tự động bằng AI.</p>
       <button type="button" data-studio-go="translator" data-search-tool="translate">Tùy chỉnh chiều dịch và HSK</button>
     </section>
-    <section id="handwritingPanel" class="handwriting-panel" aria-label="Vẽ chữ để tra cứu" hidden="">
-      <div class="handwriting-head"><strong>Vẽ một chữ Hán · Thử nghiệm</strong><button id="handwritingClose" type="button" aria-label="Đóng khung vẽ">×</button></div>
-      <p class="hint">Vẽ theo thứ tự nét bất kỳ, rồi chọn chữ đúng. Gợi ý có thể sai; app không chấm bài luyện viết.</p>
+    <dialog id="handwritingPanel" class="handwriting-panel" aria-label="Vẽ chữ để tra cứu" hidden="">
+      <div class="handwriting-head"><strong>Nhận dạng nét vẽ</strong><button id="handwritingClose" type="button" aria-label="Đóng khung vẽ">Xong</button></div>
+      <output id="handwritingPreview" aria-label="Nội dung tra cứu"></output>
+      <div class="handwriting-strip"><div id="handwritingCandidates" class="handwriting-candidates" aria-label="Chọn chữ bạn vừa vẽ"></div><span>Vẽ một chữ rồi chọn gợi ý</span></div>
       <div class="handwriting-board"><canvas id="handwritingCanvas" width="640" height="640" aria-label="Khung vẽ một chữ Hán bằng cảm ứng, bút hoặc chuột"></canvas></div>
+      <div class="handwriting-edit-actions" role="group" aria-label="Chỉnh nét vẽ"><button id="handwritingUndo" type="button" aria-label="Hoàn tác nét" title="Hoàn tác nét" disabled><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/></svg></button><button type="button" id="handwritingSubmit">Tìm kiếm</button><button type="button" id="handwritingBackspace" aria-label="Xóa một chữ" title="Xóa một chữ"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h12v14H9l-7-7zM12 9l6 6m0-6-6 6"/></svg></button><button id="handwritingClear" type="button" aria-label="Xóa nét vẽ" title="Xóa nét vẽ"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button></div>
       <div class="handwriting-actions">
-        <div class="handwriting-edit-actions" role="group" aria-label="Chỉnh nét vẽ"><button id="handwritingUndo" type="button" disabled>Hoàn tác nét</button><button id="handwritingClear" type="button">Xóa</button></div>
         <div class="handwriting-recognition-actions" role="group" aria-label="Nhận dạng chữ"><button id="handwritingRecognize" type="button" disabled="">Nhận dạng offline</button><button id="handwritingAI" type="button" disabled="">Nhờ AI nhận dạng</button><button id="handwritingCancelAI" type="button" hidden="">Hủy</button></div>
       </div>
       <details class="handwriting-advanced-settings"><summary>Tùy chọn nhận dạng</summary><button id="handwritingAdvanced" type="button" disabled="">Tải nhận dạng nâng cao (~28 MB)</button><p id="handwritingAdvancedStatus" class="hint" role="status">Chạy trên thiết bị, không cần API key. Tải một lần để dùng offline; nét vẽ không được gửi đi.</p></details>
       <p id="handwritingStatus" class="hint" role="status" aria-live="polite"></p>
-      <div id="handwritingCandidates" class="handwriting-candidates" aria-label="Chọn chữ bạn vừa vẽ"></div>
       <form id="handwritingCorrection" class="handwriting-correction" hidden=""><label for="handwritingCorrectChar">Không có chữ đúng? Nhập một chữ Hán rồi xác nhận:</label><div><input id="handwritingCorrectChar" autocomplete="off" aria-label="Chữ Hán đúng" placeholder="好" required=""><button type="submit">Xác nhận chữ đúng</button></div></form>
       <label class="handwriting-share"><input id="handwritingShare" type="checkbox"> Góp mẫu đã xác nhận để cải thiện gợi ý chung</label>
       <p class="hint">Nhận dạng offline chạy trên thiết bị. Khi đăng nhập, mẫu chữ đã xác nhận được đồng bộ riêng theo tài khoản để dùng trên thiết bị khác. Nhờ AI sẽ gửi riêng ảnh ô vẽ lên máy chủ; cần mạng. Dùng AI không bật góp mẫu. Mẫu chỉ được gửi để cải thiện khi bạn bật góp mẫu và xác nhận chữ đúng.</p>
       <p id="handwritingLearningStatus" class="hint" role="status"></p><button id="handwritingForget" type="button">Xóa mẫu đã học trên thiết bị</button><button id="handwritingMeaningSearch" type="button">Trở lại tìm nghĩa tiếng Việt</button>
       <small class="handwriting-credit">Hình chữ Arphic © 1999, không có bảo đảm; cho phép chia sẻ/chỉnh sửa theo APL. <a href="./handwriting-notice.html" target="_blank" rel="noopener">Nguồn và giấy phép</a>.</small>
-    </section>
+    </dialog>
     <div id="searchSummary" class="hint" role="status"></div>
     <div id="searchResults" class="result-grid"></div><button id="searchMore" hidden="">Xem thêm</button>
   </section>
