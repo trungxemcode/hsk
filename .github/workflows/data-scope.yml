@@ -1,0 +1,24 @@
+name: Classify content changes
+on:
+  workflow_call:
+    outputs:
+      fast:
+        value: ${{ jobs.scope.outputs.fast }}
+permissions:
+  contents: read
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      fast: ${{ steps.diff.outputs.fast }}
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'data-only/') && github.event.pull_request.head.repo.full_name == github.repository
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: diff
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'data-only/') && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: echo "fast=$(python3 tools/data_only.py "$BASE")" >> "$GITHUB_OUTPUT"

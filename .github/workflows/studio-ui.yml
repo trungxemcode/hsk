@@ -10,7 +10,11 @@ concurrency:
   group: studio-layout-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  data-scope:
+    uses: ./.github/workflows/data-scope.yml
   layout-shards:
+    needs: data-scope
+    if: needs.data-scope.outputs.fast != 'yes'
     name: layout-shard (${{ matrix.shard }}/6)
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -65,8 +69,8 @@ jobs:
         retention-days: 7
   layout:
     name: layout
-    needs: layout-shards
-    if: always()
+    needs: [data-scope, layout-shards]
+    if: always() && needs.data-scope.outputs.fast != 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

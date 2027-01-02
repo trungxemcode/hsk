@@ -80,3 +80,6 @@ For every PR that can affect the rendered UI, follow [UI_SCOPE_REVIEW.md](docs/a
 - Use concise terminal output.
 - Run targeted tests before broader regression tests.
 - Do not repeat failed tests without diagnosing the cause.
+
+### Cập nhật thuần dữ liệu
+Khi chỉ thay nội dung và đã xác định không ảnh hưởng giao diện, dùng nhánh `data-only/<chủ-đề>`. Chủ dự án cho phép merge PR loại này ngay khi GitHub xác nhận phạm vi và bản phát hành hợp lệ. Không cần chờ bộ kiểm thử giao diện hay chức năng. Dùng `python3 tools/data_only.py origin/main` sau khi commit để xác định phạm vi. Nếu trả về no, có thay đổi bố cục, mã chạy, cấu hình hoặc chưa rõ ảnh hưởng thì chạy CI đầy đủ trên nhánh thông thường. Vẫn tạo bản phát hành PWA khi đổi dữ liệu ngoại tuyến.

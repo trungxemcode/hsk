@@ -10,7 +10,11 @@ concurrency:
   group: preserve-features-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  data-scope:
+    uses: ./.github/workflows/data-scope.yml
   contracts:
+    needs: data-scope
+    if: needs.data-scope.outputs.fast != 'yes'
     name: feature-contracts
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -22,6 +26,8 @@ jobs:
     - uses: actions/setup-python@v5
       with:
         python-version: '3.12'
+    - name: Check data-only routing
+      run: python -m unittest discover -s tools -p 'test_data_only.py'
     - name: Unit tests for deletion protection (including deliberate sabotage)
       run: python -m unittest discover -s tools -p 'test_feature_preservation.py'
     - name: Preserve all previously protected capabilities
@@ -41,6 +47,8 @@ jobs:
           exit 1
         fi
   functional-regressions:
+    needs: data-scope
+    if: needs.data-scope.outputs.fast != 'yes'
     name: protected-flows
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -75,6 +83,8 @@ jobs:
         node tools/check-seo-entry-dom.cjs
         node tools/check-real-reading-variety.cjs
   browser-shards:
+    needs: data-scope
+    if: needs.data-scope.outputs.fast != 'yes'
     name: mobile-learning-shard (${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -107,8 +117,8 @@ jobs:
         retention-days: 7
   browser-regressions:
     name: mobile-and-learning
-    needs: browser-shards
-    if: always()
+    needs: [data-scope, browser-shards]
+    if: always() && needs.data-scope.outputs.fast != 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

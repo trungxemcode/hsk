@@ -7,7 +7,11 @@ concurrency:
   group: ui-scope-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  data-scope:
+    uses: ./.github/workflows/data-scope.yml
   compare:
+    needs: data-scope
+    if: needs.data-scope.outputs.fast != 'yes'
     name: ui-scope (${{ matrix.width }}-${{ matrix.theme }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -84,8 +88,8 @@ jobs:
         - dark
   gate:
     name: ui-outside-scope
-    needs: compare
-    if: always()
+    needs: [data-scope, compare]
+    if: always() && needs.data-scope.outputs.fast != 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

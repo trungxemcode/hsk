@@ -368,3 +368,6 @@ Khi mở khung vẽ, handwriting.js kiểm tra gói 28 MB đã lưu trừ khi ng
 
 ### Ví dụ học và ôn HSK 1–6
 `src/modules/practice/hsk3-examples.js` lọc theo độ dài và cấp từ trong kho HSK, dùng danh sách duyệt riêng cho HSK 3, bổ sung câu ngắn kèm pinyin và nghĩa Việt. `app.js` dùng danh sách này cho thẻ học, SRS, bài học và trò chơi. `referencePractice` giữ nguyên dữ liệu tra cứu. Nếu thiếu câu phù hợp, SRS chuyển sang ôn từ. Khi thêm từ, chạy `node --test server/hsk3-examples.test.mjs` để kiểm tra độ phủ và khả năng ghép câu.
+
+### PR thuần dữ liệu
+Nhánh nội bộ `data-only/*` dùng bộ phân loại `tools/data_only.py` trong workflow data-scope. Chỉ nội dung JSON cho phép, tệp khai báo hằng dữ liệu, bản nén tương ứng và cập nhật phiên bản PWA tự sinh mới đủ điều kiện bỏ qua bộ test trước merge. Bản hỗn hợp và nhánh khác chạy đủ kiểm thử. Giữ kiểm tra phát hành và xác minh web sau merge.
