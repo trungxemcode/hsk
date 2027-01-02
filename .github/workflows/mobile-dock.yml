@@ -5,7 +5,11 @@ on:
 permissions:
   contents: read
 jobs:
+  data-scope:
+    uses: ./.github/workflows/data-scope.yml
   touch:
+    needs: data-scope
+    if: needs.data-scope.outputs.fast != 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
