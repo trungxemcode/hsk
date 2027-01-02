@@ -58,7 +58,12 @@ const {chromium,webkit}=require('playwright'),http=require('http'),fs=require('f
   await page.evaluate(()=>{
    window.HSKAccountDashboard={user:{uid:'test',getIdToken:async()=> 'test'}};
    HSKStudio.navigate('learn');
-   openRelatedWord(wordKey(words.find(w=>w.han==='比较'&&Number(w.hsk)===3)));
+   const card=words.find(w=>w.han==='比较'&&Number(w.hsk)===3);
+   // Test selecting an extended word without putting advanced text back in the HSK 3 deck.
+   const advanced=card.referencePractice.examples.find(e=>e.cn.startsWith('相比大城市'));
+   if(!advanced||card.practice.examples.some(e=>e.cn.includes('相比大城市')))throw Error('Expected separate HSK 3 and reference examples');
+   card.practice={...card.practice,examples:[card.practice.examples[0],advanced]};
+   openRelatedWord(wordKey(card));
   });
   await page.waitForTimeout(600);
   await launcher.waitFor();
