@@ -11,6 +11,51 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
  });await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const browser=await chromium.launch({headless:true,...(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:{})});
  try{
+  // Optional integration test with the verified 28 MB assets, no external requests.
+  if(process.env.HSK_INK_ASSETS){
+   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+   page.setDefaultTimeout(90000);
+   const errors=[];page.on('pageerror',e=>errors.push(e.message));
+   const origin='http://127.0.0.1:'+server.address().port;
+   await page.route('https://**/*',r=>r.abort());
+   await page.route('**/account-config.json',r=>r.fulfill({json:{enabled:false}}));
+   await page.route('**/test-assets/*',r=>r.fulfill({path:path.join(process.env.HSK_INK_ASSETS,path.basename(r.request().url()))}));
+   let release;const gate=new Promise(r=>release=r);
+   await page.route('**/handwriting-neural-characters.json',async r=>{await gate;await r.continue()});
+   await page.goto(origin+'/app-hoc-hsk.html');
+   await page.waitForFunction(()=>!!window.HSKStudio&&!!window.HSKLessons);
+   await page.evaluate(async()=>{
+    const cache=await caches.open('hsk-handwriting-neural-ppocrv5-ort122-v1');
+    for(const {url} of Object.values((await (await fetch('./handwriting-neural-config.json')).json()).assets))
+     await cache.put(url,await fetch('/test-assets/'+url.split('/').pop()));
+    localStorage.removeItem('hsk-handwriting-neural-v1');
+    window.HSKStudio.navigate('search');
+   });
+   await page.click('#handwritingOpen');
+   await page.waitForFunction(()=>document.querySelector('#handwritingMode').textContent.includes('Đang'));
+   let s=[[[349,1194],[358,1229],[370,1259],[382,1280]],[[296,1471],[312,1461],[335,1434],[382,1366],[382,1400],[356,1480],[334,1534],[314,1604],[302,1656],[302,1713],[319,1719],[340,1719],[365,1688],[412,1599]],[[550,1230],[585,1226],[673,1199]],[[568,1286],[568,1276],[596,1272],[642,1256],[689,1246]],[[628,1128],[626,1134],[627,1269]],[[560,1336],[544,1359],[583,1343],[677,1320]],[[563,1421],[559,1447],[559,1574],[546,1689],[541,1771]],[[541,1577],[533,1550],[533,1509],[552,1470],[588,1428],[619,1402],[649,1387],[683,1387],[703,1409],[717,1459],[722,1500],[722,1575],[715,1612],[691,1661],[683,1664]],[[576,1578],[584,1540],[624,1525],[675,1512],[691,1512]],[[614,1606],[610,1616],[678,1577]]];
+
+   await page.locator('#handwritingCanvas').evaluate((c,s)=>{
+    const r=c.getBoundingClientRect();
+    c.setPointerCapture=()=>{};
+    for(const line of s)for(const [i,[x,y]] of line.entries()){
+    const evt=type=>c.dispatchEvent(new PointerEvent(type,{pointerId:3,clientX:r.left+(x-136)*r.width/898,clientY:r.top+(y-1024)*r.height/898,bubbles:true}));
+    evt(i?'pointermove':'pointerdown');if(i===line.length-1)evt('pointerup');
+    }
+   },s);
+   await page.waitForSelector('#handwritingCandidates button');
+   assert.ok(!(await page.locator("#handwritingStatus").textContent()).includes("nâng cao"));
+   release();
+   await page.waitForFunction(()=>document.querySelector('#handwritingStatus').textContent.includes('nâng cao'),null,{timeout:90000});
+   assert.equal(await page.locator('#handwritingCandidates button').first().textContent(),'请');
+   await page.click('#handwritingClear');
+   await page.click('#handwritingOptions>summary');
+   await page.click('#handwritingAdvanced');
+   await page.waitForFunction(()=>document.querySelector('#handwritingMode').textContent==='Cơ bản');
+   assert.deepEqual(errors,[]);
+   await page.close();
+   console.log('PASS cached model restores and refreshes 请 while offline');
+  }
   for(const width of [320,390,1440]){
    const page=await browser.newPage({viewport:{width,height:844},isMobile:width<721,hasTouch:width<721,serviceWorkers:'block'}),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
@@ -128,7 +173,14 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
     await page.mouse.move(canvas.x+canvas.width*.2,canvas.y+canvas.height*.2);
     await page.mouse.down();await page.mouse.move(canvas.x+canvas.width*.8,canvas.y+canvas.height*.7,{steps:8});await page.mouse.up();
     await page.locator('#handwritingClear').click();assert.equal(await page.locator('#handwritingUndo').isDisabled(),true,'clear resets drawing state');
-    await page.locator('#handwritingOptions>summary').click();assert.equal(await page.locator('#handwritingForget').isVisible(),true,'sample controls remain reachable');await page.locator('#handwritingOptions>summary').click();
+    await page.locator('#handwritingOptions>summary').click();
+    assert.ok(await page.locator('#handwritingAdvanced').isVisible());
+    assert.ok(await page.locator('#handwritingMode').isVisible());
+    assert.ok(await sheet.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+    await page.locator('#handwritingOptions .ink-data>summary').click();
+    assert.ok(await page.locator('#handwritingShare').isVisible());
+    assert.ok(await sheet.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+    assert.equal(await page.locator('#handwritingForget').isVisible(),true,'sample controls remain reachable');await page.locator('#handwritingOptions>summary').click();
     await page.locator('#handwritingClose').click();await check('search');
     assert.equal(await field.inputValue(),'你');
     await page.locator('#handwritingOpen').click();

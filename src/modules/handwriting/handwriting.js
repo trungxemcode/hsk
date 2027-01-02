@@ -2,9 +2,9 @@
  'use strict';
  const $=id=>document.getElementById(id),open=$('handwritingOpen'),panel=$('handwritingPanel'),canvas=$('handwritingCanvas'),ctx=canvas.getContext('2d'),learning=window.HSKHandwritingLearning;
  let worker=null,ready=false,busy=false,characters='',revision='',strokes=[],pointer=null,serial=0,bitmap='',store=null,storeOwner='',config=null,aiController=null,knowledgeUnsubscribe=null,knowledgeUid='',knowledgeBusy=false,knowledgePending=null,knowledgeSyncStatus='',knowledgeRemoteIds=new Set(),knowledgeDocumentIds=new Set(),knowledgeHasSnapshot=false,knowledgeUploadBusy=false,knowledgeUploadPending=false;
- let neuralEnabled=false,neuralLoading=false;const neuralKey='hsk-handwriting-neural-v1';
+ let neuralEnabled=false,neuralLoading=false,lastLocal=-1;const neuralKey='hsk-handwriting-neural-v1';
  window.HSKHandwritingDownloads={get busy(){return neuralLoading;}};
- window.addEventListener('hsk-storage-cleaned',event=>{if(!event.detail?.packages?.includes('hsk-handwriting-neural-ppocrv5-ort122-v1'))return;try{localStorage.setItem(neuralKey,'off');}catch{}neuralEnabled=false;neuralLoading=false;if(worker){worker.terminate();worker=null;ready=false;busy=false;invalidate();startWorker();}$('handwritingAdvanced').textContent='Tải nhận dạng nâng cao (~28 MB)';$('handwritingAdvancedStatus').textContent='Đã dọn gói nâng cao. Nhận dạng cơ bản vẫn dùng được.';updateButton();});
+ window.addEventListener('hsk-storage-cleaned',event=>{if(!event.detail?.packages?.includes('hsk-handwriting-neural-ppocrv5-ort122-v1'))return;try{localStorage.setItem(neuralKey,'off');}catch{}neuralEnabled=false;neuralLoading=false;updateMode('Cơ bản');if(worker){worker.terminate();worker=null;ready=false;busy=false;invalidate();startWorker();}$('handwritingAdvanced').textContent='Tải / bật';$('handwritingAdvancedStatus').textContent='Đã dọn gói nâng cao. Nhận dạng cơ bản vẫn dùng được.';updateButton();});
  const sharingKey='hsk-handwriting-sharing-v1';try{$('handwritingShare').checked=localStorage.getItem(sharingKey)==='on';}catch{}
  const status=text=>$('handwritingStatus').textContent=text;
  function currentStore(){const owner=window.HSKAccountDashboard?.user?.uid||'guest';if(store&&storeOwner===owner)return store;storeOwner=owner;store=learning.createStore({storage:{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},owner,characters,modelVersion:revision});return store;}
@@ -41,7 +41,57 @@
  function finish(event){if(event.pointerId!==pointer)return;if(event.type==='pointercancel')strokes.pop();pointer=null;redraw();updateButton();suggest();}
  canvas.addEventListener('pointerup',finish);canvas.addEventListener('pointercancel',finish);canvas.addEventListener('lostpointercapture',event=>{if(pointer===event.pointerId){pointer=null;updateButton();}});
  function clear(){if(pointer!==null&&canvas.hasPointerCapture(pointer))canvas.releasePointerCapture(pointer);pointer=null;strokes=[];invalidate();redraw();updateButton();status('');}
- function startWorker(){if(worker)return;status('Đang tải dữ liệu chữ; lần đầu cần kết nối mạng…');try{worker=new Worker('./handwriting-worker.js');worker.onmessage=event=>{const message=event.data;if(message.type==='neural-progress'){$('handwritingAdvancedStatus').textContent='Đang chuẩn bị nhận dạng nâng cao… Bạn vẫn có thể dùng nhận dạng cơ bản.';return;}if(message.type==='neural-status'){neuralEnabled=message.enabled;neuralLoading=false;$('handwritingAdvanced').textContent=neuralEnabled?'Tắt nhận dạng nâng cao':'Tải / bật nhận dạng nâng cao (~28 MB)';$('handwritingAdvancedStatus').textContent=message.error||(neuralEnabled?'Nhận dạng nâng cao đã bật · chạy trên thiết bị, dùng được offline.':'Đang dùng nhận dạng cơ bản.');updateButton();return;}if(message.type==='ready'){ready=true;suggest();characters=message.characters;revision=message.revision;status('');learningStatus();updateButton();flush();startKnowledgeSync();try{if(localStorage.getItem(neuralKey)==='on'){neuralLoading=true;updateButton();worker.postMessage({type:'neural-enable',enabled:true,download:false});}}catch{}return;}if(message.id!==undefined&&message.id!==serial)return;busy=false;if(message.type==='error'){status(message.message);updateButton();return;}if(message.type==='result'){bitmap=message.bitmap;showCandidates(message.candidates,'local');status(message.warning|| (message.engine==='neural'?'Nhận dạng nâng cao · ':'')+(message.candidates.length?'Chọn chữ hoặc sửa trong Tùy chọn.':'Vẽ lại hoặc nhập chữ trong Tùy chọn.'));learningStatus();updateButton();}};worker.onerror=()=>{busy=false;status('Không mở được dữ liệu nhận dạng. Cập nhật app khi có mạng rồi mở lại.');updateButton();};}catch{status('Trình duyệt chưa hỗ trợ bộ nhận dạng cục bộ. Thử Safari hoặc trình duyệt mới hơn.');}}
+ function updateMode(text){
+  const badge=$('handwritingMode');
+  if(badge){badge.textContent=text;badge.classList.toggle('is-active',neuralEnabled);}
+ }
+ function setModel(enabled,download=false){
+  neuralLoading=true;
+  updateMode(enabled?'Đang bật…':'Đang tắt…');
+  updateButton();
+  worker.postMessage({type:'neural-enable',enabled,download});
+ }
+ async function restoreModel(source){
+  let preference;
+  try{preference=localStorage.getItem(neuralKey);}catch{}
+  if(preference==='off'){updateMode('Cơ bản');return;}
+  let cached=false;
+  try{cached=await caches.has('hsk-handwriting-neural-ppocrv5-ort122-v1');}catch{}
+  if(worker!==source||neuralLoading||neuralEnabled)return;
+  if(cached||preference==='on')setModel(true);
+  else updateMode('Cơ bản');
+ }
+ function modelStatus(message){
+  neuralEnabled=message.enabled;neuralLoading=false;
+  updateMode(neuralEnabled?'Nâng cao':'Cơ bản');
+  $('handwritingAdvanced').textContent=neuralEnabled?'Tắt':message.error?'Thử lại':'Tải / bật';
+  $('handwritingAdvancedStatus').textContent=message.error||(neuralEnabled?'Đã bật · Chạy trên thiết bị':'Tắt · Chạy trên thiết bị');
+  updateButton();
+  // Only refresh the same local request. Drawing, AI and closing all advance serial.
+  if(neuralEnabled&&lastLocal===serial&&panel.open&&pointer===null&&strokes.length&&!aiController){
+   busy=false;updateButton();$('handwritingRecognize').click();
+  }
+ }
+ function startWorker(){
+  if(worker)return;
+  const loadingText='Đang tải dữ liệu chữ; lần đầu cần kết nối mạng…';
+  status(loadingText);
+  try{
+   const source=worker=new Worker('./handwriting-worker.js');
+   worker.onmessage=event=>{
+    if(source!==worker)return;
+    const message=event.data;
+    if(message.type==='neural-progress'){
+     $('handwritingAdvancedStatus').textContent='Đang chuẩn bị mô hình…';return;
+    }
+    if(message.type==='neural-status'){modelStatus(message);return;}
+    if(message.type==='ready'){
+     ready=true;characters=message.characters;revision=message.revision;
+     if($('handwritingStatus').textContent===loadingText)status('');
+     learningStatus();updateButton();flush();startKnowledgeSync();
+     restoreModel(source);suggest();return;
+    }
+    if(message.id!==undefined&&message.id!==serial)return;busy=false;if(message.type==='error'){status(message.message);updateButton();return;}if(message.type==='result'){bitmap=message.bitmap;showCandidates(message.candidates,'local');status(message.warning|| (message.engine==='neural'?'Nhận dạng nâng cao · ':'')+(message.candidates.length?'Chọn chữ hoặc sửa trong Tùy chọn.':'Vẽ lại hoặc nhập chữ trong Tùy chọn.'));learningStatus();updateButton();}};worker.onerror=()=>{busy=false;status('Không mở được dữ liệu nhận dạng. Cập nhật app khi có mạng rồi mở lại.');updateButton();};}catch{status('Trình duyệt chưa hỗ trợ bộ nhận dạng cục bộ. Thử Safari hoặc trình duyệt mới hơn.');}}
  const query=$('searchInput'),preview=$('handwritingPreview');
  let suggestionTimer,start,end;
  function suggest(){
@@ -77,7 +127,7 @@
   panel.hidden=true;
   clear();
   open.setAttribute('aria-expanded','false');
-  if($('handwritingOptions'))$('handwritingOptions').open=false;
+  for(const details of panel.querySelectorAll('details'))details.open=false;
  }
  panel.addEventListener('close',()=>{if(!panel.open&&!panel.hidden)dismiss();});
  panel.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
@@ -94,8 +144,8 @@
  };
  $('handwritingClear').onclick=clear;
  $('handwritingUndo').onclick=()=>{if(pointer!==null||!strokes.length)return;invalidate();strokes.pop();redraw();updateButton();suggest();status(strokes.length?'Đã hoàn tác nét cuối · còn '+strokes.length+' nét.':'Đã hoàn tác hết nét. Vẽ lại để tiếp tục.');};
- $('handwritingAdvanced').onclick=()=>{if(!ready||neuralLoading)return;const enabled=!neuralEnabled;neuralLoading=enabled;try{localStorage.setItem(neuralKey,enabled?'on':'off');}catch{}worker.postMessage({type:'neural-enable',enabled,download:enabled});updateButton();};
- $('handwritingRecognize').onclick=()=>{clearTimeout(suggestionTimer);if(!ready||busy||pointer!==null||!strokes.length)return;busy=true;bitmap='';const id=++serial;status('Đang so hình chữ trên thiết bị…');updateButton();worker.postMessage({type:'recognize',id,strokes,samples:currentStore().snapshot().samples});};
+ $('handwritingAdvanced').onclick=()=>{if(!ready||neuralLoading)return;const enabled=!neuralEnabled;try{localStorage.setItem(neuralKey,enabled?'on':'off');}catch{}setModel(enabled,enabled);};
+ $('handwritingRecognize').onclick=()=>{clearTimeout(suggestionTimer);if(!ready||busy||pointer!==null||!strokes.length)return;busy=true;bitmap='';const id=++serial;lastLocal=id;status('Đang so hình chữ trên thiết bị…');updateButton();worker.postMessage({type:'recognize',id,strokes,samples:currentStore().snapshot().samples});};
  function handwritingImage(){
   const points=strokes.flat();if(!points.length)throw Error('Hãy vẽ một chữ trước khi nhận dạng.');
   const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),left=Math.min(...xs),top=Math.min(...ys),right=Math.max(...xs),bottom=Math.max(...ys),span=Math.max(right-left,bottom-top);

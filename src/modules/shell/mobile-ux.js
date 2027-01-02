@@ -37,7 +37,7 @@ document.querySelectorAll('.side-nav [data-studio-go=home] span,#mobileDock [dat
 const examCard=document.querySelector('.hub-card[data-studio-go=exam]');if(examCard){text(examCard.querySelector('strong'),'Bài tập HSK');text(examCard.querySelector('small'),'Nghe, đọc, viết theo cấp.');}
 text(document.querySelector('.hub-card[data-studio-go=srs] strong'),'Ôn theo lịch');text(document.querySelector('.hub-card[data-studio-go=srs] small'),'Những từ cần ôn hôm nay.');text(document.querySelector('.side-quick [data-studio-go=srs] span'),'Ôn theo lịch');
 text(document.querySelector('#quizPanel>p.hint'),'Chọn đáp án. Kết quả đúng/sai cập nhật lịch ôn.');
-const privacy=[...document.querySelectorAll('#handwritingPanel>p.hint')].find(n=>n.textContent.startsWith('Nhận dạng offline chạy'));if(privacy){disclosure(privacy,'Quyền riêng tư khi nhận dạng');const brief=el('p','Nhận dạng AI cần mạng và gửi ảnh ô vẽ để xử lý.','hint');document.querySelector('#handwritingPanel .handwriting-actions').after(brief);}
+const privacy=[...document.querySelectorAll('#handwritingPanel>p.hint')].find(n=>n.textContent.startsWith('Nhận dạng offline chạy'));if(privacy){disclosure(privacy,'Quyền riêng tư & giấy phép');const brief=el('p','Nhận dạng AI cần mạng và gửi ảnh ô vẽ để xử lý.','hint');document.querySelector('#handwritingPanel .handwriting-actions').after(brief);}
 for(const id of ['planAI','planAIToggle']){const note=$(id)?.closest('label')?.nextElementSibling;if(note?.matches('p.hint'))text(note,'AI dùng thống kê học tổng hợp và cần đăng nhập. Khi học chậm, bạn chọn giãn hạn hoặc học bù.');}
 let practiceEntered=false;
 function secondarySources(){for(const box of document.querySelectorAll('.dictionary-extra')){const notes=[...box.querySelectorAll('.example-origin,a.dictionary-source')].filter(n=>!n.closest('.clean-disclosure')&&!n.textContent.startsWith('Cách dùng:'));if(notes.length){let group=box.querySelector('.clean-provenance');if(!group){group=el('details',undefined,'clean-disclosure clean-provenance');group.append(el('summary','Tham khảo'));box.append(group);}group.append(...notes);}}for(const node of document.querySelectorAll('a.dictionary-source,.source-links,.handwriting-credit'))if(!node.closest('.clean-disclosure,.handwriting-options'))disclosure(node,'Tham khảo');}
@@ -52,11 +52,28 @@ const add=btn('+ Thêm từ',()=>window.HSKNotebook?.openEditor(), 'mobile-add-w
 const optional=el('details',undefined,'mobile-notebook-optional');optional.append(el('summary','Thêm ví dụ / ghi chú'));for(const id of ['notebook-save-example','notebook-save-note'])optional.append($(id).parentElement);$('notebook-save-deck').parentElement.before(optional);
 const handPanel=$('handwritingPanel');
 // Keep secondary controls available behind one disclosure, without duplicating the drawing workflow.
-const handOptions=el('details',undefined,'handwriting-options clean-disclosure');handOptions.id='handwritingOptions';handOptions.append(el('summary','Tùy chọn & dữ liệu'));handPanel.append(handOptions);
-handOptions.append(handPanel.querySelector('.handwriting-actions'),$('handwritingCorrection'));
-for(const node of [...handPanel.children])if(node!==handOptions&&(node.matches('.handwriting-advanced-settings,.handwriting-share,.clean-disclosure,.handwriting-credit')||['handwritingLearningStatus','handwritingForget','handwritingMeaningSearch'].includes(node.id)))handOptions.append(node);
-const handAiNote=[...handPanel.querySelectorAll(':scope > p.hint')].find(n=>n.textContent.startsWith('Nhận dạng AI cần mạng'));if(handAiNote)handOptions.prepend(handAiNote);
-text($('handwritingRecognize'),'Nhận dạng');text($('handwritingAI'),'Nhờ AI');
+const handOptions=el('details',undefined,'handwriting-options');
+handOptions.id='handwritingOptions';
+const handTitle=el('summary','Tùy chọn'),modeBadge=el('span','Cơ bản','ink-mode');
+modeBadge.id='handwritingMode';modeBadge.setAttribute('role','status');handTitle.append(modeBadge);
+const inkBody=el('div',undefined,'ink-body'),modelRow=el('div',undefined,'ink-model');
+const modelInfo=el('div'),advanced=handPanel.querySelector('.handwriting-advanced-settings');
+text($('handwritingAdvanced'),'Tải / bật');
+text($('handwritingAdvancedStatus'),'Chạy trên thiết bị');
+modelInfo.append(el('strong','Nhận dạng nâng cao · 28 MB'),$('handwritingAdvancedStatus'));
+modelRow.append(modelInfo,$('handwritingAdvanced'));advanced.remove();
+const handAiNote=[...handPanel.querySelectorAll(':scope > p.hint')].find(n=>n.textContent.startsWith('Nhận dạng AI cần mạng'));
+const samples=el('details',undefined,'ink-data'),privacyInfo=handPanel.querySelector('.clean-disclosure');
+samples.append(el('summary','Mẫu chữ & quyền riêng tư'),$('handwritingLearningStatus'),handPanel.querySelector('.handwriting-share'));
+if(privacyInfo)samples.append(privacyInfo);
+(privacyInfo||samples).append(handPanel.querySelector('.handwriting-credit'));
+samples.append($('handwritingForget'));
+text($('handwritingRecognize'),'Nhận dạng lại');text($('handwritingAI'),'Nhờ AI');
+text($('handwritingMeaningSearch'),'Quay lại tra cứu');
+inkBody.append(handPanel.querySelector('.handwriting-actions'));
+if(handAiNote)inkBody.append(handAiNote);
+inkBody.append($('handwritingCorrection'),modelRow,samples,$('handwritingMeaningSearch'));
+handOptions.append(handTitle,inkBody);handPanel.append(handOptions);
 
 // Keep the original action nodes and handlers. Only their position changes in focus mode.
 const fixedBackdrop=el('div',undefined,'mobile-fixed-action-backdrop');fixedBackdrop.hidden=true;fixedBackdrop.setAttribute('aria-hidden','true');(main||area||body).append(fixedBackdrop);

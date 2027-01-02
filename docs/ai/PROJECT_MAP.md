@@ -233,3 +233,6 @@ Sentence editor: `src/modules/translation/sentence-editor.js` sends a manual AI 
 The independent [training entry](../../tools/sentence-training/README.md) validates corpora, fine-tunes the pinned model and publishes candidate artifacts with HSK 1–6 reports.
 
 Sentence review cards: shared `sentence-review-core.js` normalizes provider envelopes or explicitly labelled corrected paragraphs to anchored edits. Used by frontend and Worker bundle. The sentence-only response schema and cache revision keep tutor prose out of edits. Cards use provider metadata from the Worker. UTF-16 insertion/deletion and multiple edits tested in `tools/sentence-review-core.test.cjs`.
+
+### Tra cứu → Vẽ chữ (5.8.1)
+Khi mở khung vẽ, handwriting.js kiểm tra gói 28 MB đã lưu trừ khi người dùng tắt. Chỉ nút Tải / bật mới cho phép tải. Khi mô hình sẵn sàng, chỉ chạy lại lượt cục bộ còn hiệu lực. Trạng thái nằm trong tiêu đề Tùy chọn. Mẫu chữ và quyền riêng tư được nhóm riêng.
