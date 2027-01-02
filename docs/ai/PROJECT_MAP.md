@@ -237,5 +237,5 @@ Sentence review cards: shared `sentence-review-core.js` normalizes provider enve
 ### Tra cứu → Vẽ chữ (5.8.1)
 Khi mở khung vẽ, handwriting.js kiểm tra gói 28 MB đã lưu trừ khi người dùng tắt. Chỉ nút Tải / bật mới cho phép tải. Khi mô hình sẵn sàng, chỉ chạy lại lượt cục bộ còn hiệu lực. Trạng thái nằm trong tiêu đề Tùy chọn. Mẫu chữ và quyền riêng tư được nhóm riêng.
 
-### Ví dụ học và ôn HSK 3
-`src/modules/practice/hsk3-examples.js` chọn câu theo khóa từ và nội dung đã duyệt, bổ sung câu ngắn kèm pinyin và nghĩa Việt. `app.js` dùng danh sách này cho thẻ học, SRS, bài học và trò chơi. `referencePractice` giữ nguyên dữ liệu tra cứu. Khi thêm từ HSK 3, chạy `node --test server/hsk3-examples.test.mjs` để kiểm tra độ phủ và khả năng ghép câu.
+### Ví dụ học và ôn HSK 1–6
+`src/modules/practice/hsk3-examples.js` lọc theo độ dài và cấp từ trong kho HSK, dùng danh sách duyệt riêng cho HSK 3, bổ sung câu ngắn kèm pinyin và nghĩa Việt. `app.js` dùng danh sách này cho thẻ học, SRS, bài học và trò chơi. `referencePractice` giữ nguyên dữ liệu tra cứu. Nếu thiếu câu phù hợp, SRS chuyển sang ôn từ. Khi thêm từ, chạy `node --test server/hsk3-examples.test.mjs` để kiểm tra độ phủ và khả năng ghép câu.

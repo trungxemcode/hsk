@@ -18,14 +18,15 @@ function saveRecords() {
   catch (e) { storageWarning(); }
 }
 const wordKey = w => w.learningKey || `${w.hsk}|${w.han}|${w.pin}`;
+const selectStudyExamples=window.HSKStudyExamples(words);
 for (const w of words) {
   w.learningKey=wordKey(w);
   Object.assign(w,exampleMetadata.corrections[wordKey(w)]||{});
   w.originalExampleMetadata=exampleMetadata.original[wordKey(w)]||{};
   w.practice=checkedPracticeExamples.entries[wordKey(w)]||null;
-  if(Number(w.hsk)===3&&w.practice){
+  if(w.practice){
     w.referencePractice=w.practice;
-    w.practice={...w.practice,examples:window.HSKStudyExamples(wordKey(w),w.practice.examples)};
+    w.practice={...w.practice,examples:selectStudyExamples(wordKey(w),w.practice.examples)};
   }
   const extra=dictionarySupplement.entries[wordKey(w)];
   w.dictionary=extra;
@@ -58,6 +59,7 @@ function renderDictionaryExample(container,w) {
     for(const [pos,glosses] of groups) {const p=document.createElement('p');p.textContent=`${pos}: ${glosses.join('; ')}`;details.append(p);}
     box.append(details);
   }
+  if(w.practice&&!w.practice.examples.length){container.append(box);return;}
   if(w.practice) {
     const title=document.createElement('h3');title.textContent=`Ví dụ cách dùng (${w.practice.examples.length})`;box.append(title);
     for(const [i,e] of w.practice.examples.entries()) {
@@ -1327,7 +1329,7 @@ function createContextQuestion(w,direction,candidatePool=quizLevelWords()) {
   return {...base,direction,item,options:shuffled(base.options.map(option=>option.correct?{...option,text:item.answer||w.han}:option))};
  }
  const own=sensesMap.get(w),seen=new Set([exact(item.sense)]),wrong=[];
- for(const candidate of shuffled(candidatePool)) {
+ for(const candidate of shuffled(candidatePool.filter(c=>Number(c.hsk)<=Number(w.hsk)))) {
   if(candidate.han===w.han)continue;
   const other=sensesMap.get(candidate);
   if(other.some(s=>nearSenses(s,item.sense)||own.some(t=>nearSenses(s,t))))continue;
@@ -1360,7 +1362,8 @@ function createQuestion(w,direction,candidatePool=quizLevelWords()) {
  const targetLevel=Number(w.hsk);
  const sameLevel=words.filter(candidate=>Number(candidate?.hsk)===targetLevel);
  const sameLength=pool=>pool.filter(candidate=>candidate?.han?.length===w.han.length);
- const pools=[sameLength(candidatePool),candidatePool,sameLength(sameLevel),sameLevel];
+ const eligible=candidatePool.filter(c=>Number(c.hsk)<=targetLevel);
+ const pools=[sameLength(eligible),eligible,sameLength(sameLevel),sameLevel];
  for(const pool of pools)for(const candidate of shuffled(pool)) {
   if(distractors.length>=3)break;
   if(candidate.han===w.han)continue;

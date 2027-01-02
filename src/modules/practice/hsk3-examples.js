@@ -368,11 +368,83 @@
   "3|只有……オ……|zhǐyǒu……cái……":[{"cn":"只有多练习，才能说好汉语。","pin":"Zhǐyǒu duō liànxí, cái néng shuō hǎo Hànyǔ.","vi":"Chỉ khi luyện tập nhiều mới nói tốt tiếng Trung.","meaning":"chỉ có... mới... (biểu thị điều kiện duy nhất)","sense":"chỉ có... mới... (biểu thị điều kiện duy nhất)","origin":"authored"}],
   "3|认|rèn":[{"cn":"这个字我不认得。","pin":"Zhège zì wǒ bú rènde.","vi":"Tôi không nhận ra chữ này.","meaning":"nhận ra","sense":"nhận ra","origin":"authored"}]
  };
- function studyExamples(key,examples){
-  if(!key.startsWith('3|'))return examples;
-  const allowed=approved[key]||[];
-  return [...(added[key]||[]),...examples.filter(e=>allowed.includes(e.cn))];
+ Object.assign(added,{
+  "2|粉|fěn":[{"cn": "我喜欢粉色。", "pin": "Wǒ xǐhuan fěnsè.", "vi": "Tôi thích màu hồng.", "meaning": "hồng", "sense": "hồng", "origin": "authored"}],
+  "2|向|xiàng":[{"cn": "请向右走。", "pin": "Qǐng xiàng yòu zǒu.", "vi": "Xin đi về bên phải.", "meaning": "về phía", "sense": "về phía", "origin": "authored"}],
+  "2|它|tā":[{"cn": "它是我的猫。", "pin": "Tā shì wǒ de māo.", "vi": "Nó là mèo của tôi.", "meaning": "nó", "sense": "nó", "origin": "authored"}],
+  "2|每|měi":[{"cn": "我每天都跑步。", "pin": "Wǒ měitiān dōu pǎobù.", "vi": "Ngày nào tôi cũng chạy bộ.", "meaning": "mỗi", "sense": "mỗi", "origin": "authored"}],
+  "1|少|shǎo":[{"cn": "今天人很少。", "pin": "Jīntiān rén hěn shǎo.", "vi": "Hôm nay có ít người.", "meaning": "ít", "sense": "ít", "origin": "authored"}],
+  "1|人|rén":[{"cn": "家里有人吗？", "pin": "Jiālǐ yǒu rén ma?", "vi": "Ở nhà có ai không?", "meaning": "người", "sense": "người", "origin": "authored"}],
+  "1|能|néng":[{"cn": "你能来吗？", "pin": "Nǐ néng lái ma?", "vi": "Bạn có thể đến không?", "meaning": "có thể", "sense": "có thể", "origin": "authored"}],
+  "1|老师|lǎoshī":[{"cn": "他是我老师。", "pin": "Tā shì wǒ lǎoshī.", "vi": "Anh ấy là thầy của tôi.", "meaning": "giáo viên", "sense": "giáo viên", "origin": "authored"}],
+  "1|本|běn":[{"cn": "这本书很好。", "pin": "Zhè běn shū hěn hǎo.", "vi": "Quyển sách này rất hay.", "meaning": "quyển; cuốn", "sense": "lượng từ cho sách", "origin": "authored"}],
+  "1|电脑|diànnǎo":[{"cn": "我的电脑在这里。", "pin": "Wǒ de diànnǎo zài zhèlǐ.", "vi": "Máy tính của tôi ở đây.", "meaning": "máy tính", "sense": "máy tính", "origin": "authored"}],
+  "1|狗|gǒu":[{"cn": "我家有一只狗。", "pin": "Wǒ jiā yǒu yì zhī gǒu.", "vi": "Nhà tôi có một con chó.", "meaning": "chó", "sense": "chó", "origin": "authored"}],
+  "1|家|jiā":[{"cn": "我家有四个人。", "pin": "Wǒ jiā yǒu sì ge rén.", "vi": "Nhà tôi có bốn người.", "meaning": "nhà; gia đình", "sense": "nhà; gia đình", "origin": "authored"}],
+  "1|猫|māo":[{"cn": "这只猫很小。", "pin": "Zhè zhī māo hěn xiǎo.", "vi": "Con mèo này rất nhỏ.", "meaning": "mèo", "sense": "mèo", "origin": "authored"}],
+  "1|没关系|méi guānxi":[{"cn": "没关系，我等你。", "pin": "Méi guānxi, wǒ děng nǐ.", "vi": "Không sao, tôi đợi bạn.", "meaning": "không sao", "sense": "không sao", "origin": "authored"}],
+  "1|朋友|péngyou":[{"cn": "他是我的朋友。", "pin": "Tā shì wǒ de péngyou.", "vi": "Anh ấy là bạn tôi.", "meaning": "bạn bè", "sense": "bạn bè", "origin": "authored"}],
+  "1|请|qǐng":[{"cn": "请坐在这里。", "pin": "Qǐng zuò zài zhèlǐ.", "vi": "Mời ngồi ở đây.", "meaning": "mời; xin", "sense": "mời; xin", "origin": "authored"}],
+  "1|上|shàng":[{"cn": "书在桌子上。", "pin": "Shū zài zhuōzi shàng.", "vi": "Sách ở trên bàn.", "meaning": "trên; lên", "sense": "trên; lên", "origin": "authored"}],
+  "1|四|sì":[{"cn": "我有四本书。", "pin": "Wǒ yǒu sì běn shū.", "vi": "Tôi có bốn quyển sách.", "meaning": "bốn", "sense": "bốn", "origin": "authored"}],
+  "1|听|tīng":[{"cn": "我听老师说。", "pin": "Wǒ tīng lǎoshī shuō.", "vi": "Tôi nghe thầy cô nói.", "meaning": "nghe", "sense": "nghe", "origin": "authored"}],
+  "1|我们|wǒmen":[{"cn": "我们一起去学校。", "pin": "Wǒmen yìqǐ qù xuéxiào.", "vi": "Chúng tôi cùng đi đến trường.", "meaning": "chúng tôi; chúng ta", "sense": "chúng tôi; chúng ta", "origin": "authored"}],
+  "1|下|xià":[{"cn": "猫在桌子下。", "pin": "Māo zài zhuōzi xià.", "vi": "Con mèo ở dưới bàn.", "meaning": "dưới; xuống", "sense": "dưới; xuống", "origin": "authored"}],
+  "1|小姐|xiǎojiě":[{"cn": "小姐，请问你姓什么？", "pin": "Xiǎojiě, qǐngwèn nǐ xìng shénme?", "vi": "Cô ơi, xin hỏi cô họ gì?", "meaning": "cô; tiểu thư", "sense": "cách gọi phụ nữ", "origin": "authored"}],
+  "1|写|xiě":[{"cn": "我写我的名字。", "pin": "Wǒ xiě wǒ de míngzi.", "vi": "Tôi viết tên mình.", "meaning": "viết", "sense": "viết", "origin": "authored"}],
+  "1|学习|xuéxí":[{"cn": "我们在学校学习。", "pin": "Wǒmen zài xuéxiào xuéxí.", "vi": "Chúng tôi học ở trường.", "meaning": "học tập", "sense": "học tập", "origin": "authored"}],
+  "1|学校|xuéxiào":[{"cn": "我今天去学校。", "pin": "Wǒ jīntiān qù xuéxiào.", "vi": "Hôm nay tôi đi đến trường.", "meaning": "trường học", "sense": "trường học", "origin": "authored"}],
+  "1|一|yī":[{"cn": "我有一个朋友。", "pin": "Wǒ yǒu yí ge péngyou.", "vi": "Tôi có một người bạn.", "meaning": "một", "sense": "một", "origin": "authored"}],
+  "1|医生|yīshēng":[{"cn": "医生在医院工作。", "pin": "Yīshēng zài yīyuàn gōngzuò.", "vi": "Bác sĩ làm việc ở bệnh viện.", "meaning": "bác sĩ", "sense": "bác sĩ", "origin": "authored"}],
+  "1|中国|Zhōngguó":[{"cn": "我朋友住在中国。", "pin": "Wǒ péngyou zhù zài Zhōngguó.", "vi": "Bạn tôi sống ở Trung Quốc.", "meaning": "Trung Quốc", "sense": "Trung Quốc", "origin": "authored"}],
+  "1|住|zhù":[{"cn": "我住在北京。", "pin": "Wǒ zhù zài Běijīng.", "vi": "Tôi sống ở Bắc Kinh.", "meaning": "sống; ở", "sense": "sống; ở", "origin": "authored"}],
+  "1|做|zuò":[{"cn": "爸爸在家做饭。", "pin": "Bàba zài jiā zuò fàn.", "vi": "Bố nấu cơm ở nhà.", "meaning": "làm", "sense": "làm", "origin": "authored"}],
+  "2|帮助|bāngzhù":[{"cn": "我帮助妈妈做饭。", "pin": "Wǒ bāngzhù māma zuò fàn.", "vi": "Tôi giúp mẹ nấu cơm.", "meaning": "giúp đỡ", "sense": "giúp đỡ", "origin": "authored"}],
+  "2|别|bié":[{"cn": "别在这里说话。", "pin": "Bié zài zhèlǐ shuōhuà.", "vi": "Đừng nói chuyện ở đây.", "meaning": "đừng", "sense": "đừng", "origin": "authored"}],
+  "2|非常|fēicháng":[{"cn": "今天非常热。", "pin": "Jīntiān fēicháng rè.", "vi": "Hôm nay rất nóng.", "meaning": "rất", "sense": "rất", "origin": "authored"}],
+  "2|过|guò":[{"cn": "我去过北京。", "pin": "Wǒ qù guo Běijīng.", "vi": "Tôi từng đến Bắc Kinh.", "meaning": "đã từng", "sense": "trợ từ chỉ trải nghiệm", "origin": "authored"}],
+  "2|手机|shǒujī":[{"cn": "我的手机在家。", "pin": "Wǒ de shǒujī zài jiā.", "vi": "Điện thoại của tôi ở nhà.", "meaning": "điện thoại di động", "sense": "điện thoại di động", "origin": "authored"}],
+  "2|题|tí":[{"cn": "这道题很简单。", "pin": "Zhè dào tí hěn jiǎndān.", "vi": "Câu hỏi này rất đơn giản.", "meaning": "câu hỏi; đề bài", "sense": "câu hỏi; đề bài", "origin": "authored"}],
+  "2|找|zhǎo":[{"cn": "我在找我的书。", "pin": "Wǒ zài zhǎo wǒ de shū.", "vi": "Tôi đang tìm sách của mình.", "meaning": "tìm", "sense": "tìm", "origin": "authored"}]
+ });
+ // Prefer complete words over counting the familiar characters of an advanced compound.
+ const lengths=[0,9,11,12,15,18,21], budgets=[0,1,1,1,3,4,6];
+ function createSelector(words){
+  const levels=new Map();
+  for(const {han,hsk} of words){
+   const token=han.split(/[ （(…]/)[0];
+   if(token)levels.set(token,Math.min(levels.get(token)||9,Number(hsk)));
+  }
+  for(const c of '0123456789一二三四五六七八九十年月日号点分个天里上下中前后到得地的了着过吗吧呢啊呀很真太不没在是有和也都又还就再才让给把被对从向比跟离为去要能会想来好大小多少长新老看听说读写吃喝做买玩坐开走跑回家人谁我你他她它们每这那儿子男女爸妈哥姐弟妹小王李张明白红可爱高快几岁块钱次只本条件杯张位双头门学校车水饭菜店路外边早晚间半小时候今天气热冷雨雪风花狗猫坏忙错累饿渴病笑问叫找住穿用带洗打完懂见起床进出站等送到课第哪么样')
+   if(!levels.has(c))levels.set(c,2);
+  function difficulty(cn,target,level){
+   const runs=cn.match(/[一-龥0-9]+/g)||[];
+   const size=runs.join('').length;
+   if(!size||size>lengths[level]||runs.length>3)return Infinity;
+   let cost=0;
+   for(const run of runs){
+    for(let i=0;i<run.length;){
+     let end=Math.min(run.length,i+6);
+     while(end>i+1&&!levels.has(run.slice(i,end)))end--;
+     const token=run.slice(i,end),rank=levels.get(token);
+     if(token!==target&&!(rank<=level))cost+=rank===level+1?1:rank?4:3;
+     if(cost>budgets[level])return Infinity;
+     i=end;
+    }
+   }
+   return cost*30+size;
+  }
+  return function select(key,examples){
+   const [id,han]=key.split('|'),level=Number(id);
+   if(!lengths[level])return examples;
+   const extra=added[key]||[];
+   if(level===3)return [...extra,...examples.filter(e=>approved[key]?.includes(e.cn))];
+   const ranked=examples.filter(e=>e.pin&&e.vi&&e.cn)
+    .map(e=>({e,score:difficulty(e.cn,han,level)}))
+    .filter(x=>Number.isFinite(x.score)).sort((a,b)=>a.score-b.score);
+   return [...extra,...ranked.map(x=>x.e)];
+  };
  }
- if(typeof module==='object'&&module.exports)module.exports=studyExamples;
- else root.HSKStudyExamples=studyExamples;
+ if(typeof module==='object'&&module.exports)module.exports=createSelector;
+ else root.HSKStudyExamples=createSelector;
 })(globalThis);

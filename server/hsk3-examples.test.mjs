@@ -1,16 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import select from '../src/modules/practice/hsk3-examples.js';
+import createSelector from '../src/modules/practice/hsk3-examples.js';
 import srs from '../src/modules/practice/srs-methods-core.js';
 import games from '../src/modules/practice/practice-games-core.js';
 const read=name=>JSON.parse(fs.readFileSync(new URL('../content/data/'+name+'.js',import.meta.url),'utf8').split(/=(.*)/s)[1].trim().replace(/;$/,''));
 const entries=read('checkedPracticeExamples').entries;
+const select=createSelector(read('words'));
+test('Study examples stay within the level budget across HSK 1–6',()=>{
+ const counts=Array(7).fill(0),coverage=counts.slice();
+ for(const [key,{examples}] of Object.entries(entries)){
+  const level=Number(key[0]),pool=select(key,examples);
+  if(pool.length)coverage[level]++;
+  counts[level]+=pool.length;
+  for(const e of pool){
+   assert.ok(e.vi&&e.pin,key);
+   assert.ok(e.cn.replace(/[^一-龥0-9]/g,'').length<=[0,9,11,12,15,18,21][level],key+e.cn);
+  }
+ }
+ console.log({counts,coverage});
+ for(let i=1;i<=6;i++){
+  assert.ok(coverage[i]>=[0,178,168,361,605,1253,2442][i]);
+  assert.deepEqual(select(i+'|天|tiān',[{cn:'璀璨缤纷斑斓绚烂。',pin:'x',vi:'x'}]),[]);
+ }
+});
 test('Every HSK 3 vocabulary item has short bilingual examples for study',()=>{
  let n=0,count=0;
  for(const [key,{examples}] of Object.entries(entries)){
   const pool=select(key,examples);
-  if(!key.startsWith('3|')){assert.equal(pool,examples);continue;}
+  if(!key.startsWith('3|'))continue;
   n++;count+=pool.length;
   const han=key.split('|')[1],word={han,hsk:3};
   assert.ok(pool.length,key);

@@ -64,6 +64,40 @@ test('buildClozeMcq builds 4 distinct options without synonyms', () => {
   assert.equal(q.options.some((o) => o.text === '对不起'), false, 'synonym 对不起 must not be a distractor for 抱歉');
 });
 
+test('MCQ distractors stay within the target HSK level, including after same-level pools are exhausted', () => {
+  const target = sampleWords[0];
+  const hsk3Only = sampleWords.filter((w) => w.hsk === 3);
+  const tooFew = [target];
+  const cloze = C.buildClozeMcq(target, {
+    examples: examplesOf(target),
+    candidatePool: tooFew,
+    allWords: [target,...sampleWords.filter(w=>w.hsk!==target.hsk)],
+    sensesOf,
+    nearSenses,
+    rng: makeRng(8)
+  });
+  assert.equal(cloze, null, 'must not pad an HSK 3 cloze with HSK 1 words');
+
+  const vocab = C.buildVocabMcq(target, {
+    candidatePool: tooFew,
+    allWords: [target,...sampleWords.filter(w=>w.hsk!==target.hsk)],
+    sensesOf,
+    nearSenses,
+    rng: makeRng(9)
+  });
+  assert.equal(vocab, null, 'must not pad an HSK 3 vocabulary question with HSK 1 words');
+
+  const enoughSameLevel = C.buildVocabMcq(target, {
+    candidatePool: hsk3Only,
+    allWords: [...hsk3Only, sampleWords[7]],
+    sensesOf,
+    nearSenses,
+    rng: makeRng(10)
+  });
+  assert.ok(enoughSameLevel);
+  assert.ok(enoughSameLevel.options.every((o) => Number(o.word.hsk) === 3));
+});
+
 test('buildVocabMcq supports both han_to_mean and mean_to_han', () => {
   const h2m = C.buildVocabMcq(sampleWords[1], {
     subkind: 'han_to_mean',
@@ -123,6 +157,24 @@ test('buildMatchRound excludes synonyms, deranges columns, and marks companion p
   assert.equal(padded.queueKeys.length, 1);
   assert.equal(padded.pairs.filter((p) => p.fromQueue).length, 1);
   assert.equal(padded.pairs.filter((p) => !p.fromQueue).length, 3);
+});
+
+test('buildMatchRound never pads with a different HSK level and keeps mixed queue entries intact', () => {
+  const mixedQueue = [sampleWords[0], sampleWords[7]];
+  const round = C.buildMatchRound(mixedQueue, {
+    candidatePool: sampleWords,
+    allWords: sampleWords,
+    sensesOf,
+    nearSenses,
+    wordKey,
+    maxPairs: 4,
+    rng: makeRng(21)
+  });
+  assert.ok(round);
+  assert.deepEqual(round.pairs.filter((p) => p.fromQueue).map((p) => p.word), [mixedQueue[0]]);
+  assert.ok(round.pairs.every((p) => [3, 1].includes(Number(p.word.hsk))));
+  assert.equal(round.pairs.length, 4, 'mixed queue may be completed from the first queued word\'s HSK level');
+  assert.ok(round.pairs.every((p) => Number(p.word.hsk) === 3));
 });
 
 test('buildSentenceOrder produces shuffled tokens joining back to compact sentence', () => {
