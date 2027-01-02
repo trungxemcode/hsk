@@ -9768,7 +9768,7 @@ html body.studio-enabled #searchPanel #handwritingPanel #handwritingStatus{font-
 /* Lookup sheet: keep the recognition mode visible with settings collapsed. */
 html body.studio-enabled #searchPanel #handwritingPanel #handwritingStatus:empty{display:none;min-height:0}
 html body.studio-enabled #searchPanel #handwritingPanel #handwritingOptions{
- margin:8px 0 0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;color:var(--ink);background:var(--surface);
+ margin:8px 0 0;padding:0;border:1px solid var(--line);border-radius:var(--radius-14px);overflow:hidden;color:var(--ink);background:var(--surface);
 }
 #handwritingPanel #handwritingOptions .ink-data>summary,
 #handwritingPanel #handwritingOptions>summary{
@@ -9777,8 +9777,8 @@ html body.studio-enabled #searchPanel #handwritingPanel #handwritingOptions{
 }
 #handwritingOptions summary::-webkit-details-marker{display:none}
 #handwritingPanel #handwritingOptions .ink-data>summary{padding-inline:0}
-#handwritingOptions .ink-mode{margin-left:auto;font-size:12px;line-height:1.5;padding:3px 9px;border-radius:20px;color:var(--sub);background:var(--bg)}
-#handwritingOptions .ink-mode.is-active{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+#handwritingOptions .ink-mode{margin-left:auto;font-size:12px;line-height:1.5;padding:3px 9px;border-radius:var(--radius-pill);color:var(--sub);background:var(--bg)}
+#handwritingOptions .ink-mode.is-active{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--palette-clear))}
 #handwritingOptions>summary::after,#handwritingOptions .ink-data>summary::after{
  content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 4px 2px;
 }
@@ -9795,4 +9795,4 @@ html body.studio-enabled #searchPanel #handwritingOptions .ink-body .ink-data[op
 html body.studio-enabled #searchPanel #handwritingOptions .ink-body .ink-data[open]>.handwriting-share{display:flex;align-items:center;gap:8px;min-height:36px}
 #handwritingOptions .ink-data .handwriting-credit{font-size:12px;color:var(--sub)}
 #handwritingPanel #handwritingOptions :is(#handwritingForget,#handwritingMeaningSearch){width:100%;white-space:normal}
-#handwritingPanel #handwritingOptions #handwritingMeaningSearch{border:0;box-shadow:none;color:var(--accent);background:transparent}
+#handwritingPanel #handwritingOptions #handwritingMeaningSearch{border:0;box-shadow:none;color:var(--accent);background:var(--palette-clear)}
