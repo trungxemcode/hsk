@@ -1,7 +1,7 @@
 {
-  "request": "Tra cứu → Vẽ chữ trên PC và điện thoại. Gọn phần tùy chọn bên dưới khung vẽ và hiển thị trạng thái gói offline đã lưu.",
+  "request": "Chọn câu ngắn cho từ HSK 3 khi học và ôn trên máy tính và điện thoại. Giữ bố cục và dữ liệu tra cứu.",
   "excludedRoutes": [
-    "search"
+    "learn", "srs", "quiz", "sentence-game", "lessons"
   ],
   "dataStableRoutes": [],
   "stableDataFiles": [

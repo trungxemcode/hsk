@@ -23,6 +23,10 @@ for (const w of words) {
   Object.assign(w,exampleMetadata.corrections[wordKey(w)]||{});
   w.originalExampleMetadata=exampleMetadata.original[wordKey(w)]||{};
   w.practice=checkedPracticeExamples.entries[wordKey(w)]||null;
+  if(Number(w.hsk)===3&&w.practice){
+    w.referencePractice=w.practice;
+    w.practice={...w.practice,examples:window.HSKStudyExamples(wordKey(w),w.practice.examples)};
+  }
   const extra=dictionarySupplement.entries[wordKey(w)];
   w.dictionary=extra;
   let base=w.mean;
@@ -511,7 +515,7 @@ function getCorpusSentenceBank(){
   }
  };
  for(const w of words){
-  for(const e of w.practice?.examples||[])pushEx(e.cn,e.pin,e.vi,e.sense,e.meaning);
+  for(const e of (w.referencePractice||w.practice)?.examples||[])pushEx(e.cn,e.pin,e.vi,e.sense,e.meaning);
   if(w.dictionary?.example)pushEx(w.dictionary.example.cn,w.dictionary.example.pin,w.dictionary.example.vi,'',w.dictionary.example.meaning);
   if(w.exCn&&w.exVi)pushEx(w.exCn,w.originalExampleMetadata?.pin||'',w.exVi,'',w.originalExampleMetadata?.meaning||'');
  }
@@ -532,7 +536,7 @@ function collectWordExamples(w){
   seen.add(cn);
   out.push({cn,pin:fmt(e.pin||''),vi:String(e.vi).trim(),sense:String(e.sense||''),meaning:String(e.meaning||''),id:e.id||'',fromCorpus});
  };
- for(const e of w.practice?.examples||[])add(e);
+ for(const e of (w.referencePractice||w.practice)?.examples||[])add(e);
  for(const e of w.examples||[])add(e);
  if(w.dictionary?.example)add(w.dictionary.example);
  if(w.exCn&&w.exVi)add({cn:w.exCn,pin:w.originalExampleMetadata?.pin||'',vi:w.exVi,meaning:w.originalExampleMetadata?.meaning||''});
@@ -1735,7 +1739,12 @@ try{
  if(typeof p.method==='string'&&(!srsCore()||srsCore().METHOD_IDS.includes(p.method)))memoryPrefs.method=p.method;
 }catch(e){}
 function saveMemoryPrefs(){try{localStorage.setItem(MEMORY_PREF_KEY,JSON.stringify(memoryPrefs));}catch(e){storageWarning();}}
-function memoryExamples(w){return (w.practice?.examples||[]).filter(e=>e.cn&&e.cn.includes(w.han));}
+function memoryExamples(w){
+ const targets=Number(w.hsk)===3
+  ?w.han.replace('オ','才').split('……').filter(Boolean).map(t=>t.split(/[（(]/)[0].trim())
+  :[w.han];
+ return (w.practice?.examples||[]).filter(e=>e.cn&&targets.every(t=>e.cn.includes(t)));
+}
 let memoryCurrentExample=null;
 let srsStepUi=null;
 let srsBatchCommit=null;

@@ -112,7 +112,7 @@
    loaded.set(n,data);if(!hit&&cache)try{await cache.put(url,copy);}catch(_){}return data;
   })();pending.set(n,task);try{return await task;}finally{pending.delete(n);}}
  function membership(w){return w.hsk||B.hsk(w.han,w.trad,w.pin);}
- const bridgeItem=w=>({han:w.han,trad:w.han,pin:w.pin,pinDisplay:fmtPin(w.pinDisplay||w.pin),mean:w.mean,native:!w.isExtended,hsk:w.hsk||null,everydayBonus:w.everydayBonus||0,hasExamples:Boolean((w.practice?.examples?.length>=2)||(w.examples?.length>=1)),...(w.isExtended?{meanVi:w.mean,meanLanguage:'vi'}:{})});
+ const bridgeItem=w=>({han:w.han,trad:w.han,pin:w.pin,pinDisplay:fmtPin(w.pinDisplay||w.pin),mean:w.mean,native:!w.isExtended,hsk:w.hsk||null,everydayBonus:w.everydayBonus||0,hasExamples:Boolean(((w.referencePractice||w.practice)?.examples?.length>=2)||(w.examples?.length>=1)),...(w.isExtended?{meanVi:w.mean,meanLanguage:'vi'}:{})});
  function recordHit(q,w){if(q&&w)window.HSKSearchRanking?.record(q,w);}
  const isHanQuery=q=>/[\p{Script=Han}]/u.test(String(q||''));
  function isSingleRoot(q){const t=String(q||'').trim();return Boolean(t)&&!isHanQuery(t)&&t.split(/\s+/).length===1;}
