@@ -10,10 +10,17 @@ concurrency:
   group: pwa-release-check-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  data-scope:
+    uses: ./.github/workflows/data-scope.yml
   release-guard:
+    needs: data-scope
+    if: always() && !cancelled()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Require a completed classification
+        if: needs.data-scope.result != 'success'
+        run: exit 1
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -22,6 +29,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Test release guard
+        if: needs.data-scope.outputs.fast != 'yes'
         run: python -m unittest discover -s tools -p 'test_pwa_release*.py'
       - name: Check every PWA file and reject forgotten version bumps
         env:
