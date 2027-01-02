@@ -53,3 +53,21 @@ test('Rotating 啊 never draws the literary sentence in study mode',()=>{
  }
  assert.ok(examples.some(e=>e.cn==='今天好冷啊！'));
 });
+
+import auditTool from '../tools/audit-study.cjs';
+import {createHash} from 'node:crypto';
+test('Rebuild the graded pool and flag changes to reviewed exceptions',()=>{
+ auditTool.audit();
+ const curated=Object.entries(entries).flatMap(([key,{examples}])=>[
+  ...(createSelector.added[key]||[]),
+  ...examples.filter(e=>createSelector.approved[key]?.includes(e.cn))
+ ].map(e=>[key,e.cn,e.pin,e.vi]));
+ assert.equal(createHash('sha256').update(JSON.stringify(curated)).digest('hex'),'630bf41fc029e7595e8c3cce688799d4c7e0f667a1d8aec28e85c935a025e5cb','Review curated changes per docs/ai/STUDY_REVIEW.md');
+});
+test('Grammar, word budget and uncommon compounds are checked independently',()=>{
+ const flags=(level,cn)=>auditTool.grade(level+'|天|tiān',cn).why;
+ assert.ok(flags(2,'虽然冷但是我去。').includes('grammar:3'));
+ assert.ok(flags(3,'天很璀璨。').some(x=>x.startsWith('rare:')));
+ assert.ok(flags(1,'天有冰箱和机场。').some(x=>x.startsWith('new:')));
+ assert.deepEqual(flags(3,'今天好冷啊！'),[]);
+});
