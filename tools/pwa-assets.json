@@ -58,6 +58,7 @@
     "src/modules/account/account-core.js",
     "account-config.json",
     "loader.js",
+    "src/modules/practice/hsk3-examples.js",
     "app.js",
     "push.js",
     "offline.js",

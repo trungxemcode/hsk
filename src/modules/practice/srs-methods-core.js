@@ -169,9 +169,7 @@
       sameLength(sameLevel(cand)),
       sameLevel(cand),
       sameLength(sameLevel(all)),
-      sameLevel(all),
-      cand,
-      all
+      sameLevel(all)
     ];
   }
 
@@ -336,7 +334,7 @@
       const all = Array.isArray(allWords) ? allWords : cand;
       const sameLevelCand = cand.filter((w) => Number(w?.hsk) === targetLevel);
       const sameLevelAll = all.filter((w) => Number(w?.hsk) === targetLevel);
-      const padPools = [sameLevelCand, sameLevelAll, cand, all];
+      const padPools = [sameLevelCand, sameLevelAll];
       for (const pool of padPools) {
         if (picked.length >= targetPairs) break;
         for (const w of shuffled(pool, rng)) {

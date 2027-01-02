@@ -1,0 +1,7 @@
+# AI_REVIEW — Bàn giao kiểm duyệt câu học HSK 1–6
+
+Chưa dùng AI kiểm duyệt. Không gửi dữ liệu tự động. Từ thư mục gốc chạy `node tools/audit-study.cjs review.jsonl` để xuất từng câu kèm khóa từ, chữ Hán, pinyin, nghĩa Việt, trạng thái dùng trong bài học (active), ngoại lệ biên tập (curated), cảnh báo (flags) và aiReview=pending. Đây là bản xuất mới mỗi lần chạy. Lưu kết quả đánh giá riêng theo cặp key và cn để tránh ghi đè. Không đưa tệp xuất vào PWA.
+
+1. Ưu tiên câu active có flags, sau đó các khóa không có câu active, cuối cùng rà cả câu còn lại. Kiểm tra cách dùng từ đích, nghĩa trong ngữ cảnh, khẩu ngữ, độ khó ngữ pháp, tách từ sai, bản dịch và thanh điệu. Ghi quyết định giữ, sửa hoặc loại cùng lý do. Khi sửa, cung cấp đủ cn, pin, vi, meaning và sense. Không sửa kho tra cứu chỉ để thay câu ôn.
+2. Bộ lọc dùng từ điển của ứng dụng và 30 bậc tần suất, nhận diện một số mẫu ngữ pháp. Giới hạn 9/11/12/15/18/21 chữ và 0/1/1/2/2/3 từ mới khác nhau. Từ có cấp chỉ được vượt một bậc. Từ ngoài bảng được ước lượng theo tần suất và danh sách bổ sung. Đây là quy tắc nội bộ. Câu biên tập trong approved và added được giữ riêng, vẫn được báo cờ để đối chiếu.
+3. Sau khi rà, cập nhật approved hoặc added ở src/modules/practice/hsk3-examples.js. Không chỉnh graded bằng tay. Chạy `node tools/audit-study.cjs --write`, xem diff rồi chạy `node --test server/hsk3-examples.test.mjs`. Nếu sửa câu biên tập, chỉ cập nhật mã SHA-256 trong test sau khi kiểm tra từng thay đổi. Kiểm tra CI feature-preservation tự chạy nhóm server/*.test.mjs. Không hạ ngưỡng độ phủ để vượt test.

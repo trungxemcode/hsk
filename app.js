@@ -18,11 +18,16 @@ function saveRecords() {
   catch (e) { storageWarning(); }
 }
 const wordKey = w => w.learningKey || `${w.hsk}|${w.han}|${w.pin}`;
+const selectStudyExamples=window.HSKStudyExamples(words);
 for (const w of words) {
   w.learningKey=wordKey(w);
   Object.assign(w,exampleMetadata.corrections[wordKey(w)]||{});
   w.originalExampleMetadata=exampleMetadata.original[wordKey(w)]||{};
   w.practice=checkedPracticeExamples.entries[wordKey(w)]||null;
+  if(w.practice){
+    w.referencePractice=w.practice;
+    w.practice={...w.practice,examples:selectStudyExamples(wordKey(w),w.practice.examples)};
+  }
   const extra=dictionarySupplement.entries[wordKey(w)];
   w.dictionary=extra;
   let base=w.mean;
@@ -54,6 +59,7 @@ function renderDictionaryExample(container,w) {
     for(const [pos,glosses] of groups) {const p=document.createElement('p');p.textContent=`${pos}: ${glosses.join('; ')}`;details.append(p);}
     box.append(details);
   }
+  if(w.practice&&!w.practice.examples.length){container.append(box);return;}
   if(w.practice) {
     const title=document.createElement('h3');title.textContent=`Ví dụ cách dùng (${w.practice.examples.length})`;box.append(title);
     for(const [i,e] of w.practice.examples.entries()) {
@@ -511,7 +517,7 @@ function getCorpusSentenceBank(){
   }
  };
  for(const w of words){
-  for(const e of w.practice?.examples||[])pushEx(e.cn,e.pin,e.vi,e.sense,e.meaning);
+  for(const e of (w.referencePractice||w.practice)?.examples||[])pushEx(e.cn,e.pin,e.vi,e.sense,e.meaning);
   if(w.dictionary?.example)pushEx(w.dictionary.example.cn,w.dictionary.example.pin,w.dictionary.example.vi,'',w.dictionary.example.meaning);
   if(w.exCn&&w.exVi)pushEx(w.exCn,w.originalExampleMetadata?.pin||'',w.exVi,'',w.originalExampleMetadata?.meaning||'');
  }
@@ -532,7 +538,7 @@ function collectWordExamples(w){
   seen.add(cn);
   out.push({cn,pin:fmt(e.pin||''),vi:String(e.vi).trim(),sense:String(e.sense||''),meaning:String(e.meaning||''),id:e.id||'',fromCorpus});
  };
- for(const e of w.practice?.examples||[])add(e);
+ for(const e of (w.referencePractice||w.practice)?.examples||[])add(e);
  for(const e of w.examples||[])add(e);
  if(w.dictionary?.example)add(w.dictionary.example);
  if(w.exCn&&w.exVi)add({cn:w.exCn,pin:w.originalExampleMetadata?.pin||'',vi:w.exVi,meaning:w.originalExampleMetadata?.meaning||''});
@@ -1323,7 +1329,7 @@ function createContextQuestion(w,direction,candidatePool=quizLevelWords()) {
   return {...base,direction,item,options:shuffled(base.options.map(option=>option.correct?{...option,text:item.answer||w.han}:option))};
  }
  const own=sensesMap.get(w),seen=new Set([exact(item.sense)]),wrong=[];
- for(const candidate of shuffled(candidatePool)) {
+ for(const candidate of shuffled(candidatePool.filter(c=>Number(c.hsk)<=Number(w.hsk)))) {
   if(candidate.han===w.han)continue;
   const other=sensesMap.get(candidate);
   if(other.some(s=>nearSenses(s,item.sense)||own.some(t=>nearSenses(s,t))))continue;
@@ -1356,7 +1362,8 @@ function createQuestion(w,direction,candidatePool=quizLevelWords()) {
  const targetLevel=Number(w.hsk);
  const sameLevel=words.filter(candidate=>Number(candidate?.hsk)===targetLevel);
  const sameLength=pool=>pool.filter(candidate=>candidate?.han?.length===w.han.length);
- const pools=[sameLength(candidatePool),candidatePool,sameLength(sameLevel),sameLevel];
+ const eligible=candidatePool.filter(c=>Number(c.hsk)<=targetLevel);
+ const pools=[sameLength(eligible),eligible,sameLength(sameLevel),sameLevel];
  for(const pool of pools)for(const candidate of shuffled(pool)) {
   if(distractors.length>=3)break;
   if(candidate.han===w.han)continue;
@@ -1735,7 +1742,12 @@ try{
  if(typeof p.method==='string'&&(!srsCore()||srsCore().METHOD_IDS.includes(p.method)))memoryPrefs.method=p.method;
 }catch(e){}
 function saveMemoryPrefs(){try{localStorage.setItem(MEMORY_PREF_KEY,JSON.stringify(memoryPrefs));}catch(e){storageWarning();}}
-function memoryExamples(w){return (w.practice?.examples||[]).filter(e=>e.cn&&e.cn.includes(w.han));}
+function memoryExamples(w){
+ const targets=Number(w.hsk)===3
+  ?w.han.replace('オ','才').split('……').filter(Boolean).map(t=>t.split(/[（(]/)[0].trim())
+  :[w.han];
+ return (w.practice?.examples||[]).filter(e=>e.cn&&targets.every(t=>e.cn.includes(t)));
+}
 let memoryCurrentExample=null;
 let srsStepUi=null;
 let srsBatchCommit=null;
