@@ -9764,3 +9764,35 @@ html body.studio-enabled #searchPanel #handwritingPanel .handwriting-head::befor
 html body.studio-enabled #searchPanel #handwritingPanel #handwritingStatus{font-size:13px;color:var(--sub);line-height:1.4}
 #handwritingPanel .handwriting-strip span{color:var(--sub)}
 #handwritingPanel .handwriting-strip:has(#handwritingCandidates:not(:empty)) span{display:none}
+
+/* Lookup sheet: keep the recognition mode visible with settings collapsed. */
+html body.studio-enabled #searchPanel #handwritingPanel #handwritingStatus:empty{display:none;min-height:0}
+html body.studio-enabled #searchPanel #handwritingPanel #handwritingOptions{
+ margin:8px 0 0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;color:var(--ink);background:var(--surface);
+}
+#handwritingPanel #handwritingOptions .ink-data>summary,
+#handwritingPanel #handwritingOptions>summary{
+ display:flex;align-items:center;gap:8px;min-height:46px;padding:8px 12px;cursor:pointer;list-style:none;
+ font-size:14px;font-weight:650;line-height:1.35;color:var(--ink);
+}
+#handwritingOptions summary::-webkit-details-marker{display:none}
+#handwritingPanel #handwritingOptions .ink-data>summary{padding-inline:0}
+#handwritingOptions .ink-mode{margin-left:auto;font-size:12px;line-height:1.5;padding:3px 9px;border-radius:20px;color:var(--sub);background:var(--bg)}
+#handwritingOptions .ink-mode.is-active{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+#handwritingOptions>summary::after,#handwritingOptions .ink-data>summary::after{
+ content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 4px 2px;
+}
+#handwritingOptions .ink-data>summary::after{margin-left:auto}
+#handwritingOptions[open]>summary::after,#handwritingOptions .ink-data[open]>summary::after{transform:rotate(225deg);margin-bottom:-3px}
+#handwritingOptions .ink-body{border-top:1px solid var(--line);padding:10px 12px 8px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+html body.studio-enabled #searchPanel #handwritingOptions .ink-body :is(.hint,.handwriting-actions,.handwriting-credit,.handwriting-share,.clean-disclosure,button){margin:0;line-height:1.4}
+#handwritingPanel #handwritingOptions .hint{font-size:12px;color:var(--sub);overflow-wrap:anywhere}
+#handwritingOptions .ink-model{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 0;border-block:1px solid var(--line);font-size:13px}
+#handwritingPanel #handwritingOptions #handwritingAdvanced{width:auto;min-width:60px;padding-inline:12px}
+html body.studio-enabled #searchPanel #handwritingOptions .ink-body .ink-data[open]>*:not(summary){
+ display:block;margin:0 0 10px;
+}
+html body.studio-enabled #searchPanel #handwritingOptions .ink-body .ink-data[open]>.handwriting-share{display:flex;align-items:center;gap:8px;min-height:36px}
+#handwritingOptions .ink-data .handwriting-credit{font-size:12px;color:var(--sub)}
+#handwritingPanel #handwritingOptions :is(#handwritingForget,#handwritingMeaningSearch){width:100%;white-space:normal}
+#handwritingPanel #handwritingOptions #handwritingMeaningSearch{border:0;box-shadow:none;color:var(--accent);background:transparent}

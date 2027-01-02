@@ -52,11 +52,27 @@ const add=btn('+ Thêm từ',()=>window.HSKNotebook?.openEditor(), 'mobile-add-w
 const optional=el('details',undefined,'mobile-notebook-optional');optional.append(el('summary','Thêm ví dụ / ghi chú'));for(const id of ['notebook-save-example','notebook-save-note'])optional.append($(id).parentElement);$('notebook-save-deck').parentElement.before(optional);
 const handPanel=$('handwritingPanel');
 // Keep secondary controls available behind one disclosure, without duplicating the drawing workflow.
-const handOptions=el('details',undefined,'handwriting-options clean-disclosure');handOptions.id='handwritingOptions';handOptions.append(el('summary','Tùy chọn & dữ liệu'));handPanel.append(handOptions);
-handOptions.append(handPanel.querySelector('.handwriting-actions'),$('handwritingCorrection'));
-for(const node of [...handPanel.children])if(node!==handOptions&&(node.matches('.handwriting-advanced-settings,.handwriting-share,.clean-disclosure,.handwriting-credit')||['handwritingLearningStatus','handwritingForget','handwritingMeaningSearch'].includes(node.id)))handOptions.append(node);
-const handAiNote=[...handPanel.querySelectorAll(':scope > p.hint')].find(n=>n.textContent.startsWith('Nhận dạng AI cần mạng'));if(handAiNote)handOptions.prepend(handAiNote);
-text($('handwritingRecognize'),'Nhận dạng');text($('handwritingAI'),'Nhờ AI');
+const handOptions=el('details',undefined,'handwriting-options');
+handOptions.id='handwritingOptions';
+const handTitle=el('summary','Tùy chọn'),modeBadge=el('span','Cơ bản','ink-mode');
+modeBadge.id='handwritingMode';modeBadge.setAttribute('role','status');handTitle.append(modeBadge);
+const inkBody=el('div',undefined,'ink-body'),modelRow=el('div',undefined,'ink-model');
+const modelInfo=el('div'),advanced=handPanel.querySelector('.handwriting-advanced-settings');
+text($('handwritingAdvanced'),'Tải / bật');
+text($('handwritingAdvancedStatus'),'Chạy trên thiết bị');
+modelInfo.append(el('strong','Nhận dạng nâng cao · 28 MB'),$('handwritingAdvancedStatus'));
+modelRow.append(modelInfo,$('handwritingAdvanced'));advanced.remove();
+const handAiNote=[...handPanel.querySelectorAll(':scope > p.hint')].find(n=>n.textContent.startsWith('Nhận dạng AI cần mạng'));
+const samples=el('details',undefined,'ink-data'),privacyInfo=handPanel.querySelector('.clean-disclosure');
+samples.append(el('summary','Mẫu chữ & quyền riêng tư'),$('handwritingLearningStatus'),handPanel.querySelector('.handwriting-share'));
+if(privacyInfo)samples.append(privacyInfo);
+samples.append($('handwritingForget'),handPanel.querySelector('.handwriting-credit'));
+text($('handwritingRecognize'),'Nhận dạng lại');text($('handwritingAI'),'Nhờ AI');
+text($('handwritingMeaningSearch'),'Quay lại tra cứu');
+inkBody.append(handPanel.querySelector('.handwriting-actions'));
+if(handAiNote)inkBody.append(handAiNote);
+inkBody.append($('handwritingCorrection'),modelRow,samples,$('handwritingMeaningSearch'));
+handOptions.append(handTitle,inkBody);handPanel.append(handOptions);
 
 // Keep the original action nodes and handlers. Only their position changes in focus mode.
 const fixedBackdrop=el('div',undefined,'mobile-fixed-action-backdrop');fixedBackdrop.hidden=true;fixedBackdrop.setAttribute('aria-hidden','true');(main||area||body).append(fixedBackdrop);

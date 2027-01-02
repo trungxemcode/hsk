@@ -362,3 +362,6 @@ Công cụ mở trình biên tập độc lập với bảng gợi ý. Khi ngư�
 ### Thẻ chỉnh sửa AI
 
 `sentence-review-core.js` chuẩn hóa đầu ra AI thành vị trí UTF-16, đoạn gốc, đoạn thay thế và lý do. Worker và frontend dùng chung helper. Nếu provider trả đoạn sửa có nhãn rõ, helper đối chiếu với bản nháp bằng LCS giới hạn 500 ký tự để tạo các chỉnh sửa. Đoạn nhận xét không có vị trí hoặc bản sửa rõ ràng báo cần kiểm tra lại. Thao tác chèn và xóa dùng chung cơ chế áp dụng/hoàn tác. Worker dùng schema riêng cho thẻ Sửa câu. App ghi nhà cung cấp từ phản hồi và chỉ ghi tên model khi có dữ liệu. Tiêu đề hoặc lời giải thích từ phản hồi cũ không được dùng làm nội dung thay thế.
+
+### Tra cứu → Vẽ chữ (5.8.1)
+Khi mở khung vẽ, handwriting.js kiểm tra gói 28 MB đã lưu trừ khi người dùng tắt. Chỉ nút Tải / bật mới cho phép tải. Khi mô hình sẵn sàng, chỉ chạy lại lượt cục bộ còn hiệu lực. Trạng thái nằm trong tiêu đề Tùy chọn. Mẫu chữ và quyền riêng tư được nhóm riêng.
