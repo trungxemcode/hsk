@@ -74,7 +74,8 @@
  }
  function startWorker(){
   if(worker)return;
-  status('Đang tải dữ liệu chữ; lần đầu cần kết nối mạng…');
+  const loadingText='Đang tải dữ liệu chữ; lần đầu cần kết nối mạng…';
+  status(loadingText);
   try{
    const source=worker=new Worker('./handwriting-worker.js');
    worker.onmessage=event=>{
@@ -86,7 +87,8 @@
     if(message.type==='neural-status'){modelStatus(message);return;}
     if(message.type==='ready'){
      ready=true;characters=message.characters;revision=message.revision;
-     status('');learningStatus();updateButton();flush();startKnowledgeSync();
+     if($('handwritingStatus').textContent===loadingText)status('');
+     learningStatus();updateButton();flush();startKnowledgeSync();
      restoreModel(source);suggest();return;
     }
     if(message.id!==undefined&&message.id!==serial)return;busy=false;if(message.type==='error'){status(message.message);updateButton();return;}if(message.type==='result'){bitmap=message.bitmap;showCandidates(message.candidates,'local');status(message.warning|| (message.engine==='neural'?'Nhận dạng nâng cao · ':'')+(message.candidates.length?'Chọn chữ hoặc sửa trong Tùy chọn.':'Vẽ lại hoặc nhập chữ trong Tùy chọn.'));learningStatus();updateButton();}};worker.onerror=()=>{busy=false;status('Không mở được dữ liệu nhận dạng. Cập nhật app khi có mạng rồi mở lại.');updateButton();};}catch{status('Trình duyệt chưa hỗ trợ bộ nhận dạng cục bộ. Thử Safari hoặc trình duyệt mới hơn.');}}
