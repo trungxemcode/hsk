@@ -1,8 +1,6 @@
 {
-  "request": "Chọn câu ngắn cho từ HSK 1–6 khi học và ôn trên máy tính và điện thoại. Giữ bố cục và dữ liệu tra cứu.",
-  "excludedRoutes": [
-    "learn", "srs", "quiz", "sentence-game", "lessons"
-  ],
+  "request": "Tra cứu trên PC và điện thoại. Căn giữa chữ Hán, pinyin và hiện nghĩa Việt ở các thẻ cận nghĩa và trái nghĩa. Không đổi trang khác.",
+  "excludedRoutes": ["search"],
   "dataStableRoutes": [],
   "stableDataFiles": [
     "content/data/words.js",

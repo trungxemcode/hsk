@@ -946,8 +946,10 @@ function buildRelationAccordion(w,title,list,cls){
  for(const item of list){
   const entry=document.createElement('button');entry.type='button';entry.className='relation-word search-compound-chip';entry.setAttribute('aria-expanded','false');
   const h=document.createElement('strong');h.textContent=item.han;
-  const p=document.createElement('span');p.textContent=item.pin||item.mean||'';
-  entry.append(h,p);
+  entry.append(h);
+  if(item.pin)entry.append(relationElement('span',item.pin,'search-rel-pin'));
+  const meaning=item.mean?.trim()||window.HSKOpenDictionary?.localMeaning?.(item.han,item.pin);
+  entry.append(relationElement('span',meaning||'Chưa có nghĩa tiếng Việt','search-rel-vi'));
   entry.onclick=()=>{
    const hide=selected===entry;
    for(const b of grid.querySelectorAll('.relation-word'))b.setAttribute('aria-expanded','false');
